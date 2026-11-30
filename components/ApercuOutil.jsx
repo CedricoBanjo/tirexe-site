@@ -14,7 +14,7 @@ const BARRES = [38, 56, 46, 72, 60, 84]
 
 export default function ApercuOutil() {
   const ref = useRef(null)
-  const vu = useVu(ref, 0.25)
+  const vu = useVu(ref, 0.01)
   const [phase, setPhase] = useState(0)
 
   // la boucle : repos, contrôle ligne par ligne, synthèse

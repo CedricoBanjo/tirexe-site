@@ -1,7 +1,8 @@
 // Haut de l'accueil, centré et aéré, avec les textes du premier site (titre, phrase, repères) et le bouton
 // d'action visible sans défiler. Les mots du grand titre arrivent un à un, flous puis nets (CSS seul, dès le
-// premier affichage : le titre est lisible tout de suite). En dessous, le logo Tirexe en sable fin (LogoSable).
-import LogoSable from './LogoSable'
+// premier affichage : le titre est lisible tout de suite). En dessous, la fenêtre d'un outil Excel épuré qui
+// lance un contrôle (ApercuOutil) : on voit le métier d'un coup d'œil.
+import ApercuOutil from './ApercuOutil'
 import Fleche from './Fleche'
 
 // Le grand titre, ligne par ligne ; « Développeur » est mis en valeur
@@ -15,7 +16,7 @@ const REPERES = [
   ['Régie', 'À la journée', 'regie'],
 ]
 
-export default function Hero({ scene = <LogoSable />, classeScene = '' }) {
+export default function Hero({ scene = <ApercuOutil />, classeScene = 'scene-apercu' }) {
   let rang = 0
   return (
     <section className="hero" id="haut">

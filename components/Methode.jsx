@@ -1,15 +1,15 @@
-import SableMethode from './SableMethode'
+import MethodeApercu from './MethodeApercu'
 import Fleche from './Fleche'
 
-// Méthode : les 3 étapes du premier site (« Fonctionnement »), et à côté le sable qui change de forme
-// à chaque étape : du vrac au tableau, puis à la case cochée (components/SableMethode.jsx).
+// Méthode : les 3 étapes du premier site (« Fonctionnement »), et à côté une petite fenêtre Excel dont les
+// cellules se rangent à chaque étape : fichier en vrac, tableau propre, outil livré (components/MethodeApercu.jsx).
 const ETAPES = [
   ['Premier échange', 'On discute du besoin, du contexte et de la durée envisagée — par appel ou email, sans formalité.'],
   ['Proposition de mission', "Un devis : tarif, durée, organisation du travail — sur site ou en remote selon vos contraintes. Je m'adapte."],
   ['Intégration & livraison', "Je rejoins votre équipe et suis votre seul interlocuteur, du cadrage jusqu'à la livraison finale."],
 ]
 
-export default function Methode({ scene = <SableMethode />, classeScene = '' }) {
+export default function Methode({ scene = <MethodeApercu />, classeScene = 'mscene-apercu' }) {
   return (
     <section className="section methode" id="methode">
       <div className="wrap">

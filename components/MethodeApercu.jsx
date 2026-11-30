@@ -22,7 +22,6 @@ const LIVRE = [
 ]
 const ETATS = [VRAC, TABLEAU, LIVRE]
 const NOMS = ['Fichier de départ', 'Proposition', 'Outil livré']
-const BADGES = [['À reprendre', 'rouge'], ['Structuré', 'gris'], ['Prêt', 'vert']]
 
 export default function MethodeApercu() {
   const ref = useRef(null)
@@ -52,7 +51,6 @@ export default function MethodeApercu() {
           <svg viewBox="0 0 40 40" className="ma-etoile"><path d="M20 2C21.5 13 27 18.5 38 20 27 21.5 21.5 27 20 38 18.5 27 13 21.5 2 20 13 18.5 18.5 13 20 2Z" /></svg>
         </div>
       </div>
-      <div className="ma-badges">{BADGES.map(([t, c], i) => <span key={t} className={`ma-badge ma-${c}${i === etape ? ' est-actif' : ''}`}>{t}</span>)}</div>
     </div>
   )
 }

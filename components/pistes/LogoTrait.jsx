@@ -5,7 +5,7 @@
 // Décoratif (aria-hidden). Vectoriel : net à toutes les tailles, très léger, sans carte graphique.
 import { useRef, useEffect } from 'react'
 import { CADRE, TRAITS, POINTS, PLEINS, GRIFFES, ETOILE } from './logoMorceaux'
-import { useVu } from './useEtape'
+import { useVu } from '../useEtape'
 
 // ordre et moment (en secondes) de chaque morceau : on écrit « t », « i », « r », « e », « x », « e », « . »
 const T_TRAITS = [[0, 0.5], [0.32, 0.26], [0.55, 0.26], [0.86, 0.42], [1.34, 0.46], [2.22, 0.46]]

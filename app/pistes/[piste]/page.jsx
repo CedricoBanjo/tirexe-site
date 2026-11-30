@@ -11,8 +11,8 @@ import LogoTrait from '../../../components/pistes/LogoTrait'
 import MethodeTrait from '../../../components/pistes/MethodeTrait'
 import LogoPoints from '../../../components/pistes/LogoPoints'
 import MethodePoints from '../../../components/pistes/MethodePoints'
-import ApercuOutil from '../../../components/pistes/ApercuOutil'
-import MethodeApercu from '../../../components/pistes/MethodeApercu'
+import ApercuOutil from '../../../components/ApercuOutil'
+import MethodeApercu from '../../../components/MethodeApercu'
 
 const PISTES = {
   trait: { haut: <LogoTrait />, methode: <MethodeTrait /> },

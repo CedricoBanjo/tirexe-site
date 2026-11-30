@@ -3,7 +3,7 @@
 // 1 deux bulles de discussion ; 2 le devis (une feuille, des lignes, une signature d'or) ;
 // 3 la case cochée avec l'étoile d'or du logo. Trois points en bas montrent où l'on en est.
 import { useRef } from 'react'
-import { useEtape } from './useEtape'
+import { useEtape } from '../useEtape'
 
 const ETOILE = 'M0 -34 C3 -12 12 -3 34 0 C12 3 3 12 0 34 C-3 12 -12 3 -34 0 C-12 -3 -3 -12 0 -34 Z'
 

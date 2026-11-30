@@ -4,7 +4,7 @@
 // Les formes sont celles du sable (components/sable/formes.js), passées sur la trame. Le changement part
 // du centre en onde. La souris agit comme une loupe. Décoratif (aria-hidden). Canvas 2D.
 import { useEffect, useRef } from 'react'
-import { useEtape } from './useEtape'
+import { useEtape } from '../useEtape'
 import { COULEURS, hasard, vrac, grille, coche } from '../sable/formes'
 
 const TRAME = [217, 223, 211] // gris pâle des points éteints
