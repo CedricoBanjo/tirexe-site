@@ -1,17 +1,18 @@
 'use client'
-// Piste « Trait » : le logo Tirexe s'écrit d'un seul geste, lettre après lettre, comme au feutre ;
-// puis l'étoile d'or éclot et un reflet passe de temps en temps sur les lettres.
+// Sous le haut de l'accueil, le logo Tirexe s'écrit d'un seul geste, lettre après lettre, comme au feutre
+// (en moins de 2 secondes, dès qu'il arrive à l'écran) ; puis l'étoile d'or éclot et un reflet passe de temps
+// en temps sur les lettres. Les morceaux du logo viennent de components/logoMorceaux.js.
 // Trois calques (ombre, lettres, étoile) bougent un peu différemment avec la souris : un relief léger.
 // Décoratif (aria-hidden). Vectoriel : net à toutes les tailles, très léger, sans carte graphique.
 import { useRef, useEffect } from 'react'
 import { CADRE, TRAITS, POINTS, PLEINS, GRIFFES, ETOILE } from './logoMorceaux'
-import { useVu } from '../useEtape'
+import { useVu } from './useEtape'
 
 // ordre et moment (en secondes) de chaque morceau : on écrit « t », « i », « r », « e », « x », « e », « . »
-const T_TRAITS = [[0, 0.5], [0.32, 0.26], [0.55, 0.26], [0.86, 0.42], [1.34, 0.46], [2.22, 0.46]]
-const T_POINTS = [0.8, 1.78, 2.66, 2.8]
-const T_PLEINS = [[1.22, 0.22], [2.1, 0.22]]
-const T_GRIFFES = 1.86, T_ETOILE = 1.96
+const T_TRAITS = [[0, 0.26], [0.15, 0.15], [0.27, 0.15], [0.42, 0.24], [0.72, 0.28], [1.24, 0.28]]
+const T_POINTS = [0.38, 0.98, 1.5, 1.6]
+const T_PLEINS = [[0.64, 0.13], [1.16, 0.13]]
+const T_GRIFFES = 1.0, T_ETOILE = 1.06
 
 function Lettres({ couleur, anime }) {
   return (
@@ -35,7 +36,7 @@ function Lettres({ couleur, anime }) {
 
 export default function LogoTrait() {
   const ref = useRef(null)
-  const vu = useVu(ref, 0.4)
+  const vu = useVu(ref, 0.3)
 
   // relief : les calques suivent la souris, chacun à sa profondeur
   useEffect(() => {

@@ -1,6 +1,6 @@
 'use client'
 // L'étape de la méthode dont le texte traverse le milieu de l'écran devient l'étape active :
-// on renvoie son numéro (0, 1 ou 2) et on marque le texte (.est-active), comme le faisait le sable.
+// on renvoie son numéro (0, 1 ou 2) et on marque le texte (.est-active).
 import { useEffect, useState } from 'react'
 
 export function useEtape(ref) {

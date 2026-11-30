@@ -1,15 +1,15 @@
-import MethodeApercu from './MethodeApercu'
+import MethodeTrait from './MethodeTrait'
 import Fleche from './Fleche'
 
-// Méthode : les 3 étapes du premier site (« Fonctionnement »), et à côté une petite fenêtre Excel dont les
-// cellules se rangent à chaque étape : fichier en vrac, tableau propre, outil livré (components/MethodeApercu.jsx).
+// Méthode : les 3 étapes du premier site (« Fonctionnement »), et à côté un dessin au trait qui change à chaque
+// étape : deux bulles, le devis, la case cochée avec l'étoile d'or (components/MethodeTrait.jsx).
 const ETAPES = [
   ['Premier échange', 'On discute du besoin, du contexte et de la durée envisagée — par appel ou email, sans formalité.'],
   ['Proposition de mission', "Un devis : tarif, durée, organisation du travail — sur site ou en remote selon vos contraintes. Je m'adapte."],
   ['Intégration & livraison', "Je rejoins votre équipe et suis votre seul interlocuteur, du cadrage jusqu'à la livraison finale."],
 ]
 
-export default function Methode({ scene = <MethodeApercu />, classeScene = 'mscene-apercu' }) {
+export default function Methode() {
   return (
     <section className="section methode" id="methode">
       <div className="wrap">
@@ -22,7 +22,7 @@ export default function Methode({ scene = <MethodeApercu />, classeScene = 'msce
           </p>
         </header>
         <div className="methode-grille">
-          <div className={`methode-scene ${classeScene}`.trim()}>{scene}</div>
+          <div className="methode-scene"><MethodeTrait /></div>
           <ol className="methode-etapes">
             {ETAPES.map(([titre, texte], i) => (
               <li className={`methode-etape${i === 0 ? ' est-active' : ''}`} data-etape={i} key={titre}>
