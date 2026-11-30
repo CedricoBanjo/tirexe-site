@@ -9,7 +9,7 @@ const ETAPES = [
   ['Intégration & livraison', "Je rejoins votre équipe et suis votre seul interlocuteur, du cadrage jusqu'à la livraison finale."],
 ]
 
-export default function Methode() {
+export default function Methode({ scene = <SableMethode />, classeScene = '' }) {
   return (
     <section className="section methode" id="methode">
       <div className="wrap">
@@ -22,7 +22,7 @@ export default function Methode() {
           </p>
         </header>
         <div className="methode-grille">
-          <div className="methode-scene"><SableMethode /></div>
+          <div className={`methode-scene ${classeScene}`.trim()}>{scene}</div>
           <ol className="methode-etapes">
             {ETAPES.map(([titre, texte], i) => (
               <li className={`methode-etape${i === 0 ? ' est-active' : ''}`} data-etape={i} key={titre}>

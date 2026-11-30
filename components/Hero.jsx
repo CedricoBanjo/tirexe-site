@@ -15,7 +15,7 @@ const REPERES = [
   ['Régie', 'À la journée', 'regie'],
 ]
 
-export default function Hero() {
+export default function Hero({ scene = <LogoSable />, classeScene = '' }) {
   let rang = 0
   return (
     <section className="hero" id="haut">
@@ -56,8 +56,8 @@ export default function Hero() {
           ))}
         </ul>
       </div>
-      <div className="hero-scene">
-        <LogoSable />
+      <div className={`hero-scene ${classeScene}`.trim()}>
+        {scene}
       </div>
     </section>
   )
