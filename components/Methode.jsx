@@ -1,8 +1,8 @@
-import SableMethode from './SableMethode'
+import MethodeTrait from './MethodeTrait'
 import Fleche from './Fleche'
 
-// Méthode : les 3 étapes du premier site (« Fonctionnement »), et à côté le sable qui change de forme
-// à chaque étape : du vrac au tableau, puis à la case cochée (components/SableMethode.jsx).
+// Méthode : les 3 étapes du premier site (« Fonctionnement »), et à côté un dessin au trait qui change à chaque
+// étape : deux bulles, le devis, la case cochée avec l'étoile d'or (components/MethodeTrait.jsx).
 const ETAPES = [
   ['Premier échange', 'On discute du besoin, du contexte et de la durée envisagée — par appel ou email, sans formalité.'],
   ['Proposition de mission', "Un devis : tarif, durée, organisation du travail — sur site ou en remote selon vos contraintes. Je m'adapte."],
@@ -22,7 +22,7 @@ export default function Methode() {
           </p>
         </header>
         <div className="methode-grille">
-          <div className="methode-scene"><SableMethode /></div>
+          <div className="methode-scene"><MethodeTrait /></div>
           <ol className="methode-etapes">
             {ETAPES.map(([titre, texte], i) => (
               <li className={`methode-etape${i === 0 ? ' est-active' : ''}`} data-etape={i} key={titre}>

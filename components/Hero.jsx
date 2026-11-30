@@ -1,7 +1,7 @@
 // Haut de l'accueil, centré et aéré, avec les textes du premier site (titre, phrase, repères) et le bouton
 // d'action visible sans défiler. Les mots du grand titre arrivent un à un, flous puis nets (CSS seul, dès le
-// premier affichage : le titre est lisible tout de suite). En dessous, le logo Tirexe en sable fin (LogoSable).
-import LogoSable from './LogoSable'
+// premier affichage : le titre est lisible tout de suite). En dessous, le logo Tirexe qui s'écrit au trait (LogoTrait).
+import LogoTrait from './LogoTrait'
 import Fleche from './Fleche'
 
 // Le grand titre, ligne par ligne ; « Développeur » est mis en valeur
@@ -57,7 +57,7 @@ export default function Hero() {
         </ul>
       </div>
       <div className="hero-scene">
-        <LogoSable />
+        <LogoTrait />
       </div>
     </section>
   )
