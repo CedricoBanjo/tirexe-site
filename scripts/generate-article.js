@@ -10,8 +10,10 @@ const path = require('path')
 const { pathToFileURL } = require('url')
 const Anthropic = require('@anthropic-ai/sdk')
 
-// Claude Sonnet 4.5 est retiré par Anthropic le 30 novembre 2026 : Sonnet 5.5 le remplace.
-const MODELE = 'claude-sonnet-5-5'
+// Opus 5.5 depuis le 1er décembre 2026, choisi par Cédric pour la qualité des articles
+// (environ deux fois le prix de Sonnet 5.5 par article). Sa réflexion ne se coupe pas :
+// l'effort (« medium » par défaut) est le seul réglage.
+const MODELE = 'claude-opus-5-5'
 const BLOG_DIR = path.join(__dirname, '..', 'content', 'blog')
 
 // Le robot prend le premier sujet de la liste qui n'a pas encore d'article.
