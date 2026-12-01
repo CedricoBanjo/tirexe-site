@@ -1,14 +1,14 @@
 ---
 title: "Dictionnaires VBA : Scripting.Dictionary pour la performance"
 date: "2026-05-04"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "les-dictionnaires-vba-scriptingdictionary-pour-la-performance"
 description: "Scripting.Dictionary en VBA : des recherches et dédoublonnages quasi instantanés sur de gros volumes, à la place des boucles imbriquées. Exemples de code."
 ---
 
 # Dictionnaires VBA : Scripting.Dictionary pour la performance
 
-Quand vous traitez des dizaines de milliers de lignes sous Excel, chaque milliseconde compte. Trop de traitements sont ralentis par des boucles imbriquées utilisant `Find` ou `Match` sur des plages de cellules. La solution ? Le `Scripting.Dictionary`, un objet souvent méconnu qui transforme des traitements de plusieurs minutes en quelques secondes.
+Quand vous traitez des dizaines de milliers de lignes sous Excel, chaque milliseconde compte. Trop de traitements sont ralentis par des boucles imbriquées utilisant `Find` ou `Match` sur des plages de cellules. La solution ? Le `Scripting.Dictionary`, un objet souvent méconnu qui accélère fortement ces traitements.
 
 Le dictionnaire VBA fonctionne comme une table de hachage : il stocke des paires clé-valeur avec un accès quasi-instantané, peu importe le volume de données. Là où une recherche dans un tableau nécessite de parcourir potentiellement toutes les lignes, le dictionnaire retrouve une valeur en temps constant. Pour les responsables techniques qui doivent optimiser des processus métier, c'est un levier de performance incontournable.
 
@@ -18,7 +18,7 @@ Les méthodes classiques comme `Application.Match` ou les boucles `For` avec com
 
 Le `Scripting.Dictionary` utilise une fonction de hachage interne qui accède directement à l'emplacement mémoire de la clé recherchée. Concrètement, chercher une valeur parmi 10 lignes ou 100 000 lignes prend le même temps. Cette performance constante change radicalement l'approche des traitements massifs.
 
-Sur une consolidation de plusieurs dizaines de milliers de lignes, avec recherches et dédoublonnages, l'écart avec des boucles imbriquées se compte en minutes à chaque exécution.
+Sur une [consolidation de données ou un reporting automatisé](/services/automatisation-reporting-excel) de plusieurs dizaines de milliers de lignes, avec recherches et dédoublonnages, l'écart avec des boucles imbriquées se voit à chaque exécution.
 
 ## Cas d'usage concrets en environnement industriel
 
@@ -29,6 +29,8 @@ Sur une consolidation de plusieurs dizaines de milliers de lignes, avec recherch
 **Comptage et agrégation** : calculer le nombre d'occurrences par catégorie, par site, par période. Le dictionnaire incrémente les compteurs à la volée pendant la lecture des données.
 
 **Correspondance métier** : mapper des codes internes vers des libellés externes, gérer des tables de conversion sans dépendre de plages nommées fragiles.
+
+Le [reporting mensuel automatisé en VBA](/blog/comment-automatiser-un-reporting-mensuel-excel-en-vba) repose sur le même principe : lecture en mémoire, regroupement par dictionnaire, écriture en une fois.
 
 ## Implémentation avec gestion d'erreurs professionnelle
 

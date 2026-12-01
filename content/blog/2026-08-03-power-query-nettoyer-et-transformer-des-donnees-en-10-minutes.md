@@ -1,7 +1,7 @@
 ---
 title: "Power Query : nettoyer et transformer des données en 10 min"
 date: "2026-08-03"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "power-query-nettoyer-et-transformer-des-donnees-en-10-minutes"
 description: "Power Query nettoie vos données Excel en minutes. Guide pratique pour responsables techniques : transformations essentielles et intégration VBA."
 ---
@@ -22,7 +22,7 @@ J'écris du VBA depuis des années, et pourtant je vous recommande Power Query p
 
 **Maintenance** : votre fournisseur ajoute une colonne dans son export ? Avec VBA, vous corrigez les indices de colonnes dans tout le code. Avec Power Query, vous rafraîchissez et ça s'adapte automatiquement si vous avez utilisé les noms de colonnes.
 
-Le VBA reste indispensable pour l'automatisation complexe, les interactions utilisateur ou les traitements métier spécifiques. Mais pour nettoyer, filtrer, fusionner des données : Power Query gagne.
+Le VBA reste indispensable pour l'[automatisation complète d'un reporting](/services/automatisation-reporting-excel), les interactions utilisateur ou les traitements métier spécifiques. Mais pour nettoyer, filtrer, fusionner des données : Power Query gagne.
 
 ## Les transformations incontournables en 10 minutes
 
@@ -36,7 +36,7 @@ Le VBA reste indispensable pour l'automatisation complexe, les interactions util
 
 **Nettoyer les formats** : les exports CSV contiennent souvent des espaces parasites, des retours ligne, des zéros devant les codes. Power Query propose Transformer > Format pour uniformiser en un clic : supprimer les espaces, passer en majuscules, nettoyer les caractères non imprimables.
 
-**Remplacer par référence** : vous avez une table de correspondance code/libellé ? Fusionnez les requêtes (Accueil > Combiner > Fusionner les requêtes). C'est l'équivalent d'un RECHERCHEV, mais en beaucoup plus robuste et rapide.
+**Remplacer par référence** : vous avez une table de correspondance code/libellé ? [Fusionnez les requêtes](/blog/fusionner-des-tables-avec-power-query-guide-pas-a-pas) (Accueil > Combiner > Fusionner les requêtes). C'est l'équivalent d'un RECHERCHEV, mais en beaucoup plus robuste et rapide.
 
 ## Intégrer Power Query dans un workflow VBA
 

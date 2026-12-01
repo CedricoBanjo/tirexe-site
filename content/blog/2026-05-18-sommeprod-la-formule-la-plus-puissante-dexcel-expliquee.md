@@ -1,14 +1,14 @@
 ---
 title: "SOMMEPROD : la formule la plus puissante d'Excel expliquée"
 date: "2026-05-18"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "sommeprod-la-formule-la-plus-puissante-dexcel-expliquee"
 description: "SOMMEPROD Excel : guide complet de la formule conditionnelle la plus puissante. Exemples concrets, pièges à éviter, cas d'usage industriels."
 ---
 
 # SOMMEPROD : la formule la plus puissante d'Excel expliquée
 
-La plupart des utilisateurs d'Excel connaissent SOMME.SI ou NB.SI.ENS. Mais peu maîtrisent réellement SOMMEPROD, cette formule discrète qui surclasse pratiquement toutes les autres en termes de flexibilité et de puissance. Bien maîtrisée, elle règle la plupart des problèmes de calculs conditionnels avancés.
+La plupart des utilisateurs d'Excel connaissent [SOMME.SI ou NB.SI.ENS](/blog/nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle). Mais peu maîtrisent réellement SOMMEPROD, cette formule discrète qui surclasse pratiquement toutes les autres en termes de flexibilité et de puissance. Bien maîtrisée, elle règle la plupart des problèmes de calculs conditionnels avancés.
 
 ## Pourquoi SOMMEPROD est différent
 
@@ -78,7 +78,7 @@ SOMME.SI.ENS impose des critères de type "égal à" ou simples. SOMMEPROD accep
 
 Somme les montants uniquement quand colonne A égale colonne B sur la même ligne. Impossible avec SOMME.SI.ENS.
 
-Autre avantage : pas de formule matricielle héritée. Les anciennes formules matricielles ralentissent les fichiers et déroutent les utilisateurs. SOMMEPROD offre la même puissance sans cette complexité.
+Autre avantage : pas de [formule matricielle](/blog/les-formules-matricielles-excel-guide-complet) héritée. Les anciennes formules matricielles ralentissent les fichiers et déroutent les utilisateurs. SOMMEPROD offre la même puissance sans cette complexité.
 
 ## Pièges à éviter
 
@@ -88,11 +88,11 @@ Autre avantage : pas de formule matricielle héritée. Les anciennes formules ma
 
 **Oubli des parenthèses** : chaque condition DOIT être entre parenthèses. `=SOMMEPROD(A2:A100="Paris"*B2:B100)` ne fonctionne pas. Écrivez `=SOMMEPROD((A2:A100="Paris")*B2:B100)`.
 
-**Confusion avec SOMME** : `=SOMMEPROD(A2:A10;B2:B10)` additionne séparément les deux plages puis les multiplie (résultat inattendu). Pour multiplier élément par élément puis additionner : `=SOMMEPROD(A2:A10*B2:B10)`.
+**Plages de tailles différentes** : toutes les plages doivent avoir exactement la même taille, sinon SOMMEPROD renvoie #VALEUR!. À noter : `=SOMMEPROD(A2:A10;B2:B10)` et `=SOMMEPROD(A2:A10*B2:B10)` donnent le même résultat (produits ligne à ligne, puis somme) ; la seconde écriture devient nécessaire dès qu'on ajoute des conditions.
 
 ## Quand passer à autre chose
 
-SOMMEPROD atteint ses limites sur de très gros tableaux recalculés souvent, ou quand les conditions s'accumulent. À ce stade, les solutions VBA avec tableaux en mémoire ou Power Query deviennent plus pertinentes. Mais pour la plupart des besoins métiers quotidiens, SOMMEPROD reste imbattable en rapport efficacité/simplicité.
+SOMMEPROD atteint ses limites sur de très gros tableaux recalculés souvent, ou quand les conditions s'accumulent. À ce stade, mieux vaut passer à Power Query ou à du VBA avec tableaux en mémoire, voire à un [outil Excel sur mesure](/services/application-excel-sur-mesure). Mais pour la plupart des besoins métiers quotidiens, SOMMEPROD reste imbattable en rapport efficacité/simplicité.
 
 ## Conclusion
 

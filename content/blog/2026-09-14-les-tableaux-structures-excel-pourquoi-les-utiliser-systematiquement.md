@@ -1,14 +1,14 @@
 ---
 title: "Tableaux structurés Excel : pourquoi les utiliser toujours"
 date: "2026-09-14"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement"
 description: "Tableaux structurés Excel en VBA : pourquoi cette fonctionnalité transforme la maintenance et les performances de vos macros industrielles."
 ---
 
 # Tableaux structurés Excel : pourquoi les utiliser toujours
 
-Quand on développe des outils Excel en VBA pour l'industrie, on traite souvent des milliers de lignes de données. Commandes, stocks, productions, relevés de capteurs... La tentation est forte de travailler directement sur des plages de cellules classiques. Erreur. Les tableaux structurés (ListObject) changent radicalement la donne, tant pour la maintenance que pour les performances.
+Quand on développe des [outils Excel en VBA](/services/application-excel-sur-mesure) pour l'industrie, on traite souvent des milliers de lignes de données. Commandes, stocks, productions, relevés de capteurs... La tentation est forte de travailler directement sur des plages de cellules classiques. Erreur. Les tableaux structurés (ListObject) changent radicalement la donne, tant pour la maintenance que pour les performances.
 
 Dans un code où les plages en dur pullulent (`Range("A2:G500")`), chaque ligne ajoutée aux données est une source d'erreur. Voici pourquoi vous devriez systématiquement convertir vos données en tableaux structurés.
 
@@ -58,7 +58,7 @@ Notez `ListColumns("Montant_HT")` : peu importe que cette colonne soit en positi
 
 ## L'expansion automatique : un gain de temps considérable
 
-Un tableau structuré s'agrandit automatiquement quand on ajoute une ligne en dessous. Les formules s'étendent seules. Les plages nommées dynamiques qui le référencent se mettent à jour. Fini les `Range("A2:G" & Cells(Rows.Count, 1).End(xlUp).Row)` à rallonge.
+Un tableau structuré s'agrandit automatiquement quand on ajoute une ligne en dessous. Les formules s'étendent seules. Les plages nommées dynamiques qui le référencent se mettent à jour. Fini les `Range("A2:G" & Cells(Rows.Count, 1).End(xlUp).Row)` à rallonge, et les plages dynamiques à base de [DECALER](/blog/la-fonction-decaler-excel-dynamiser-vos-plages-de-donnees).
 
 Pour les imports réguliers (exports ERP, fichiers CSV de production), c'est un confort énorme. Vous collez les nouvelles données, le tableau s'adapte, vos TCD et macros restent fonctionnels sans intervention.
 
@@ -129,7 +129,7 @@ Attention tout de même : nommer correctement vos tableaux dès leur création (
 
 Vérifiez toujours l'existence du tableau avant manipulation. Un utilisateur peut le supprimer par mégarde.
 
-Enfin, quand vous travaillez sur des millions de lignes, les tableaux structurés peuvent ralentir l'affichage. Dans ce cas, convertissez temporairement en plage, traitez les données, et reconvertissez. Mais restez sur ce paradigme.
+Enfin, quand vous travaillez sur des centaines de milliers de lignes, les tableaux structurés peuvent ralentir l'affichage. Dans ce cas, convertissez temporairement en plage, traitez les données, et reconvertissez. Mais restez sur ce paradigme.
 
 ## Conclusion
 

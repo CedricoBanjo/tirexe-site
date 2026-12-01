@@ -1,6 +1,7 @@
 ---
 title: "Automatiser l'import de fichiers CSV avec Power Query"
 date: "2026-08-24"
+updated: "2026-12-01"
 slug: "automatiser-limport-de-fichiers-csv-avec-power-query"
 description: "Découvrez comment automatiser l'import de fichiers CSV en couplant Power Query et VBA pour des traitements industriels robustes et performants."
 ---
@@ -9,11 +10,11 @@ description: "Découvrez comment automatiser l'import de fichiers CSV en couplan
 
 Power Query s'est imposé comme l'outil de référence pour l'import de données dans Excel. Mais son interface graphique montre vite ses limites quand il faut traiter des dizaines de fichiers ou intégrer l'import dans un workflow automatisé. La bonne nouvelle : Power Query s'appuie sur le langage M, parfaitement pilotable en VBA.
 
-Je vais vous montrer comment industrialiser vos imports CSV en combinant la puissance de Power Query avec la flexibilité du VBA. Pas de manipulation manuelle, pas de répétition : du code robuste qui gère les cas limites.
+Je vais vous montrer comment industrialiser vos imports CSV, première brique d'un [reporting automatisé](/services/automatisation-reporting-excel), en combinant la puissance de Power Query avec la flexibilité du VBA. Pas de manipulation manuelle, pas de répétition : du code robuste qui gère les cas limites.
 
 ## Pourquoi coupler VBA et Power Query
 
-Power Query excelle sur la transformation de données : nettoyage, typage, pivotage. Son interface génère du code M réutilisable. Mais pour automatiser l'exécution sur plusieurs fichiers, définir dynamiquement les chemins source, ou intégrer l'import dans une chaîne de traitement, le VBA reste indispensable.
+Power Query excelle sur la [transformation de données](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) : nettoyage, typage, pivotage. Son interface génère du code M réutilisable. Mais pour automatiser l'exécution sur plusieurs fichiers, définir dynamiquement les chemins source, ou intégrer l'import dans une chaîne de traitement, le VBA reste indispensable.
 
 L'approche classique en VBA pur (Open, Line Input, Split) est fragile : elle gère mal les guillemets, les séparateurs dans les valeurs, les encodages exotiques. Power Query encaisse ces problèmes sans broncher. En le pilotant en VBA, vous obtenez le meilleur des deux mondes.
 
@@ -41,12 +42,9 @@ Function CreerRequeteCSV(ByVal nomRequete As String, _
     requeteM = "let" & vbCrLf & _
                "    Source = Csv.Document(File.Contents(""" & cheminFichier & """)," & _
                "[Delimiter=""" & separateur & """, Encoding=65001, QuoteStyle=QuoteStyle.Csv])," & vbCrLf & _
-               "    TypeModifie = Table.PromoteHeaders(Source, [PromoteAllScalars=true])," & vbCrLf & _
-               "    TypeDetecte = Table.TransformColumnTypes(TypeModifie," & _
-               "Table.TransformTypeWithOptions(TypeModifie, {{each _, each try Number.From(_) " & _
-               "otherwise _, type any}}, ""fr-FR""))" & vbCrLf & _
+               "    AvecEnTetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true])" & vbCrLf & _
                "in" & vbCrLf & _
-               "    TypeDetecte"
+               "    AvecEnTetes"
     
     ' Suppression si existe déjà
     On Error Resume Next
@@ -70,7 +68,7 @@ GestionErreur:
 End Function
 ```
 
-Cette fonction génère une requête qui détecte automatiquement les types de colonnes, gère l'encodage UTF-8 (65001), et applique les standards français pour les nombres. Le paramètre `cheminFichier` est injecté directement dans le code M.
+Cette fonction génère une requête qui lit le fichier en UTF-8 (65001), respecte les guillemets du format CSV et prend la première ligne comme en-têtes. Le typage des colonnes (dates, nombres au format français) s'ajoute ensuite par une étape `Table.TransformColumnTypes`, à recopier depuis une requête créée une fois à la main. Le paramètre `cheminFichier` est injecté directement dans le code M.
 
 ## Charger les données dans une feuille
 
@@ -100,13 +98,17 @@ Sub ChargerRequeteDansFeuille(ByVal nomRequete As String, _
     
     ' Création de la connexion et chargement
     Set listObj = feuilleCible.ListObjects.Add( _
-        SourceType:=xlSrcQuery, _
+        SourceType:=xlSrcExternal, _
         Source:="OLEDB;Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;" & _
                "Location=" & nomRequete, _
         Destination:=destRange)
     
     listObj.Name = nomRequete
-    listObj.QueryTable.Refresh BackgroundQuery:=False
+    With listObj.QueryTable
+        .CommandType = xlCmdSql
+        .CommandText = Array("SELECT * FROM [" & nomRequete & "]")
+        .Refresh BackgroundQuery:=False
+    End With
     
 Sortie:
     Set listObj = Nothing

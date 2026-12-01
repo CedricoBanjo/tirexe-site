@@ -1,7 +1,7 @@
 ---
 title: "EQUIV et GRANDE.VALEUR : classer et extraire des données"
 date: "2026-07-27"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "equiv-et-grandevaleur-classer-et-extraire-des-donnees-excel"
 description: "Maîtrisez GRANDE.VALEUR et EQUIV pour créer des classements Excel automatiques. Guide technique avec exemples concrets pour extraire les top N."
 ---
@@ -10,7 +10,7 @@ description: "Maîtrisez GRANDE.VALEUR et EQUIV pour créer des classements Exce
 
 Quand on gère des tableaux de bord industriels ou des rapports de production, on a régulièrement besoin d'extraire les N meilleures valeurs d'un ensemble de données : top 5 des ventes, 10 meilleurs scores qualité, 3 retards les plus importants. Excel propose pour cela deux fonctions puissantes mais souvent mal comprises : GRANDE.VALEUR et EQUIV. Combinées intelligemment, elles permettent d'automatiser ces extractions sans VBA, directement dans les formules.
 
-Le problème classique : vous avez une liste de valeurs avec leurs libellés, et vous voulez afficher non seulement les valeurs triées, mais aussi récupérer les libellés correspondants. GRANDE.VALEUR seule ne suffit pas, il faut la coupler avec EQUIV pour retrouver la position, puis INDEX pour extraire le libellé. C'est cette mécanique que nous allons décortiquer.
+Le problème classique : vous avez une liste de valeurs avec leurs libellés, et vous voulez afficher non seulement les valeurs triées, mais aussi récupérer les libellés correspondants. GRANDE.VALEUR seule ne suffit pas, il faut la coupler avec EQUIV pour retrouver la position, puis INDEX pour extraire le libellé (voir [INDEX et EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel)). C'est cette mécanique que nous allons décortiquer.
 
 ## Fonctionnement de GRANDE.VALEUR
 
@@ -78,7 +78,7 @@ Solutions possibles :
 
 **Solution formule** : ajouter un critère secondaire de départage, ou accepter cette limite si vos données ne contiennent pas de doublons.
 
-**Solution VBA** : pour des besoins plus sophistiqués avec gestion intelligente des ex-aequo, un code VBA devient pertinent. Mais pour la plupart des cas d'usage industriels, la combinaison GRANDE.VALEUR + EQUIV + INDEX suffit largement.
+**Solution VBA** : pour des besoins plus sophistiqués avec gestion intelligente des ex-aequo, un [développement VBA sur mesure](/services/application-excel-sur-mesure) devient pertinent. Mais pour la plupart des cas d'usage industriels, la combinaison GRANDE.VALEUR + EQUIV + INDEX suffit largement.
 
 Pensez aussi à encadrer vos formules avec SIERREUR pour gérer les cas où le rang demandé dépasse le nombre de valeurs :
 
@@ -91,7 +91,7 @@ Pensez aussi à encadrer vos formules avec SIERREUR pour gérer les cas où le r
 Sur des plages de quelques centaines de lignes, ces formules restent réactives. Au-delà de 10 000 lignes, vous risquez des ralentissements si vous multipliez les formules imbriquées.
 
 Dans ce cas, deux approches :
-- Utiliser des tableaux structurés Excel (tableaux croisés dynamiques avec Top 10 intégré)
+- Utiliser un tableau croisé dynamique et son filtre Top 10 intégré
 - Passer en VBA avec traitement en mémoire via des tableaux de variants et un algorithme de tri optimisé
 
 L'avantage du VBA devient déterminant quand vous devez rafraîchir des classements multiples sur plusieurs onglets avec des critères variables. Mais pour un tableau de bord statique ou semi-dynamique, les formules natives restent le meilleur compromis maintenabilité/performance.

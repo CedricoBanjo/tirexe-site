@@ -1,19 +1,20 @@
 ---
 title: "Power Query : supprimer les doublons et nettoyer les données"
 date: "2026-08-17"
+updated: "2026-12-01"
 slug: "power-query-supprimer-les-doublons-et-nettoyer-les-donnees"
 description: "Power Query : dédoublonnage automatique et nettoyage de données pour projets Excel industriels. Guide technique avec exemples VBA."
 ---
 
 # Power Query : supprimer les doublons et nettoyer les données
 
-Power Query s'est imposé comme l'outil de référence pour la préparation de données dans Excel. Si vous gérez des flux de données récurrents avec des milliers de lignes issues de sources hétérogènes, vous avez besoin d'un processus reproductible et performant. Le nettoyage manuel est une perte de temps. Power Query automatise le dédoublonnage et la standardisation, avec une logique visuelle que vos équipes pourront maintenir.
+Power Query s'est imposé comme l'outil de référence pour la [préparation de données](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) dans Excel. Si vous gérez des flux de données récurrents avec des milliers de lignes issues de sources hétérogènes, vous avez besoin d'un processus reproductible et performant. Le nettoyage manuel est une perte de temps. Power Query automatise le dédoublonnage et la standardisation, avec une logique visuelle que vos équipes pourront maintenir.
 
 Contrairement au VBA qui nécessite du code pour chaque cas, Power Query enregistre les transformations dans un langage M qui se rejoue à chaque actualisation. Pour les responsables techniques, c'est un gain de maintenance : une fois le flux paramétré, il fonctionne de manière autonome.
 
 ## Pourquoi Power Query plutôt que VBA pour le nettoyage
 
-Power Query charge les données en mémoire et applique les transformations de manière optimisée. Un fichier de 100 000 lignes se traite en quelques secondes. En VBA, même avec des tableaux en mémoire, vous devrez écrire et maintenir du code pour chaque colonne à nettoyer.
+Power Query charge les données en mémoire et applique les transformations de manière optimisée. Même sur des dizaines de milliers de lignes, le traitement reste rapide. En VBA, même avec des tableaux en mémoire, vous devrez écrire et maintenir du code pour chaque colonne à nettoyer.
 
 L'autre avantage : la traçabilité. Chaque étape de transformation apparaît dans le volet "Étapes appliquées". Un nouveau collaborateur comprend immédiatement ce qui a été fait. En VBA, il faut lire et interpréter le code.
 
@@ -25,7 +26,7 @@ Enfin, Power Query gère nativement les types de données et détecte automatiqu
 
 **Suppression sur colonnes spécifiques** : souvent, seules certaines colonnes déterminent l'unicité (par exemple, un numéro de commande ou un email). Sélectionnez ces colonnes avec Ctrl+clic, clic droit > Supprimer les doublons. Power Query conserve la première ligne rencontrée et supprime les autres, même si d'autres colonnes diffèrent.
 
-**Marquage des doublons pour analyse** : avant de supprimer, vous voulez parfois identifier les doublons. Utilisez Ajouter une colonne > Colonne d'index, puis Grouper par vos colonnes clés avec l'opération "Nombre de lignes". Les lignes avec un compte supérieur à 1 sont des doublons. Vous pouvez ensuite filtrer ou exporter ces lignes pour validation métier.
+**Marquage des doublons pour analyse** : avant de supprimer, vous voulez parfois identifier les doublons. Utilisez Ajouter une colonne > Colonne d'index, puis Grouper par vos colonnes clés avec l'opération "Nombre de lignes". Les lignes avec un compte supérieur à 1 sont des doublons. Vous pouvez ensuite filtrer ou exporter ces lignes pour validation métier, ou les intégrer à un [contrôle automatique des données](/services/controle-donnees-excel-vba).
 
 ## Nettoyer les données textuelles
 

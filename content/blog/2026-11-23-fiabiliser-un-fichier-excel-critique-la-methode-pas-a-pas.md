@@ -1,6 +1,7 @@
 ---
 title: "Fichier Excel critique : la méthode pour le fiabiliser"
 date: "2026-11-23"
+updated: "2026-12-01"
 slug: "fiabiliser-un-fichier-excel-critique-la-methode-pas-a-pas"
 description: "Fiabiliser un fichier Excel critique : cartographie, contrôles, gestion d'erreurs VBA et documentation. La méthode pas à pas pour sécuriser vos données."
 ---
@@ -23,7 +24,7 @@ Le but est qu'une anomalie soit détectée immédiatement, et non découverte pa
 
 ## Étape 1 : cartographier l'existant
 
-Avant toute modification, listez ce que le fichier fait réellement : sources de données, onglets, formules clés, macros, liaisons externes, destinataires. Identifiez ce qui est saisi à la main et ce qui est calculé. Cette cartographie sert de référence et révèle souvent des liaisons mortes, des onglets masqués ou des plages nommées obsolètes.
+Avant toute modification, listez ce que le fichier fait réellement : sources de données, onglets, formules clés, macros, liaisons externes, destinataires. Identifiez ce qui est saisi à la main et ce qui est calculé. Cette cartographie sert de référence et révèle souvent des liaisons mortes, des onglets masqués ou des plages nommées obsolètes. Si le fichier contient des macros, la même démarche s'applique au code : voir [par où commencer pour reprendre des macros VBA](/blog/faire-reprendre-des-macros-vba-existantes-par-ou-commencer).
 
 Faites aussi une copie de sauvegarde versionnée. Toute la suite se fait sur cette copie.
 
@@ -33,7 +34,7 @@ Un onglet de données brutes en tableau structuré, des onglets de calcul, puis 
 
 ## Étape 3 : contrôler automatiquement les données
 
-Un fichier fiable vérifie ses entrées. Validation de données sur les saisies, mais aussi contrôles à l'import : doublons, champs vides, codes inconnus. Une fonction VBA peut produire ces contrôles en mémoire, sans boucle cellule par cellule.
+Un fichier fiable vérifie ses entrées. [Validation de données](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs) sur les saisies, mais aussi [contrôles automatiques](/services/controle-donnees-excel-vba) à l'import : doublons, champs vides, codes inconnus. Une fonction VBA peut produire ces contrôles en mémoire, sans boucle cellule par cellule.
 
 L'exemple ci-dessous lit une colonne de références dans un tableau, et renvoie un dictionnaire des doublons avec leur nombre d'occurrences.
 

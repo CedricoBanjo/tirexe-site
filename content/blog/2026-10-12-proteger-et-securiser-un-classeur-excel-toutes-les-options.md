@@ -1,14 +1,14 @@
 ---
 title: "Protéger et sécuriser un classeur Excel : les options"
 date: "2026-10-12"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "proteger-et-securiser-un-classeur-excel-toutes-les-options"
 description: "Protection Excel : comment sécuriser vos classeurs, feuilles et code VBA avec les bonnes options. Guide complet pour projets professionnels."
 ---
 
 # Protéger et sécuriser un classeur Excel : les options
 
-La sécurisation d'un classeur Excel est rarement une priorité... jusqu'au jour où un utilisateur écrase vos formules critiques ou modifie une structure de données que vous aviez mise des semaines à bâtir. Sur des projets industriels complexes, la protection n'est pas une option : c'est une nécessité.
+La sécurisation d'un classeur Excel est rarement une priorité... jusqu'au jour où un utilisateur écrase vos formules critiques ou modifie une structure de données que vous aviez mise des semaines à bâtir. Sur des projets industriels complexes, la protection n'est pas une option : c'est une nécessité, au même titre que le [contrôle des données](/services/controle-donnees-excel-vba).
 
 Dans cet article, je vous présente les différentes couches de protection disponibles dans Excel, leurs forces, leurs faiblesses, et surtout comment les mettre en œuvre efficacement en VBA. Parce que oui, protéger manuellement 50 feuilles avec des paramètres spécifiques n'est pas une option viable.
 
@@ -37,7 +37,7 @@ Public Sub ProtegerFeuillesAvecOptions()
     Dim ws As Worksheet
     Dim strMotDePasse As String
     
-    strMotDePasse = "MonMotDePasseSecurise123"
+    strMotDePasse = "MonMotDePasseSecurise123" ' exemple : en production, pas de mot de passe en clair
     
     For Each ws In ThisWorkbook.Worksheets
         ' Déprotéger si déjà protégé
@@ -63,7 +63,7 @@ Public Sub ProtegerFeuillesAvecOptions()
                    AllowFiltering:=True, _
                    AllowUsingPivotTables:=True
         
-        ' Réactiver les macros malgré la protection
+        ' Autoriser le plan (grouper / dissocier) sur la feuille protégée
         ws.EnableOutlining = True
     Next ws
     
@@ -77,16 +77,16 @@ ErrHandler:
 End Sub
 ```
 
-Le paramètre `UserInterfaceOnly:=True` est capital : il permet à vos macros de modifier les cellules protégées tout en empêchant l'utilisateur de le faire manuellement. Sans ce paramètre, vos propres macros seront bloquées.
+Le paramètre `UserInterfaceOnly:=True` est capital : il permet à vos macros de modifier les cellules protégées tout en empêchant l'utilisateur de le faire manuellement. Sans ce paramètre, vos propres macros seront bloquées. Attention : ce réglage n'est pas enregistré avec le fichier. Il faut relancer la protection à chaque ouverture, par exemple depuis `Workbook_Open`.
 
 ## Verrouiller la structure et le projet VBA
 
-Pour un classeur destiné à la production, verrouillez également la structure et votre code :
+Pour un classeur destiné à la production, verrouillez également la structure :
 
 ```vba
 Option Explicit
 
-Public Function SecuriserClasseurComplet(strMotDePasse As String) As Boolean
+Public Function SecuriserClasseurComplet(ByVal strMotDePasse As String) As Boolean
     On Error GoTo ErrHandler
     
     Dim wb As Workbook
@@ -96,16 +96,7 @@ Public Function SecuriserClasseurComplet(strMotDePasse As String) As Boolean
     wb.Protect Password:=strMotDePasse, _
                Structure:=True, _
                Windows:=False
-    
-    ' Le projet VBA se protège via l'interface ou l'objet VBProject
-    ' Attention : VBProject nécessite l'autorisation d'accès au modèle objet VBA
-    ' (Fichier > Options > Centre de gestion de la confidentialité)
-    
-    With wb.VBProject
-        .Protection.Lock = False
-        .Protection.Lock = True
-        .Protection.SetPassword strMotDePasse
-    End With
+
     
     SecuriserClasseurComplet = True
     
@@ -119,11 +110,11 @@ ErrHandler:
 End Function
 ```
 
-**Attention** : manipuler `VBProject` nécessite d'activer "Faire confiance au projet VBA" dans les options Excel. Sur des postes verrouillés en entreprise, cette option n'est pas toujours accessible.
+Le projet VBA, lui, ne se protège pas par code : VBA ne propose aucune méthode prévue pour poser son mot de passe. Il se règle une fois à la main, dans l'éditeur VBA : Outils > Propriétés de VBAProject > onglet Protection, case « Verrouiller le projet pour l'affichage ».
 
 ## Les limites à connaître
 
-Soyons clairs : **aucune protection par mot de passe dans Excel n'est inviolable**. Des outils gratuits en ligne peuvent cracker les mots de passe de feuilles ou de structure en quelques secondes. Ces protections ne sont efficaces que contre les modifications accidentelles ou les utilisateurs non techniques.
+Soyons clairs : **aucune protection par mot de passe dans Excel n'est inviolable**. Des outils gratuits en ligne peuvent cracker les mots de passe de feuilles ou de structure en quelques secondes. Ces protections ne sont efficaces que contre les modifications accidentelles ou les utilisateurs non techniques. Pour un fichier dont dépendent des décisions, elles ne sont qu'une partie de la démarche pour [fiabiliser un fichier Excel critique](/blog/fiabiliser-un-fichier-excel-critique-la-methode-pas-a-pas).
 
 Le seul vrai rempart, c'est le chiffrement du fichier complet (Fichier > Informations > Protéger le classeur > Chiffrer avec mot de passe). Même là, un mot de passe faible reste vulnérable aux attaques par force brute.
 

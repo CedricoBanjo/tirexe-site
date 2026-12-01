@@ -1,6 +1,7 @@
 ---
 title: "Reporting mensuel Excel en VBA : automatiser sans risque"
 date: "2026-11-16"
+updated: "2026-12-01"
 slug: "comment-automatiser-un-reporting-mensuel-excel-en-vba"
 description: "Reporting mensuel Excel en VBA : enjeux de fiabilité, bonnes pratiques et code type avec tableaux et dictionnaires pour automatiser sans risque."
 ---
@@ -11,7 +12,7 @@ Un reporting mensuel refait à la main reste fragile, même quand il est bien do
 
 ## Pourquoi automatiser : fiabilité avant rapidité
 
-Le gain de temps est l'argument évident. Ce n'est pas le plus important.
+Le gain de temps est l'argument évident d'un [reporting automatisé](/services/automatisation-reporting-excel). Ce n'est pas le plus important.
 
 - **Fiabilité** : une macro exécute toujours la même séquence. Une formule écrasée, une plage décalée ou un filtre oublié disparaissent.
 - **Traçabilité** : le traitement est écrit, relisable et versionnable. On peut répondre à « comment ce chiffre a-t-il été calculé ? ».
@@ -24,7 +25,7 @@ L'automatisation a aussi un coût : du code à maintenir. Un reporting automatis
 
 Quelques décisions déterminent la durabilité de la solution.
 
-**Séparer données, traitement et restitution.** Les données sources arrivent dans un onglet ou un fichier d'import, le code les traite en mémoire, la restitution est écrite dans un onglet dédié. Mélanger les trois rend toute évolution risquable.
+**Séparer données, traitement et restitution.** Les données sources arrivent dans un onglet ou un fichier d'import, le code les traite en mémoire, la restitution est écrite dans un onglet dédié. Mélanger les trois rend toute évolution risquée.
 
 **Figer le contrat d'entrée.** Quelles colonnes, quels formats, quelle période ? Si l'export de l'ERP change, le code doit le détecter et s'arrêter avec un message clair, pas produire un rapport faux.
 
@@ -36,7 +37,7 @@ Quelques décisions déterminent la durabilité de la solution.
 
 Lire et écrire cellule par cellule est lent, car chaque accès traverse l'interface Excel. La bonne pratique est de charger une plage dans un tableau Variant, de traiter en mémoire, puis de réécrire le résultat en une seule opération.
 
-Pour regrouper ou dédoublonner, `Scripting.Dictionary` est l'outil adapté : accès direct par clé, sans tri ni recherche répétée. La fonction suivante cumule des montants par code à partir d'un onglet de données (code en colonne A, montant en colonne B, en-têtes en ligne 1).
+Pour regrouper ou dédoublonner, [`Scripting.Dictionary`](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) est l'outil adapté : accès direct par clé, sans tri ni recherche répétée. La fonction suivante cumule des montants par code à partir d'un onglet de données (code en colonne A, montant en colonne B, en-têtes en ligne 1).
 
 ```vba
 Option Explicit
@@ -120,7 +121,7 @@ Les onglets « Donnees » et « Reporting » doivent exister : si l'un manque, l
 Ce squelette est un point de départ. Un reporting de grand groupe demande en général plus :
 
 - un journal d'exécution (date, utilisateur, volumétrie traitée) ;
-- des contrôles de cohérence avant publication, comme un total comparé à la source ;
+- des [contrôles de cohérence](/services/controle-donnees-excel-vba) avant publication, comme un total comparé à la source ;
 - la gestion des fichiers sources multiples, de leurs emplacements réseau et de leurs droits ;
 - une mise en forme et un export (PDF, envoi par messagerie) pilotés par le code ;
 - une documentation et une procédure de reprise en cas d'échec.

@@ -1,16 +1,16 @@
 ---
 title: "Fusionner des tables avec Power Query : guide pas à pas"
 date: "2026-08-10"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "fusionner-des-tables-avec-power-query-guide-pas-a-pas"
 description: "Fusionner des tables Excel avec Power Query : types de jointure, étapes pas à pas et pièges à éviter pour fiabiliser vos consolidations de données."
 ---
 
 # Fusionner des tables avec Power Query : guide pas à pas
 
-Power Query s'impose comme l'outil de référence pour fusionner des données dans Excel, dépassant largement RECHERCHEV ou INDEX/EQUIV en termes de performance et de maintenabilité. Sur des projets industriels impliquant des dizaines de milliers de lignes et de multiples sources, Power Query réduit nettement les temps de traitement, tout en gardant la trace de chaque transformation.
+Power Query s'impose comme l'outil de référence pour fusionner des données dans Excel, dépassant largement [RECHERCHEV ou INDEX/EQUIV](/blog/recherchev-vs-index-equiv-lequel-choisir-et-pourquoi) en termes de performance et de maintenabilité. Sur des projets industriels impliquant des dizaines de milliers de lignes et de multiples sources, Power Query réduit nettement les temps de traitement, tout en gardant la trace de chaque transformation.
 
-La vraie valeur de Power Query réside dans sa capacité à créer des flux reproductibles : une fois le processus de fusion configuré, il suffit d'actualiser pour intégrer les nouvelles données. C'est particulièrement pertinent quand vos chefs de projet vous demandent des rapports mensuels consolidés à partir de fichiers dispersés.
+La vraie valeur de Power Query réside dans sa capacité à créer des flux reproductibles : une fois le processus de fusion configuré, il suffit d'actualiser pour intégrer les nouvelles données. C'est particulièrement pertinent quand vos chefs de projet vous demandent des [rapports mensuels consolidés](/services/automatisation-reporting-excel) à partir de fichiers dispersés.
 
 ## Comprendre les types de jointures avant de cliquer
 

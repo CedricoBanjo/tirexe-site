@@ -1,7 +1,7 @@
 ---
 title: "Les fonctions texte Excel : GAUCHE, DROITE, STXT, CONCATENER"
 date: "2026-06-29"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "les-fonctions-texte-excel-gauche-droite-stxt-concatener"
 description: "Maîtrisez GAUCHE, DROITE, STXT et CONCATENER pour découper et recomposer vos données texte Excel comme un pro. Guide pratique avec exemples réels."
 ---
@@ -10,13 +10,13 @@ description: "Maîtrisez GAUCHE, DROITE, STXT et CONCATENER pour découper et re
 
 Quand on manipule des données issues de systèmes tiers, d'exports ERP ou de fichiers bancaires, on se retrouve systématiquement à découper, extraire et recomposer du texte. Les fonctions GAUCHE, DROITE, STXT et CONCATENER sont vos outils de base pour transformer des chaînes de caractères mal formatées en données exploitables.
 
-Ces fonctions natives Excel sont indispensables avant même de passer par du VBA. Elles permettent de normaliser rapidement des références produits, nettoyer des adresses, extraire des codes comptables ou reformater des identifiants clients. Maîtriser leur logique vous évitera des heures de traitement manuel et posera les bases d'automatisations plus poussées.
+Ces fonctions natives Excel sont indispensables avant même de passer par du VBA. Elles permettent de normaliser rapidement des références produits, nettoyer des adresses, extraire des codes comptables ou reformater des identifiants clients. Maîtriser leur logique vous évitera des heures de traitement manuel et posera les bases d'automatisations plus poussées, jusqu'aux [outils VBA sur mesure](/services/application-excel-sur-mesure).
 
 ## Pourquoi ces fonctions restent incontournables
 
 Dans un contexte industriel, vous recevez rarement des données propres. Un code article contient le type, la famille et la référence dans une seule cellule. Un IBAN arrive sans espaces. Une adresse mélange numéro, rue et code postal. 
 
-Les fonctions texte permettent de découper ces chaînes selon des règles fixes : extraction par position (GAUCHE, DROITE, STXT) ou recomposition (CONCATENER et ses variantes). C'est la première étape d'un traitement de données robuste, avant toute analyse ou mise en base.
+Les fonctions texte permettent de découper ces chaînes selon des règles fixes : extraction par position (GAUCHE, DROITE, STXT) ou recomposition (CONCATENER et ses variantes). C'est la première étape d'un traitement de données robuste, avant toute analyse ou mise en base. Pour des exports volumineux ou récurrents, [Power Query](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) fait ce nettoyage de façon reproductible.
 
 L'avantage : elles fonctionnent en formule native, sans macro, donc sans les contraintes de sécurité VBA. Parfait pour des fichiers partagés ou des modèles diffusés largement. Elles se combinent facilement avec TROUVE, NBCAR, SUBSTITUE pour des traitements plus élaborés.
 
@@ -78,10 +78,10 @@ Extrait 4 caractères en partant de 7 positions avant la fin. Pratique pour des 
 
 Si A1="FAB", B1="2024", C1="001", vous obtenez "FAB-2024-001".
 
-Mais CONCATENER est obsolète depuis Excel 2016. Privilégiez **CONCAT** (sans "ER") qui accepte des plages, ou mieux encore **TEXTJOIN** qui gère les séparateurs et ignore les cellules vides.
+Mais CONCATENER est obsolète depuis Excel 2016. Privilégiez **CONCAT** (sans "ER") qui accepte des plages, ou mieux encore **JOINDRE.TEXTE** (TEXTJOIN en anglais) qui gère les séparateurs et ignore les cellules vides.
 
 ```
-=TEXTJOIN("-"; VRAI; A1:C1)
+=JOINDRE.TEXTE("-"; VRAI; A1:C1)
 ```
 
 Même résultat, mais si B1 est vide, pas de double tiret. Le deuxième argument VRAI ignore les cellules vides, FAUX les conserve.
@@ -89,10 +89,10 @@ Même résultat, mais si B1 est vide, pas de double tiret. Le deuxième argument
 Pour simplement coller des textes sans séparateur, l'opérateur **&** est plus lisible :
 
 ```
-=A1 & "-" & B1 & "-" C1
+=A1 & "-" & B1 & "-" & C1
 ```
 
-Plus court, plus clair. Utilisez TEXTJOIN quand vous traitez des plages ou devez gérer les vides proprement.
+Plus court, plus clair. Utilisez JOINDRE.TEXTE quand vous traitez des plages ou devez gérer les vides proprement.
 
 ## Combiner les fonctions pour des traitements réels
 
@@ -102,15 +102,15 @@ Un cas fréquent : extraire le domaine d'une adresse email.
 =DROITE(A1; NBCAR(A1) - TROUVE("@"; A1))
 ```
 
-Cela supprime tout avant le @. Pour l'adresse complète, remplacez DROITE par GAUCHE et inversez la logique.
+Cela supprime tout avant le @. Pour la partie avant le @ : `=GAUCHE(A1; TROUVE("@"; A1) - 1)`.
 
-Autre exemple : standardiser un numéro de téléphone en supprimant les espaces puis en reformatant.
+Autre exemple : remettre au format « 06 12 34 56 78 » un numéro à 10 chiffres saisi avec ou sans espaces (Excel 365).
 
 ```
-=TEXTJOIN(" "; FAUX; STXT(SUBSTITUE(A1;" ";""); {1,2,3,4}; 2); STXT(SUBSTITUE(A1;" ";""); {5,6}; 2); STXT(SUBSTITUE(A1;" ";""); {7,8}; 2); STXT(SUBSTITUE(A1;" ";""); {9,10}; 2))
+=JOINDRE.TEXTE(" "; VRAI; STXT(SUBSTITUE(A1; " "; ""); {1;3;5;7;9}; 2))
 ```
 
-Cette formule est complexe, mais elle illustre la puissance de combiner nettoyage (SUBSTITUE), extraction (STXT) et recomposition (TEXTJOIN).
+SUBSTITUE retire les espaces, STXT découpe les chiffres deux par deux (à partir des positions 1, 3, 5, 7 et 9), et JOINDRE.TEXTE les recolle avec un espace : nettoyage, extraction et recomposition en une seule formule.
 
 ## Conclusion
 

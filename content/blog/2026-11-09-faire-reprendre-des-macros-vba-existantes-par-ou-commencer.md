@@ -1,6 +1,7 @@
 ---
 title: "Reprise de macros VBA : par où commencer"
 date: "2026-11-09"
+updated: "2026-12-01"
 slug: "faire-reprendre-des-macros-vba-existantes-par-ou-commencer"
 description: "Reprendre des macros VBA existantes : sécuriser, cartographier, stabiliser. La méthode pour éviter les erreurs et les risques avant toute évolution."
 ---
@@ -23,7 +24,7 @@ Avant toute lecture du code, on fige l'état actuel :
 - conservation d'un jeu de données réel avec les résultats actuellement produits, qui servira de référence ;
 - identification des utilisateurs, de la fréquence d'usage et des fichiers ou bases consultés.
 
-Ce jeu de référence est l'élément le plus utile de la reprise : il permet de prouver qu'une modification ne change pas les résultats.
+Ce jeu de référence est l'élément le plus utile de la reprise : il permet de prouver qu'une modification ne change pas les résultats. C'est aussi la première étape pour [fiabiliser un fichier Excel critique](/blog/fiabiliser-un-fichier-excel-critique-la-methode-pas-a-pas).
 
 ## Étape 2 : cartographier le code
 
@@ -88,11 +89,11 @@ Ces points se classent par impact : ce qui peut produire un résultat faux sans 
 
 Les premières interventions doivent rester sans effet fonctionnel : ajout de `Option Explicit`, typage des variables, gestion d'erreurs avec sortie propre, sortie des paramètres dans une feuille dédiée, commentaires sur les règles métier découvertes. Après chaque lot, on relance le jeu de référence et on compare.
 
-Vient ensuite l'optimisation : lecture des plages dans des tableaux en mémoire, recherches et dédoublonnages via `Scripting.Dictionary`, découpage des longues procédures en fonctions testables.
+Vient ensuite l'optimisation : lecture des plages dans des tableaux en mémoire, recherches et dédoublonnages via [`Scripting.Dictionary`](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance), découpage des longues procédures en fonctions testables.
 
 ## Décider : reprendre, refactorer ou migrer
 
-Tout n'a pas vocation à rester en VBA. Si l'outil devient central, multi-utilisateurs ou connecté à de gros volumes, la question d'une base de données ou d'un autre outil se pose. Mais cette décision se prend sur la base de l'inventaire, pas avant.
+Tout n'a pas vocation à rester en VBA. Si l'outil devient central, multi-utilisateurs ou connecté à de gros volumes, la question d'une [base Access ou SQL](/services/access-sql-excel-vba) ou d'un autre outil se pose. S'il reste dans Excel, il mérite d'être traité comme une [application sur mesure](/services/application-excel-sur-mesure) à part entière : documentée, testée, maintenue. Mais cette décision se prend sur la base de l'inventaire, pas avant.
 
 ## En résumé
 

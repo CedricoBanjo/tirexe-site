@@ -1,7 +1,7 @@
 ---
 title: "Comment utiliser RECHERCHEX, la nouvelle formule Excel"
 date: "2026-06-01"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel"
 description: "RECHERCHEX remplace RECHERCHEV : syntaxe, avantages et exemples concrets pour des fichiers Excel robustes et performants. Guide technique complet."
 ---
@@ -22,7 +22,7 @@ RECHERCHEV souffre de trois défauts rédhibitoires sur des projets industriels 
 
 **Performance médiocre** : sans l'option FAUX en dernier argument, RECHERCHEV effectue une recherche approximative qui nécessite un tri préalable. Avec FAUX, la recherche exacte parcourt séquentiellement toute la plage, ce qui devient problématique au-delà de quelques milliers de lignes.
 
-RECHERCHEX élimine ces trois points d'un coup, tout en ajoutant des fonctionnalités que les utilisateurs avancés assemblaient péniblement avec INDEX/EQUIV ou des combinaisons de SI.ERREUR.
+RECHERCHEX élimine ces trois points d'un coup, tout en ajoutant des fonctionnalités que les utilisateurs avancés assemblaient péniblement avec [INDEX/EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel) ou des combinaisons de SIERREUR.
 
 ## Syntaxe et arguments de RECHERCHEX
 
@@ -38,7 +38,7 @@ La structure de base :
 
 **plage_retour** : la colonne ou ligne d'où extraire le résultat. Peut être à gauche, à droite, n'importe où.
 
-**si_non_trouvé** (optionnel) : texte à afficher si aucune correspondance. Fini les SI.ERREUR() imbriqués.
+**si_non_trouvé** (optionnel) : texte à afficher si aucune correspondance. Fini les SIERREUR() imbriqués.
 
 **mode_correspondance** (optionnel) :
 - 0 = correspondance exacte (défaut)
@@ -54,13 +54,13 @@ La structure de base :
 
 ## Cas d'usage concrets pour la production
 
-**Recherche bidirectionnelle sans artifice** :
+**Recherche dans n'importe quelle colonne** :
 
 ```
 =RECHERCHEX(A2; Produits[Code]; Produits[Libellé])
 ```
 
-Ici, la colonne Code peut être n'importe où dans le tableau structuré Produits. Le résultat vient de la colonne Libellé, peu importe sa position.
+Ici, la colonne Code peut être n'importe où dans le [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) Produits. Le résultat vient de la colonne Libellé, peu importe sa position.
 
 **Gestion native des valeurs absentes** :
 
@@ -68,7 +68,7 @@ Ici, la colonne Code peut être n'importe où dans le tableau structuré Produit
 =RECHERCHEX(B2; Clients[ID]; Clients[Nom]; "Client inconnu")
 ```
 
-Sans SI.ERREUR, sans #N/A qui polluent vos tableaux de bord. L'information est claire pour l'utilisateur final.
+Sans SIERREUR, sans #N/A qui polluent vos tableaux de bord. L'information est claire pour l'utilisateur final.
 
 **Recherche inversée pour audits** :
 
@@ -90,7 +90,7 @@ Le mode_correspondance 2 active les caractères génériques, utile pour les rap
 
 La conversion n'est pas toujours automatique. RECHERCHEV avec recherche approximative (sans FAUX) est par défaut croissante, tandis que RECHERCHEX en mode 0 est strictement exacte. Vérifiez le comportement attendu avant de remplacer massivement.
 
-Les fichiers partagés avec des utilisateurs sous Excel 2019 ou antérieur afficheront #NOM? car RECHERCHEX n'existe pas dans ces versions. Prévoyez une période de transition ou maintenez deux versions si votre parc n'est pas unifié sur Office 365.
+Les fichiers partagés avec des utilisateurs sous Excel 2019 ou antérieur afficheront #NOM? car RECHERCHEX n'existe pas dans ces versions. Prévoyez une période de transition ou maintenez deux versions si votre parc n'est pas unifié sur Office 365. C'est un point à trancher dès la conception d'une [application Excel sur mesure](/services/application-excel-sur-mesure).
 
 Pour les fichiers critiques, testez d'abord sur un échantillon représentatif. Bien que RECHERCHEX soit plus performante, une formule mal paramétrée (notamment le mode_recherche binaire sur des données non triées) produira des résultats erronés sans message d'erreur.
 

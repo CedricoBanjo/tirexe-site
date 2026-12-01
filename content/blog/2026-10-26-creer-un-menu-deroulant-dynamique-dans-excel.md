@@ -1,7 +1,7 @@
 ---
 title: "Créer un menu déroulant dynamique dans Excel"
 date: "2026-10-26"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "creer-un-menu-deroulant-dynamique-dans-excel"
 description: "Menu déroulant dynamique Excel : guide complet VBA et formules pour automatiser vos listes de validation sans maintenance manuelle."
 ---
@@ -12,7 +12,7 @@ Les menus déroulants statiques, c'est bien pour les listes figées. Mais sur de
 
 Un menu déroulant dynamique s'adapte automatiquement à vos données source. Ajoutez une ligne dans votre tableau, le menu se met à jour. Supprimez un élément obsolète, il disparaît des choix. Zéro maintenance manuelle.
 
-Je vais vous montrer deux approches : l'une sans code pour les cas simples, l'autre avec VBA pour les besoins avancés comme les listes en cascade ou les filtres conditionnels.
+Je vais vous montrer deux approches : l'une sans code pour les cas simples, l'autre avec VBA pour les besoins avancés comme les listes en cascade ou les filtres conditionnels, courants dans les [outils de saisie sur mesure](/services/application-excel-sur-mesure).
 
 ## Pourquoi dynamiser vos menus déroulants
 
@@ -20,9 +20,9 @@ Les menus statiques créent trois problèmes récurrents :
 
 **La maintenance chronophage** : chaque modification de la liste impose de mettre à jour la validation de données sur toutes les feuilles concernées. Sur des fichiers multi-onglets avec des dizaines d'utilisateurs, c'est la garantie d'oublier une référence.
 
-**Les erreurs de saisie** : quand le menu n'est plus à jour, les utilisateurs saisissent en texte libre. Vous perdez la standardisation et vos tableaux croisés dynamiques deviennent inexploitables.
+**Les erreurs de saisie** : quand le menu n'est plus à jour, les utilisateurs saisissent en texte libre. Vous perdez la standardisation et vos tableaux croisés dynamiques deviennent inexploitables. La [validation des données](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs) sert justement à l'empêcher.
 
-**La rigidité fonctionnelle** : impossible de créer facilement des listes dépendantes (région → pays → ville) sans VBA, ce qui limite l'ergonomie de vos interfaces.
+**La rigidité fonctionnelle** : impossible de créer facilement des listes dépendantes (région → pays → ville) sans VBA, ce qui limite l'ergonomie de vos interfaces. INDIRECT le permet, au prix de [ses pièges](/blog/la-fonction-indirect-excel-utilisation-avancee-et-pieges).
 
 ## Approche sans VBA : formules et tableaux structurés
 
@@ -30,13 +30,13 @@ Pour une liste simple qui s'ajuste automatiquement, utilisez les tableaux struct
 
 Créez votre tableau source sur une feuille dédiée, nommez-le explicitement via Création de tableau → Nom du tableau, par exemple `TBL_Produits`. La colonne contenant vos valeurs s'appelle automatiquement `TBL_Produits[Référence]` si votre en-tête est "Référence".
 
-Dans la validation de données (Données → Validation des données), choisissez Liste et entrez comme source :
+La validation de données n'accepte pas directement une référence de tableau comme `TBL_Produits[Référence]`. Passez par un nom : Formules → Définir un nom, nom `Liste_Produits`, qui fait référence à `=TBL_Produits[Référence]`. Puis, dans la validation de données (Données → Validation des données), choisissez Liste et entrez comme source :
 
 ```
-=TBL_Produits[Référence]
+=Liste_Produits
 ```
 
-Avantage : toute ligne ajoutée au tableau est instantanément disponible dans le menu. Aucun code, aucune plage nommée à redéfinir. Pour les doublons, ajoutez une colonne calculée avec `UNIQUE()` si vous êtes en Excel 365.
+Avantage : toute ligne ajoutée au tableau est instantanément disponible dans le menu, sans code ni plage à redéfinir. Pour retirer les doublons sous Excel 365, placez `=UNIQUE(TBL_Produits[Référence])` dans une cellule libre hors du tableau (par exemple F2), puis utilisez `=$F$2#` comme source : le `#` désigne toute la liste déversée.
 
 Limite : cette méthode ne gère pas les dépendances entre listes ni les filtres conditionnels complexes.
 

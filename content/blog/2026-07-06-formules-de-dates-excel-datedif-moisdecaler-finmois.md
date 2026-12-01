@@ -1,7 +1,7 @@
 ---
 title: "Formules de dates Excel : DATEDIF, MOIS.DECALER et FIN.MOIS"
 date: "2026-07-06"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "formules-de-dates-excel-datedif-moisdecaler-finmois"
 description: "Maîtrisez DATEDIF, MOIS.DECALER et FIN.MOIS pour des calculs de dates Excel professionnels. Exemples concrets et pièges à éviter."
 ---
@@ -14,7 +14,7 @@ Ces fonctions natives d'Excel résolvent élégamment des problèmes qui conduis
 
 ## DATEDIF : la fonction cachée d'Excel
 
-DATEDIF calcule la différence entre deux dates selon l'unité choisie. Particularité troublante : elle n'apparaît pas dans l'aide officielle Excel, vestige de la compatibilité Lotus 1-2-3. Pourtant, elle fonctionne parfaitement depuis Excel 2000.
+DATEDIF calcule la différence entre deux dates selon l'unité choisie. Particularité troublante : Excel ne la propose pas quand on commence à taper son nom, vestige de la compatibilité Lotus 1-2-3. Pourtant, elle fonctionne dans toutes les versions actuelles.
 
 **Syntaxe :** `=DATEDIF(date_début; date_fin; unité)`
 
@@ -34,10 +34,12 @@ Ancienneté d'un salarié entré le 15/03/2020, calculée au 10/01/2025 :
 ```
 Résultat : "4 ans et 9 mois"
 
-Calcul de jours ouvrés restants dans un mois pour une gestion de production :
+Nombre de jours restant jusqu'à la fin du mois :
 ```
 =DATEDIF(AUJOURDHUI();FIN.MOIS(AUJOURDHUI();0);"D")
 ```
+
+Ce sont des jours calendaires. Pour les jours ouvrés, utilisez `=NB.JOURS.OUVRES(AUJOURDHUI();FIN.MOIS(AUJOURDHUI();0))`, qui exclut les week-ends (et les jours fériés si vous lui donnez leur liste).
 
 **Attention aux pièges :** L'unité "MD" produit parfois des résultats incohérents quand la date de fin précède la date de début dans le mois. Privilégiez une formule composite avec "YM" et des calculs manuels si nécessaire.
 
@@ -53,11 +55,11 @@ Le paramètre `mois` peut être positif (futur) ou négatif (passé).
 
 **Cas d'usage industriels :**
 
-Échéancier de paiement à 30-60-90 jours (en mois) :
+Échéancier de paiement à 1, 2 et 3 mois (souvent appelé « 30-60-90 jours », alors que MOIS.DECALER compte en vrais mois) :
 ```
-=MOIS.DECALER(A2;1)  // +30 jours
-=MOIS.DECALER(A2;2)  // +60 jours
-=MOIS.DECALER(A2;3)  // +90 jours
+=MOIS.DECALER(A2;1)
+=MOIS.DECALER(A2;2)
+=MOIS.DECALER(A2;3)
 ```
 
 Planning de maintenance trimestrielle à partir d'une date de référence :
@@ -79,7 +81,7 @@ FIN.MOIS retourne le dernier jour du mois, à partir d'une date de référence e
 
 **Syntaxe :** `=FIN.MOIS(date_départ; mois)`
 
-Cette fonction brille dans les contextes comptables et financiers où les calculs se font en périodes complètes.
+Cette fonction brille dans les contextes comptables et financiers où les calculs se font en périodes complètes : c'est la base de tout [reporting mensuel automatisé](/blog/comment-automatiser-un-reporting-mensuel-excel-en-vba).
 
 **Applications pratiques :**
 
@@ -98,11 +100,11 @@ Dernier jour du trimestre en cours :
 =FIN.MOIS(AUJOURDHUI();3-MOD(MOIS(AUJOURDHUI())-1;3)-1)
 ```
 
-**Combinaison puissante avec MOIS.DECALER :**
+**Début et fin de période :**
 
 Pour générer une période comptable "du 1er au dernier jour du mois" :
 ```
-Début : =MOIS.DECALER(FIN.MOIS(A2;-1);1)
+Début : =FIN.MOIS(A2;-1)+1
 Fin   : =FIN.MOIS(A2;0)
 ```
 
@@ -128,7 +130,7 @@ Placez cette formule en B2 et tirez vers le bas :
 =FIN.MOIS(AUJOURDHUI();-13+LIGNE())
 ```
 
-Ces formules évitent la maintenance de macros pour des besoins qui relèvent de la logique métier standard.
+Ces formules évitent la maintenance de macros pour des besoins qui relèvent de la logique métier standard. Les échéanciers à règles particulières (jours fériés, exceptions par client) relèvent plutôt d'un [outil Excel sur mesure](/services/application-excel-sur-mesure).
 
 ## Conclusion
 

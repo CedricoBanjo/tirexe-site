@@ -7,11 +7,11 @@ description: "VBA Excel et Access : lisez et écrivez dans une base depuis une m
 
 # VBA Excel et Access : lire et écrire depuis une macro
 
-Beaucoup de processus d'entreprise reposent sur un classeur Excel qui sert de base de données par défaut : historiques de contrôle qualité, suivis de chantier, données de production, budgets. Tant que le volume reste modeste, cela fonctionne. Puis les fichiers grossissent, plusieurs personnes saisissent en même temps, et les versions divergent. Connecter Excel à une base Access depuis une macro est souvent l'étape intermédiaire la plus pragmatique, avant un éventuel passage à SQL Server.
+Beaucoup de processus d'entreprise reposent sur un classeur Excel qui sert de base de données par défaut : historiques de contrôle qualité, suivis de chantier, données de production, budgets. Tant que le volume reste modeste, cela fonctionne. Puis les fichiers grossissent, plusieurs personnes saisissent en même temps, et les versions divergent. Connecter Excel à une [base Access](/services/access-sql-excel-vba) depuis une macro est souvent l'étape intermédiaire la plus pragmatique, avant un éventuel passage à SQL Server.
 
 ## Pourquoi passer par une base Access
 
-Un classeur partagé n'offre ni intégrité des données, ni verrouillage fin des enregistrements, ni contraintes de clés. Deux utilisateurs peuvent écraser mutuellement leurs modifications, et une erreur de saisie dans une colonne se propage sans alerte.
+Un classeur partagé n'offre ni intégrité des données, ni verrouillage fin des enregistrements, ni contraintes de clés. Deux utilisateurs peuvent écraser mutuellement leurs modifications, et une erreur de saisie dans une colonne se propage sans alerte. Une [validation des saisies](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs) limite les dégâts, sans régler le fond.
 
 Access apporte :
 
@@ -26,7 +26,7 @@ Excel reste l'interface que les utilisateurs connaissent : formulaires, tableaux
 
 Avant d'écrire la moindre ligne, quelques points conditionnent la fiabilité de la solution :
 
-- **Chemin et droits** : le fichier .accdb doit être accessible en lecture/écriture à tous les utilisateurs concernés, sinon l'erreur ne apparaît qu'en production.
+- **Chemin et droits** : le fichier .accdb doit être accessible en lecture/écriture à tous les utilisateurs concernés, sinon l'erreur n'apparaît qu'en production.
 - **Pilote OLE DB** : le fournisseur ACE doit être installé sur chaque poste, et sa version (32 ou 64 bits) doit correspondre à celle d'Office.
 - **Requêtes paramétrées** : concaténer des valeurs saisies dans du SQL expose à des erreurs sur les apostrophes, et à l'injection SQL.
 - **Maintenance** : une connexion mal fermée laisse un fichier .laccdb verrouillé et bloque les autres utilisateurs.
