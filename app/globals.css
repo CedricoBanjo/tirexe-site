@@ -568,6 +568,7 @@ img, svg { display: block; max-width: 100%; }
 .page-titre { max-width: 920px; margin-top: 18px; font-size: clamp(36px, 5vw, 64px); font-weight: 780; line-height: 1.04; letter-spacing: -.045em; color: var(--encre); text-wrap: balance; }
 .page-sous { max-width: 700px; margin-top: 20px; font-size: 19px; line-height: 1.65; color: var(--texte); text-wrap: pretty; }
 .page-boutons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.page-themes { gap: 8px; margin-top: 24px; }
 .ariane + .ey, .ariane + .article-meta { margin-top: 22px; }
 .section-serree { padding: 72px 0 112px; }
 

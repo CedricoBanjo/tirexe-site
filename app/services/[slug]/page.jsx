@@ -53,7 +53,8 @@ export default async function PageService({ params }) {
   const service = getService(slug)
   if (!service) notFound()
 
-  const articles = articlesDuService(service.slug)
+  // Jusqu'à 6 articles du sujet : la page du service sert de point d'entrée vers eux
+  const articles = articlesDuService(service.slug, 6)
   const autres = SERVICES.filter(s => s.slug !== service.slug)
   const url = `${SITE_URL}/services/${service.slug}`
 

@@ -10,8 +10,10 @@ const path = require('path')
 const { pathToFileURL } = require('url')
 const Anthropic = require('@anthropic-ai/sdk')
 
-// Claude Sonnet 4.5 est retiré par Anthropic le 30 novembre 2026 : Sonnet 5.5 le remplace.
-const MODELE = 'claude-sonnet-5-5'
+// Opus 5.5 depuis le 1er décembre 2026, choisi par Cédric pour la qualité des articles
+// (environ deux fois le prix de Sonnet 5.5 par article). Sa réflexion ne se coupe pas :
+// l'effort (« medium » par défaut) est le seul réglage.
+const MODELE = 'claude-opus-5-5'
 const BLOG_DIR = path.join(__dirname, '..', 'content', 'blog')
 
 // Le robot prend le premier sujet de la liste qui n'a pas encore d'article.
@@ -24,37 +26,45 @@ const REPORTING = 'automatisation-reporting-excel'
 const ACCESS = 'access-sql-excel-vba'
 
 const PROCHAINS_SUJETS = [
-  // Dans l'ordre. Les services alternent, et les questions de décideurs (DSI, chefs de
-  // projet, contrôleurs de gestion) passent avant les tutoriels : ce sont elles qui
-  // amènent des demandes de mission. Pas de tutoriel de formule Excel seul : ces
-  // recherches sont tenues par Microsoft et les grands sites, et leurs lecteurs
-  // cherchent une formule, pas un consultant.
-  ["Creer un UserForm Excel professionnel : bonnes pratiques", APPLICATION],
-  ["Algorithmes de controle de coherence en VBA", CONTROLE],
-  ["Automatiser l'envoi d'emails Outlook depuis Excel en VBA", REPORTING],
-  ["Excel, Access ou base SQL : quand changer d'outil", ACCESS],
-  ["Ce qui fait le coût d'un développement VBA Excel sur mesure", APPLICATION],
-  ["Rapprocher deux sources de donnees dans Excel et lister les ecarts", CONTROLE],
-  ["Generer un rapport Word automatiquement depuis Excel avec VBA", REPORTING],
-  ["Faire evoluer une ancienne base Access sans tout casser", ACCESS],
-  ["Creer un outil de facturation sur mesure sous Excel avec VBA", APPLICATION],
-  ["Macro Excel qui plante : diagnostiquer avant de tout réécrire", CONTROLE],
-  ["Automatiser une consolidation multi-fichiers Excel avec VBA", REPORTING],
-  ["Migrer des donnees entre logiciels metier avec Excel et Access", ACCESS],
-  ["Creer un outil de tarification fournisseurs sous Excel", APPLICATION],
-  ["Documenter un outil Excel VBA pour qu'il survive à son auteur", APPLICATION],
-  ["Automatiser la generation de presentations PowerPoint depuis Excel", REPORTING],
-  ["Power Query vs VBA : quand utiliser l'un ou l'autre", REPORTING],
-  ["Préparer une mission de développement Excel : la check-list", APPLICATION],
-  ["VBA Excel : traiter de gros volumes de donnees sans ralentir", ACCESS],
-  ["Construire un outil de suivi de chantier BTP sur Excel en VBA", APPLICATION],
-  ["Comment creer un tableau de bord financier automatise sous Excel", REPORTING],
-  ["Suivi des echeances et relances automatiques sous Excel", REPORTING],
-  ["Outil de gestion des stocks Excel avec alertes automatiques", APPLICATION],
-  ["Power BI ou Excel : que choisir pour vos tableaux de bord", REPORTING],
-  ["Creer un tableau de bord de suivi de projet sous Excel", APPLICATION],
+  // [sujet, service, requête Google visée]. Dans l'ordre. Les services alternent, et les
+  // questions de décideurs (DSI, chefs de projet, contrôleurs de gestion) passent avant
+  // les tutoriels : ce sont elles qui amènent des demandes de mission. Pas de tutoriel de
+  // formule Excel seul : ces recherches sont tenues par Microsoft et les grands sites, et
+  // leurs lecteurs cherchent une formule, pas un consultant.
+  // La requête, ce sont les mots que le lecteur tape dans Google : elle donne l'adresse de
+  // l'article (/blog/<requête>) et le début de son titre.
+  // Pas de sujet sur la facturation : Cédric n'en fait plus (réforme de la facturation
+  // électronique : les factures entre entreprises passent par une plateforme agréée, depuis
+  // septembre 2026 pour les grandes entreprises et les ETI, en septembre 2027 pour les PME).
+  ["Creer un UserForm Excel professionnel : bonnes pratiques", APPLICATION, "userform excel vba"],
+  ["Controle de coherence des donnees en VBA : les algorithmes utiles", CONTROLE, "controle de coherence des donnees excel"],
+  ["Envoyer un mail Outlook depuis Excel en VBA", REPORTING, "envoyer un mail outlook depuis excel vba"],
+  ["Excel ou Access : quand passer a une vraie base de donnees", ACCESS, "excel ou access"],
+  ["Ce qui fait le cout d'un developpement VBA Excel sur mesure", APPLICATION, "cout developpement vba excel"],
+  ["Comparer deux fichiers Excel et lister les ecarts", CONTROLE, "comparer deux fichiers excel"],
+  ["Generer un document Word depuis Excel en VBA", REPORTING, "generer un document word depuis excel vba"],
+  ["Faire evoluer une ancienne base Access sans tout casser", ACCESS, "faire evoluer une base access"],
+  ["Macros VBA et Office 64 bits : corriger l'erreur PtrSafe", APPLICATION, "vba 64 bits ptrsafe"],
+  ["Macro Excel qui plante : diagnostiquer avant de tout reecrire", CONTROLE, "macro excel qui plante"],
+  ["Consolider plusieurs fichiers Excel en un seul avec VBA", REPORTING, "consolider plusieurs fichiers excel vba"],
+  ["Fichier Excel partage par plusieurs utilisateurs : les solutions", ACCESS, "fichier excel partage plusieurs utilisateurs"],
+  ["Creer un outil de tarification fournisseurs sous Excel", APPLICATION, "outil de tarification excel"],
+  ["Migrer des donnees entre logiciels metier avec Excel et Access", ACCESS, "migration de donnees excel access"],
+  ["Documenter un outil Excel VBA pour qu'il survive a son auteur", APPLICATION, "documenter une macro vba"],
+  ["Generer une presentation PowerPoint depuis Excel en VBA", REPORTING, "generer un powerpoint depuis excel vba"],
+  ["Power Query ou VBA : lequel choisir", REPORTING, "power query ou vba"],
+  ["Cahier des charges d'un outil Excel VBA : la check-list", APPLICATION, "cahier des charges outil excel"],
+  ["Traiter de gros volumes de donnees en VBA sans ralentir", ACCESS, "macro vba lente gros volume"],
+  ["Outil de suivi de chantier BTP sur Excel en VBA", APPLICATION, "suivi de chantier excel"],
+  ["Tableau de bord financier automatise sous Excel", REPORTING, "tableau de bord financier excel"],
+  ["Suivi des echeances (contrats, controles, habilitations) sous Excel avec alertes Outlook", REPORTING, "suivi des echeances excel alerte"],
+  ["Gestion de stock sous Excel avec alertes automatiques", APPLICATION, "gestion de stock excel vba"],
+  ["Power BI ou Excel : que choisir pour vos tableaux de bord", REPORTING, "power bi ou excel"],
+  ["Tableau de bord de suivi de projet sous Excel", APPLICATION, "tableau de bord suivi de projet excel"],
 ]
 
+// Retiré le 1er décembre 2026 (deuxième passe) : « Creer un outil de facturation sur mesure
+// sous Excel avec VBA » (Cédric ne fait plus de facturation).
 // Sujets retirés de la liste le 1er décembre 2026, pour mémoire : doublons d'un autre sujet
 // ou d'un article publié (« SQL dans Excel VBA : requetes sur bases Access », « VBA Excel :
 // gestion des erreurs et debogage avance », « VBA Excel : travailler avec les tableaux
@@ -110,9 +120,15 @@ function articlesExistants() {
     .filter(a => a.slug)
 }
 
-function dejaTraite(sujet, existants) {
-  const slug = slugify(sujet)
-  return existants.some(a => a.fichier.includes(slug))
+// Un sujet est traité si un article porte déjà l'adresse de sa requête ou de son titre
+function dejaTraite(sujet, existants, requete = '') {
+  const adresses = [slugify(sujet), slugify(requete)].filter(Boolean)
+  return existants.some(a => adresses.some(adresse => a.fichier.includes(adresse)))
+}
+
+// Texte comparable : minuscules, sans accents ni ponctuation
+function simplifier(texte) {
+  return slugify(texte).replace(/-/g, ' ')
 }
 
 // Les 4 services du site (lib/services.js, écrit en module ES : chargé par import)
@@ -195,14 +211,14 @@ async function demanderClaude(prompt, { maxTokens = 16000, effort = 'medium' } =
   return texte
 }
 
-// Le sujet du jour et son service : le premier sujet de la liste pas encore traité,
-// sinon un sujet proposé par Claude
+// Le sujet du jour, son service et sa requête : le premier sujet de la liste pas encore
+// traité, sinon un sujet proposé par Claude
 async function choisirSujet(existants, services) {
   const { SERVICES, getService, serviceDeLArticle } = services
-  const suivant = PROCHAINS_SUJETS.find(([sujet]) => !dejaTraite(sujet, existants))
+  const suivant = PROCHAINS_SUJETS.find(([sujet, , requete]) => !dejaTraite(sujet, existants, requete))
   if (suivant) {
-    const [sujet, slugService] = suivant
-    return { sujet, service: getService(slugService) || serviceDeLArticle({ slug: slugify(sujet) }) }
+    const [sujet, slugService, requete] = suivant
+    return { sujet, requete: requete || sujet, service: getService(slugService) || serviceDeLArticle({ slug: slugify(requete || sujet) }) }
   }
 
   console.log('Liste de sujets épuisée : Claude propose un nouveau sujet.')
@@ -213,22 +229,24 @@ async function choisirSujet(existants, services) {
     'Le sujet doit servir l un de ces services de Cedric (adresse : description) :',
     ...SERVICES.map(s => `- ${s.slug} : ${s.titreCarte}. ${s.resumeCarte}`),
     '',
-    'Prefere une question que se pose un decideur, ou un outil metier concret. Pas de tutoriel sur une formule Excel seule.',
+    'Prefere une question que se pose un decideur, ou un outil metier concret. Pas de tutoriel sur une formule Excel seule. Pas de sujet sur la facturation (Cedric n en fait plus).',
+    'Vise une recherche precise que le site peut gagner (3 a 6 mots, telle qu on la tape dans Google), plutot qu une recherche tres generale tenue par Microsoft et les grands sites.',
     '',
     'Articles deja publies, a ne pas refaire :',
     ...existants.map(a => `- ${a.titre}`),
     '',
-    'Reponds sur une seule ligne : l adresse du service, une barre verticale, puis le titre du nouvel article en francais, sans guillemets.',
-    `Exemple : ${SERVICES[0].slug} | Titre de l article`,
+    'Reponds sur une seule ligne : l adresse du service, une barre verticale, la requete Google visee en minuscules, une barre verticale, puis le titre du nouvel article en francais, sans guillemets.',
+    `Exemple : ${SERVICES[0].slug} | requete visee | Titre de l article`,
   ].join('\n'), { maxTokens: 4000, effort: 'low' })
   const ligne = proposition.split('\n').map(l => l.trim()).filter(Boolean).find(l => l.includes('|')) ||
     proposition.split('\n').map(l => l.trim()).find(Boolean) || ''
-  const [avant, apres] = ligne.includes('|') ? ligne.split('|', 2) : ['', ligne]
-  const titre = apres.replace(/^[#\-*\s"«]+|["»\s]+$/g, '').trim()
-  if (!titre || !slugify(titre) || dejaTraite(titre, existants)) {
+  const parties = ligne.split('|').map(p => p.replace(/^[#\-*\s"«]+|["»\s]+$/g, '').trim())
+  const titre = parties.at(-1)
+  const requete = parties.length >= 3 && slugify(parties[1]) ? parties[1].toLowerCase() : titre
+  if (!titre || !slugify(titre) || dejaTraite(titre, existants, requete)) {
     throw new Error(`Sujet proposé inutilisable : ${titre || '(vide)'}`)
   }
-  return { sujet: titre, service: getService(avant.trim()) || serviceDeLArticle({ slug: slugify(titre) }) }
+  return { sujet: titre, requete, service: getService(parties.length > 1 ? parties[0] : '') || serviceDeLArticle({ slug: slugify(requete) }) }
 }
 
 // Explique une erreur en mots simples : c'est la « Cause » du ticket d'alerte envoyé à Cédric
@@ -284,20 +302,22 @@ async function main() {
     throw new Error('Clé ANTHROPIC_API_KEY absente (elle doit être dans les secrets GitHub du dépôt)')
   }
   const services = await chargerServices()
-  const { sujet: topic, service } = await choisirSujet(existants, services)
+  const { sujet: topic, requete, service } = await choisirSujet(existants, services)
   const date = getTodayISO()
-  const slug = slugify(topic)
+  // L'adresse reprend la requête visée : courte, et faite des mots que tape le lecteur
+  const slug = slugify(requete)
   const outputPath = path.join(BLOG_DIR, `${date}-${slug}.md`)
-  const restants = PROCHAINS_SUJETS.filter(([sujet]) => sujet !== topic && !dejaTraite(sujet, existants)).length
+  const restants = PROCHAINS_SUJETS.filter(([sujet, , req]) => sujet !== topic && !dejaTraite(sujet, existants, req)).length
   const adresseService = `/services/${service.slug}`
 
-  console.log(`Generation : "${topic}", service ${service.slug} (ensuite, ${restants} sujet(s) restant(s) dans la liste)`)
+  console.log(`Generation : "${topic}", requete "${requete}", service ${service.slug} (ensuite, ${restants} sujet(s) restant(s) dans la liste)`)
 
   const prompt = [
     'Tu es un expert VBA Excel senior.',
     'Tu ecris un article en francais pour le blog tirexe.com, tenu par Cedric Femminino, consultant et developpeur VBA Excel senior (missions longues en regie, region PACA et remote).',
     '',
     'Sujet : ' + topic,
+    `Requete Google visee : « ${requete} » (les mots que tape le lecteur ; ecris-les avec leurs accents dans l article)`,
     `Service de Cedric lie a ce sujet : ${service.titreCarte} (page : ${adresseService}). ${service.resumeCarte}`,
     '',
     'Lecteurs vises :',
@@ -320,15 +340,19 @@ async function main() {
     'Regles sur le contenu :',
     '- Ton expert et direct, sans formules creuses ni tournures marketing',
     '- Explique le pourquoi avant le comment',
-    '- Entre 700 et 900 mots au total',
+    '- Entre 900 et 1200 mots au total',
+    '- L introduction repond a la question de la requete des sa premiere phrase, en deux ou trois phrases claires : c est le passage que Google peut reprendre tel quel',
+    '- Au moins deux sous-titres H2 sont formules comme les questions que les lecteurs tapent dans Google ; la requete (ou une variante tres proche) apparait dans l un des H2',
+    '- Va au-dela des generalites : criteres de decision, limites, pieges courants, ce qu il faut verifier avant de se lancer',
     '- Sous-titres H2 uniquement',
     '- Traite le sujet tel que le titre le promet : si l article montre surtout du VBA, le titre le dit',
     '- N invente rien sur Cedric : ne raconte jamais ce qu il aurait fait, vu, mesure ou constate en mission ou sur un projet (pas de « j ai vu », « dans mes missions », « sur un projet que j ai mene », « j ai mesure »), aucun client, aucune anecdote vecue',
     '- Aucun chiffre invente : pas de pourcentage, de gain de temps, de duree ou de volume presente comme mesure. Decris les situations de facon generale (par exemple : un reporting mensuel refait a la main chaque mois)',
     '- Aucun tarif, aucune fourchette de prix (les missions de Cedric sont sur devis)',
+    '- Ne presente jamais Excel comme un outil pour emettre ou envoyer des factures, et ne propose aucun outil de facturation : depuis la reforme de la facturation electronique, les factures entre entreprises passent progressivement par une plateforme agreee, et Cedric ne fait plus de facturation',
     '- Conclusion courte et naturelle ; sa derniere phrase dit sobrement, sans lien, dans quel cas il vaut mieux se faire accompagner',
-    '- Le titre H1 fait 60 caracteres au plus, espaces compris, avec le mot-cle principal au debut',
-    '- Sur la toute derniere ligne de ta reponse, ecris exactement : META: suivi d une description de 150 caracteres max, accrocheuse et optimisee SEO, sans chiffre invente, qui donne envie de cliquer depuis Google',
+    '- Le titre H1 fait 60 caracteres au plus, espaces compris, et commence par la requete visee (ou sa forme la plus naturelle en francais, avec les accents)',
+    '- Sur la toute derniere ligne de ta reponse, ecris exactement : META: suivi d une description de 150 caracteres max, qui contient la requete visee, promet clairement ce que l article apporte, sans chiffre invente, et donne envie de cliquer depuis Google',
     '- UNIQUEMENT du Markdown valide sans balises de code autour du resultat',
     '',
     'Regles sur les liens (Markdown, adresse relative, sur quelques mots descriptifs qui s integrent a la phrase, jamais « cliquez ici ») :',
@@ -368,6 +392,7 @@ async function main() {
   // Points à surveiller, signalés dans le résumé GitHub sans bloquer la publication
   const avertissements = []
   if (title.length > 60) avertissements.push(`titre de ${title.length} caractères : Google en coupera la fin (60 au plus conseillés)`)
+  if (!simplifier(title).includes(simplifier(requete).split(' ').slice(0, 2).join(' '))) avertissements.push(`le titre ne reprend pas le début de la requête visée (« ${requete} »)`)
   if (!metaMatch) avertissements.push("pas de description fournie par Claude : le début de l'article a été utilisé")
   if (!liens.gardes.includes(adresseService)) avertissements.push(`pas de lien vers la page du service (${adresseService}) dans le texte`)
   if (liens.retires.length) avertissements.push(`lien(s) retiré(s), adresse inconnue : ${liens.retires.join(', ')}`)
