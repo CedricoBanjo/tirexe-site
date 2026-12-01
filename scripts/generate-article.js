@@ -2,10 +2,12 @@
 // Robot du blog tirexe.com, lancé chaque lundi par .github/workflows/generate-blog.yml
 // (et le mardi, pour rattraper un lundi raté).
 // Il écrit un article dans content/blog/AAAA-MM-JJ-slug.md, avec l'en-tête
-// title, date, slug, description, lu par lib/blog.js. Ne pas changer ce format.
+// title, date, slug, description (et service, facultatif), lu par lib/blog.js.
+// Ne pas changer ce format.
 
 const fs = require('fs')
 const path = require('path')
+const { pathToFileURL } = require('url')
 const Anthropic = require('@anthropic-ai/sdk')
 
 // Claude Sonnet 4.5 est retiré par Anthropic le 30 novembre 2026 : Sonnet 5.5 le remplace.
@@ -14,77 +16,56 @@ const BLOG_DIR = path.join(__dirname, '..', 'content', 'blog')
 
 // Le robot prend le premier sujet de la liste qui n'a pas encore d'article.
 // Quand la liste est épuisée, Claude propose un nouveau sujet (le robot ne s'arrête jamais).
-const TOPICS = [
-  // Prochains sujets, dans l'ordre. Les questions de décideurs (DSI, chefs de projet,
-  // contrôleurs de gestion) alternent avec les sujets VBA métier : ce sont elles qui
-  // amènent des demandes de mission. Ajoute tes idées où tu veux dans cette partie.
-  "Faire reprendre des macros VBA existantes : par où commencer",
-  "Comment automatiser un reporting mensuel Excel en VBA",
-  "Fiabiliser un fichier Excel critique : la méthode pas à pas",
-  "VBA Excel : lire et ecrire dans une base Access depuis une macro",
-  "Ce qui fait le coût d'un développement VBA Excel sur mesure",
-  "Power Query vs VBA : quand utiliser l'un ou l'autre",
-  "Macro Excel qui plante : diagnostiquer avant de tout réécrire",
-  "Creer un UserForm Excel professionnel : bonnes pratiques",
-  "Documenter un outil Excel VBA pour qu'il survive à son auteur",
-  "Algorithmes de controle de coherence en VBA",
-  "Excel, Access ou base SQL : quand changer d'outil",
-  "Automatiser l'envoi d'emails Outlook depuis Excel en VBA",
-  "Power BI ou Excel : que choisir pour vos tableaux de bord",
-  "Generer un rapport Word automatiquement depuis Excel avec VBA",
-  "Préparer une mission de développement Excel : la check-list",
-  "VBA Excel : traiter de gros volumes de donnees sans ralentir",
-  "Remplacer les copier-coller manuels par un processus automatisé",
-  "Construire un outil de suivi de chantier BTP sur Excel en VBA",
-  "SQL dans Excel VBA : requetes sur bases Access",
-  "Automatiser une consolidation multi-fichiers Excel avec VBA",
-  "Comment creer un tableau de bord financier automatise sous Excel",
-  "VBA Excel : gestion des erreurs et debogage avance",
-  "Creer un outil de facturation sur mesure sous Excel avec VBA",
-  "VBA Excel : travailler avec les tableaux structures ListObjects",
-  "Automatiser la generation de presentations PowerPoint depuis Excel",
-  "Controle de coherence de donnees en VBA pour l'industrie",
-  "VBA Excel : optimiser les performances de vos macros",
-  "Creer un outil de tarification fournisseurs sous Excel",
-  "Gestion des erreurs dans les formules Excel : SIERREUR ESTNA",
-  "Creer un tableau de bord de suivi de projet sous Excel",
-  "Modele de suivi budgetaire Excel pour chef de projet",
-  "Tableau de bord RH Excel : indicateurs et automatisation",
-  "Suivi des echeances et relances automatiques sous Excel",
-  "Creer un planning Gantt automatique dans Excel",
-  "Outil de gestion des stocks Excel avec alertes automatiques",
-  "Calculer des indicateurs financiers KPI sous Excel",
-  "Tableau de bord commercial Excel : CA marges et objectifs",
+// Chaque sujet est rattaché à l'un des 4 services de lib/services.js : l'article fait
+// un lien vers sa page, et la fin de l'article (encadré auteur, bouton contact) y renvoie.
+const CONTROLE = 'controle-donnees-excel-vba'
+const APPLICATION = 'application-excel-sur-mesure'
+const REPORTING = 'automatisation-reporting-excel'
+const ACCESS = 'access-sql-excel-vba'
 
-  // Déjà publiés : gardés pour mémoire, le robot les saute.
-  "Les dictionnaires VBA Scripting.Dictionary pour la performance",
-  "RECHERCHEV vs INDEX EQUIV : lequel choisir et pourquoi",
-  "SOMMEPROD : la formule la plus puissante d'Excel expliquee",
-  "Les formules matricielles Excel : guide complet",
-  "Comment utiliser RECHERCHEX la nouvelle formule de recherche Excel",
-  "Formules conditionnelles Excel : IF IFS SWITCH et cas pratiques",
-  "La fonction INDIRECT Excel : utilisation avancee et pieges",
-  "NB.SI et SOMME.SI : formules de comptage et somme conditionnelle",
-  "Les fonctions texte Excel : GAUCHE DROITE STXT CONCATENER",
-  "Formules de dates Excel : DATEDIF MOIS.DECALER FIN.MOIS",
-  "INDEX et EQUIV : la combinaison la plus flexible d'Excel",
-  "La fonction DECALER Excel : dynamiser vos plages de donnees",
-  "EQUIV et GRANDE.VALEUR : classer et extraire des donnees Excel",
-  "Power Query : nettoyer et transformer des donnees en 10 minutes",
-  "Fusionner des tables avec Power Query : guide pas a pas",
-  "Power Query : supprimer les doublons et nettoyer les données",
-  "Automatiser l'import de fichiers CSV avec Power Query",
-  "Power Query vs formules Excel : quand utiliser l'un ou l'autre",
-  "10 raccourcis Excel indispensables pour gagner du temps",
-  "Les tableaux structures Excel : pourquoi les utiliser systematiquement",
-  "Nommer ses plages Excel : bonnes pratiques et avantages",
-  "Tableaux croises dynamiques : guide complet et bonnes pratiques",
-  "Mise en forme conditionnelle Excel : exemples avances",
-  "Proteger et securiser un classeur Excel : toutes les options",
-  "Validation des donnees Excel : controler les saisies utilisateurs",
-  "Creer un menu deroulant dynamique dans Excel",
-  "Les graphiques Excel avances : sparklines bulles et radar",
+const PROCHAINS_SUJETS = [
+  // Dans l'ordre. Les services alternent, et les questions de décideurs (DSI, chefs de
+  // projet, contrôleurs de gestion) passent avant les tutoriels : ce sont elles qui
+  // amènent des demandes de mission. Pas de tutoriel de formule Excel seul : ces
+  // recherches sont tenues par Microsoft et les grands sites, et leurs lecteurs
+  // cherchent une formule, pas un consultant.
+  ["Creer un UserForm Excel professionnel : bonnes pratiques", APPLICATION],
+  ["Algorithmes de controle de coherence en VBA", CONTROLE],
+  ["Automatiser l'envoi d'emails Outlook depuis Excel en VBA", REPORTING],
+  ["Excel, Access ou base SQL : quand changer d'outil", ACCESS],
+  ["Ce qui fait le coût d'un développement VBA Excel sur mesure", APPLICATION],
+  ["Rapprocher deux sources de donnees dans Excel et lister les ecarts", CONTROLE],
+  ["Generer un rapport Word automatiquement depuis Excel avec VBA", REPORTING],
+  ["Faire evoluer une ancienne base Access sans tout casser", ACCESS],
+  ["Creer un outil de facturation sur mesure sous Excel avec VBA", APPLICATION],
+  ["Macro Excel qui plante : diagnostiquer avant de tout réécrire", CONTROLE],
+  ["Automatiser une consolidation multi-fichiers Excel avec VBA", REPORTING],
+  ["Migrer des donnees entre logiciels metier avec Excel et Access", ACCESS],
+  ["Creer un outil de tarification fournisseurs sous Excel", APPLICATION],
+  ["Documenter un outil Excel VBA pour qu'il survive à son auteur", APPLICATION],
+  ["Automatiser la generation de presentations PowerPoint depuis Excel", REPORTING],
+  ["Power Query vs VBA : quand utiliser l'un ou l'autre", REPORTING],
+  ["Préparer une mission de développement Excel : la check-list", APPLICATION],
+  ["VBA Excel : traiter de gros volumes de donnees sans ralentir", ACCESS],
+  ["Construire un outil de suivi de chantier BTP sur Excel en VBA", APPLICATION],
+  ["Comment creer un tableau de bord financier automatise sous Excel", REPORTING],
+  ["Suivi des echeances et relances automatiques sous Excel", REPORTING],
+  ["Outil de gestion des stocks Excel avec alertes automatiques", APPLICATION],
+  ["Power BI ou Excel : que choisir pour vos tableaux de bord", REPORTING],
+  ["Creer un tableau de bord de suivi de projet sous Excel", APPLICATION],
 ]
+
+// Sujets retirés de la liste le 1er décembre 2026, pour mémoire : doublons d'un autre sujet
+// ou d'un article publié (« SQL dans Excel VBA : requetes sur bases Access », « VBA Excel :
+// gestion des erreurs et debogage avance », « VBA Excel : travailler avec les tableaux
+// structures ListObjects », « Controle de coherence de donnees en VBA pour l'industrie »,
+// « VBA Excel : optimiser les performances de vos macros », « Remplacer les copier-coller
+// manuels par un processus automatisé », « Calculer des indicateurs financiers KPI sous
+// Excel », « Modele de suivi budgetaire Excel pour chef de projet »), tutoriel de formule
+// (« Gestion des erreurs dans les formules Excel : SIERREUR ESTNA »), recherche de modèle
+// gratuit ou hors des secteurs de Cédric (« Creer un planning Gantt automatique dans
+// Excel », « Tableau de bord RH Excel », « Tableau de bord commercial Excel »).
+// Les articles déjà publiés ne sont plus listés : le robot les lit dans content/blog/.
 
 function slugify(str) {
   return str
@@ -123,13 +104,42 @@ function articlesExistants() {
     .map(fichier => {
       const contenu = fs.readFileSync(path.join(BLOG_DIR, fichier), 'utf8')
       const titre = (contenu.match(/^title:\s*"(.*)"\s*$/m) || [])[1] || fichier
-      return { fichier, titre }
+      const slug = (contenu.match(/^slug:\s*"(.*)"\s*$/m) || [])[1] || ''
+      return { fichier, titre, slug }
     })
+    .filter(a => a.slug)
 }
 
 function dejaTraite(sujet, existants) {
   const slug = slugify(sujet)
   return existants.some(a => a.fichier.includes(slug))
+}
+
+// Les 4 services du site (lib/services.js, écrit en module ES : chargé par import)
+async function chargerServices() {
+  return import(pathToFileURL(path.join(__dirname, '..', 'lib', 'services.js')).href)
+}
+
+// Liens d'un article : seuls restent ceux vers une page service ou un article publié.
+// Un lien vers une autre adresse (inventée, externe) redevient du texte simple.
+// Les blocs de code ne sont pas touchés.
+function garderLiensAutorises(md, adressesAutorisees) {
+  const gardes = []
+  const retires = []
+  const morceaux = md.split(/(^```[\s\S]*?^```)/m)
+  const texte = morceaux.map((morceau, i) => {
+    if (i % 2 === 1) return morceau // bloc de code
+    return morceau.replace(/(!?)\[([^\]\n]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (tout, image, mots, adresse) => {
+      const relative = adresse.replace(/^https?:\/\/(www\.)?tirexe\.com/i, '').replace(/(.)\/$/, '$1') || '/'
+      if (!image && adressesAutorisees.has(relative)) {
+        gardes.push(relative)
+        return `[${mots}](${relative})`
+      }
+      retires.push(adresse)
+      return mots
+    })
+  }).join('')
+  return { texte, gardes, retires }
 }
 
 // Texte d'un bout de Markdown, sans la mise en forme
@@ -185,25 +195,40 @@ async function demanderClaude(prompt, { maxTokens = 16000, effort = 'medium' } =
   return texte
 }
 
-async function choisirSujet(existants) {
-  const sujet = TOPICS.find(t => !dejaTraite(t, existants))
-  if (sujet) return sujet
+// Le sujet du jour et son service : le premier sujet de la liste pas encore traité,
+// sinon un sujet proposé par Claude
+async function choisirSujet(existants, services) {
+  const { SERVICES, getService, serviceDeLArticle } = services
+  const suivant = PROCHAINS_SUJETS.find(([sujet]) => !dejaTraite(sujet, existants))
+  if (suivant) {
+    const [sujet, slugService] = suivant
+    return { sujet, service: getService(slugService) || serviceDeLArticle({ slug: slugify(sujet) }) }
+  }
 
   console.log('Liste de sujets épuisée : Claude propose un nouveau sujet.')
   const proposition = await demanderClaude([
     'Tu choisis le sujet du prochain article du blog tirexe.com, tenu par Cedric Femminino, consultant et developpeur VBA Excel senior (missions en regie, region PACA et remote).',
     'Lecteurs vises : chefs de projet, controleurs de gestion, responsables methodes ou qualite de grands groupes qui ont un besoin Excel, VBA, Power Query, Access ou SQL.',
     '',
+    'Le sujet doit servir l un de ces services de Cedric (adresse : description) :',
+    ...SERVICES.map(s => `- ${s.slug} : ${s.titreCarte}. ${s.resumeCarte}`),
+    '',
+    'Prefere une question que se pose un decideur, ou un outil metier concret. Pas de tutoriel sur une formule Excel seule.',
+    '',
     'Articles deja publies, a ne pas refaire :',
     ...existants.map(a => `- ${a.titre}`),
     '',
-    'Reponds uniquement par le titre du nouvel article, en francais, sur une seule ligne, sans guillemets.',
+    'Reponds sur une seule ligne : l adresse du service, une barre verticale, puis le titre du nouvel article en francais, sans guillemets.',
+    `Exemple : ${SERVICES[0].slug} | Titre de l article`,
   ].join('\n'), { maxTokens: 4000, effort: 'low' })
-  const titre = proposition.split('\n').map(l => l.replace(/^[#\-*\s"«]+|["»\s]+$/g, '').trim()).find(Boolean)
+  const ligne = proposition.split('\n').map(l => l.trim()).filter(Boolean).find(l => l.includes('|')) ||
+    proposition.split('\n').map(l => l.trim()).find(Boolean) || ''
+  const [avant, apres] = ligne.includes('|') ? ligne.split('|', 2) : ['', ligne]
+  const titre = apres.replace(/^[#\-*\s"«]+|["»\s]+$/g, '').trim()
   if (!titre || !slugify(titre) || dejaTraite(titre, existants)) {
     throw new Error(`Sujet proposé inutilisable : ${titre || '(vide)'}`)
   }
-  return titre
+  return { sujet: titre, service: getService(avant.trim()) || serviceDeLArticle({ slug: slugify(titre) }) }
 }
 
 // Explique une erreur en mots simples : c'est la « Cause » du ticket d'alerte envoyé à Cédric
@@ -258,19 +283,22 @@ async function main() {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('Clé ANTHROPIC_API_KEY absente (elle doit être dans les secrets GitHub du dépôt)')
   }
-  const topic = await choisirSujet(existants)
+  const services = await chargerServices()
+  const { sujet: topic, service } = await choisirSujet(existants, services)
   const date = getTodayISO()
   const slug = slugify(topic)
   const outputPath = path.join(BLOG_DIR, `${date}-${slug}.md`)
-  const restants = TOPICS.filter(t => t !== topic && !dejaTraite(t, existants)).length
+  const restants = PROCHAINS_SUJETS.filter(([sujet]) => sujet !== topic && !dejaTraite(sujet, existants)).length
+  const adresseService = `/services/${service.slug}`
 
-  console.log(`Generation : "${topic}" (ensuite, ${restants} sujet(s) restant(s) dans la liste)`)
+  console.log(`Generation : "${topic}", service ${service.slug} (ensuite, ${restants} sujet(s) restant(s) dans la liste)`)
 
   const prompt = [
     'Tu es un expert VBA Excel senior.',
     'Tu ecris un article en francais pour le blog tirexe.com, tenu par Cedric Femminino, consultant et developpeur VBA Excel senior (missions longues en regie, region PACA et remote).',
     '',
     'Sujet : ' + topic,
+    `Service de Cedric lie a ce sujet : ${service.titreCarte} (page : ${adresseService}). ${service.resumeCarte}`,
     '',
     'Lecteurs vises :',
     '- DSI, chefs de projet, controleurs de gestion, responsables methodes ou qualite de grands groupes (industrie, energie, BTP, finance)',
@@ -286,6 +314,7 @@ async function main() {
     '- Noms de variables explicites, commentaires concis et utiles',
     '- Ne genere du code que si tu es certain qu il est correct',
     '- Pour les articles sur les formules Excel ou les tips, pas de code VBA — explications claires avec exemples de formules en texte',
+    '- Les fonctions Excel s ecrivent comme dans un Excel en francais (SI, SI.CONDITIONS, SI.MULTIPLE, RECHERCHEX, NB, NBVAL, JOINDRE.TEXTE...), avec le point-virgule entre les arguments et la virgule decimale ; le nom anglais peut suivre entre parentheses a la premiere mention',
     '- Maximum 2 blocs de code par article, chacun 20-40 lignes max',
     '',
     'Regles sur le contenu :',
@@ -293,6 +322,7 @@ async function main() {
     '- Explique le pourquoi avant le comment',
     '- Entre 700 et 900 mots au total',
     '- Sous-titres H2 uniquement',
+    '- Traite le sujet tel que le titre le promet : si l article montre surtout du VBA, le titre le dit',
     '- N invente rien sur Cedric : ne raconte jamais ce qu il aurait fait, vu, mesure ou constate en mission ou sur un projet (pas de « j ai vu », « dans mes missions », « sur un projet que j ai mene », « j ai mesure »), aucun client, aucune anecdote vecue',
     '- Aucun chiffre invente : pas de pourcentage, de gain de temps, de duree ou de volume presente comme mesure. Decris les situations de facon generale (par exemple : un reporting mensuel refait a la main chaque mois)',
     '- Aucun tarif, aucune fourchette de prix (les missions de Cedric sont sur devis)',
@@ -300,6 +330,17 @@ async function main() {
     '- Le titre H1 fait 60 caracteres au plus, espaces compris, avec le mot-cle principal au debut',
     '- Sur la toute derniere ligne de ta reponse, ecris exactement : META: suivi d une description de 150 caracteres max, accrocheuse et optimisee SEO, sans chiffre invente, qui donne envie de cliquer depuis Google',
     '- UNIQUEMENT du Markdown valide sans balises de code autour du resultat',
+    '',
+    'Regles sur les liens (Markdown, adresse relative, sur quelques mots descriptifs qui s integrent a la phrase, jamais « cliquez ici ») :',
+    `- Un lien vers la page du service, ${adresseService}, une seule fois, dans le corps de l article et pas dans la conclusion`,
+    '- 1 ou 2 liens vers des articles deja publies (liste ci-dessous), seulement s ils completent vraiment le sujet',
+    '- Aucun autre lien : ni site externe, ni adresse inventee',
+    '- Ne refais pas un article deja publie : renvoie vers lui par un lien plutot que de repeter son contenu',
+    '',
+    'Articles deja publies sur le blog (titre, puis adresse entre parentheses) :',
+    ...existants.map(a => `- ${a.titre} (/blog/${a.slug})`),
+    '',
+    'Pour finir :',
     '- Commence directement par le titre H1 puis l introduction',
   ].join('\n')
 
@@ -309,7 +350,13 @@ async function main() {
   const title = sansGuillemets(titleMatch ? titleMatch[1].trim() : topic)
 
   const metaMatch = content.match(/^META:\s*(.+)$/m)
-  const cleanContent = content.replace(/^META:.*$/m, '').trim()
+  // Liens : seulement vers les pages services et les articles publiés (pas d'adresse inventée)
+  const adressesAutorisees = new Set([
+    ...services.SERVICES.map(s => `/services/${s.slug}`),
+    ...existants.map(a => `/blog/${a.slug}`),
+  ])
+  const liens = garderLiensAutorises(content.replace(/^META:.*$/m, '').trim(), adressesAutorisees)
+  const cleanContent = liens.texte
   // Description pour Google : celle de Claude, sinon le début de l'article ; 155 caractères au plus
   const resume = metaMatch ? metaMatch[1].trim() : texteBrut(premierParagraphe(cleanContent))
   const metaDesc = sansGuillemets(limiter(resume || `${title}, par Cédric Femminino, consultant VBA Excel senior.`, 155))
@@ -322,6 +369,8 @@ async function main() {
   const avertissements = []
   if (title.length > 60) avertissements.push(`titre de ${title.length} caractères : Google en coupera la fin (60 au plus conseillés)`)
   if (!metaMatch) avertissements.push("pas de description fournie par Claude : le début de l'article a été utilisé")
+  if (!liens.gardes.includes(adresseService)) avertissements.push(`pas de lien vers la page du service (${adresseService}) dans le texte`)
+  if (liens.retires.length) avertissements.push(`lien(s) retiré(s), adresse inconnue : ${liens.retires.join(', ')}`)
 
   const markdown = [
     '---',
@@ -329,6 +378,7 @@ async function main() {
     `date: "${date}"`,
     `slug: "${slug}"`,
     `description: "${metaDesc}"`,
+    `service: "${service.slug}"`,
     '---',
     '',
     cleanContent,
@@ -360,4 +410,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { lundiDeLaSemaine, articleDeLaSemaine, causeEnClair }
+module.exports = { lundiDeLaSemaine, articleDeLaSemaine, causeEnClair, garderLiensAutorises, main, client }

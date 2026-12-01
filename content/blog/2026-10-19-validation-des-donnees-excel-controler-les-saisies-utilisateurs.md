@@ -1,7 +1,7 @@
 ---
 title: "Validation des données Excel : contrôler les saisies"
 date: "2026-10-19"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "validation-des-donnees-excel-controler-les-saisies-utilisateurs"
 description: "Maîtrisez la validation des données Excel : techniques natives et VBA pour contrôler les saisies et éliminer les erreurs dans vos projets pro."
 ---
@@ -10,7 +10,7 @@ description: "Maîtrisez la validation des données Excel : techniques natives e
 
 La validation des données Excel est souvent mal exploitée. Pourtant, c'est votre première ligne de défense contre les erreurs de saisie qui pollueront vos tableaux de bord et vos analyses. Dans beaucoup de fichiers, les utilisateurs saisissent "O" au lieu de "Oui", "Non applicable" au lieu de "N/A", ou pire : des dates au format texte. Le résultat ? Des heures perdues à nettoyer les données.
 
-Cet article vous montre comment implémenter une validation robuste, en combinant les fonctionnalités natives d'Excel et du VBA lorsque c'est nécessaire.
+Cet article vous montre comment implémenter une validation robuste, premier niveau d'un [contrôle automatique des données](/services/controle-donnees-excel-vba), en combinant les fonctionnalités natives d'Excel et du VBA lorsque c'est nécessaire.
 
 ## Pourquoi investir du temps dans la validation
 
@@ -27,7 +27,7 @@ L'objectif : contraindre intelligemment les saisies pour garantir la cohérence 
 
 Excel propose déjà des outils de validation puissants via Données > Validation des données. Utilisez-les en priorité :
 
-**Listes déroulantes** : Pour les champs à choix multiples (statuts, catégories, départements). Définissez vos listes sur une feuille dédiée et nommez les plages. Cela facilite la maintenance.
+**Listes déroulantes** : Pour les champs à choix multiples (statuts, catégories, départements). Définissez vos listes sur une feuille dédiée et nommez les plages. Cela facilite la maintenance. Pour qu'elles suivent les ajouts, voyez comment [créer un menu déroulant dynamique](/blog/creer-un-menu-deroulant-dynamique-dans-excel).
 
 **Nombres et dates** : Contraignez les plages (quantités positives, dates futures uniquement, pourcentages entre 0 et 100). Personnalisez les messages d'erreur pour guider l'utilisateur.
 
@@ -35,7 +35,7 @@ Excel propose déjà des outils de validation puissants via Données > Validatio
 
 **Formules personnalisées** : La vraie puissance. Vous pouvez valider qu'une référence existe dans un autre tableau, qu'une date de fin est postérieure à une date de début, ou qu'un montant ne dépasse pas un budget.
 
-Exemple de formule de validation : `=ET(A2<>"";NBVAL(RECHERCHE(A2;Référentiel!A:A;0))>0)` pour vérifier qu'une valeur saisie existe dans un référentiel.
+Exemple de formule de validation : `=NB.SI(Référentiel!$A:$A;A2)>0` pour vérifier qu'une valeur saisie existe dans un référentiel.
 
 ## Validation VBA : quand les limites natives sont atteintes
 
@@ -71,8 +71,8 @@ Private Sub Worksheet_Change(ByVal Target As Range)
                        vbExclamation, "Validation"
                 Target.Select
             Else
-                ' Journalisation si nécessaire
-                EnregistrerModification Target.Row, strValeur
+                ' Saisie valide : c'est ici qu'on peut la journaliser
+                ' (date, utilisateur, valeur) dans un onglet dédié
             End If
         End If
     End If
@@ -147,4 +147,4 @@ End Function
 
 ## Conclusion
 
-Une validation bien pensée transforme un fichier Excel fragile en outil fiable. Investissez ce temps en amont, vous le récupérerez dix fois en évitant les corrections et les erreurs d'analyse. Commencez simple avec les outils natifs, et n'ajoutez du VBA que lorsque la complexité métier le justifie vraiment.
+Une validation bien pensée transforme un fichier Excel fragile en outil fiable. Investissez ce temps en amont, vous le récupérerez largement en évitant les corrections et les erreurs d'analyse. Commencez simple avec les outils natifs, et n'ajoutez du VBA que lorsque la complexité métier le justifie vraiment.

@@ -1,7 +1,7 @@
 ---
 title: "10 raccourcis Excel indispensables pour gagner du temps"
 date: "2026-09-07"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "10-raccourcis-excel-indispensables-pour-gagner-du-temps"
 description: "Les 10 raccourcis Excel essentiels pour naviguer, filtrer et mettre en forme sans la souris, et gagner du temps sur vos fichiers au quotidien."
 ---
@@ -44,9 +44,9 @@ Quand vous écrivez une formule et référencez une cellule, appuyez sur **F4** 
 
 ## Ctrl+T : créer un tableau structuré
 
-**Pourquoi c'est crucial :** Les tableaux structurés (Tableaux Excel) offrent des avantages majeurs : références dynamiques, mise en forme automatique, filtres intégrés.
+**Pourquoi c'est crucial :** Les [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) (Tableaux Excel) offrent des avantages majeurs : références dynamiques, mise en forme automatique, filtres intégrés.
 
-Sélectionnez vos données, **Ctrl+T**, validez. Votre plage devient un objet intelligent qui s'adapte automatiquement quand vous ajoutez des lignes. Les formules utilisent des noms de colonnes explicites plutôt que des références cryptiques. En VBA, vous référencez ListObjects plutôt que des plages fragiles.
+Sélectionnez vos données, **Ctrl+T**, validez. Votre plage devient un objet intelligent qui s'adapte automatiquement quand vous ajoutez des lignes. Les formules utilisent des noms de colonnes explicites plutôt que des références cryptiques. Dans un [outil VBA sur mesure](/services/application-excel-sur-mesure), le code référence ces tableaux (ListObjects) plutôt que des plages fragiles.
 
 ## Ctrl+Z et Ctrl+Y : annuler/rétablir
 

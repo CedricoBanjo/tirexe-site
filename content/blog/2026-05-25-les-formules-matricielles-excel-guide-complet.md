@@ -1,7 +1,7 @@
 ---
 title: "Les formules matricielles Excel : guide complet"
 date: "2026-05-25"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "les-formules-matricielles-excel-guide-complet"
 description: "Maîtrisez les formules matricielles Excel pour traiter efficacement vos données. Guide complet avec exemples pratiques et pièges à éviter."
 ---
@@ -28,7 +28,7 @@ La formule classique `SOMME.SI.ENS()` atteint vite ses limites quand vous devez 
 
 `=SOMME((A2:A1000="Produit A")*(B2:B1000>100)*(C2:C1000<200)*D2:D1000)`
 
-Cette formule somme la colonne D uniquement là où les trois conditions sont vraies simultanément. Le symbole `*` joue le rôle d'un ET logique, retournant 0 ou 1 pour chaque ligne, puis multiplie par la valeur à sommer.
+Cette formule somme la colonne D uniquement là où les trois conditions sont vraies simultanément. Le symbole `*` joue le rôle d'un ET logique, retournant 0 ou 1 pour chaque ligne, puis multiplie par la valeur à sommer. [SOMMEPROD](/blog/sommeprod-la-formule-la-plus-puissante-dexcel-expliquee) fait la même chose sans validation matricielle.
 
 **Extraction de données sans RECHERCHEV**
 
@@ -40,7 +40,7 @@ Cette construction évite les colonnes auxiliaires et reste robuste face aux ins
 
 **Détection de doublons et valeurs uniques**
 
-Avant Excel 365, identifier les doublons nécessitait des colonnes de calcul. Une formule matricielle résout cela :
+Avant Excel 365, identifier les doublons passait par une colonne de contrôle :
 
 `=SI(NB.SI($A$2:A2;A2)>1;"Doublon";"")`
 
@@ -86,9 +86,9 @@ Excel 365 affiche une erreur `#DÉVERS!` quand le tableau résultant ne peut s'a
 
 ## Quand utiliser VBA plutôt que des formules matricielles
 
-Au-delà de 100 000 lignes avec des calculs complexes, même les formules matricielles montrent leurs limites. Le VBA avec manipulation de tableaux en mémoire et l'utilisation de `Scripting.Dictionary` pour les recherches devient plus performant.
+Au-delà de 100 000 lignes avec des calculs complexes, même les formules matricielles montrent leurs limites. Le VBA avec manipulation de tableaux en mémoire et l'utilisation de [`Scripting.Dictionary`](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) pour les recherches deviennent plus performants.
 
-Les formules matricielles excellent pour les tableaux de bord dynamiques consultés fréquemment. Le VBA convient mieux aux traitements batch exécutés sur déclenchement manuel ou planifié.
+Les formules matricielles excellent pour les tableaux de bord dynamiques consultés fréquemment. Le VBA convient mieux aux traitements batch exécutés sur déclenchement manuel ou planifié. C'est souvent là que se joue le choix entre un classeur de formules et une [application Excel sur mesure](/services/application-excel-sur-mesure).
 
 ## Conclusion
 

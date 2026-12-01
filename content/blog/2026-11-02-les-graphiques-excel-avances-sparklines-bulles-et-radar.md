@@ -1,13 +1,14 @@
 ---
-title: "Les graphiques Excel avancés : sparklines, bulles et radar"
+title: "Graphiques Excel avancés en VBA : sparklines, bulles, radar"
 date: "2026-11-02"
+updated: "2026-12-01"
 slug: "les-graphiques-excel-avances-sparklines-bulles-et-radar"
 description: "Créez des sparklines, graphiques bulles et radar en VBA Excel avec du code robuste et performant pour vos tableaux de bord industriels."
 ---
 
-# Les graphiques Excel avancés : sparklines, bulles et radar
+# Graphiques Excel avancés en VBA : sparklines, bulles, radar
 
-Les tableaux de bord métiers exigent des visualisations pertinentes et rapides à produire. Sparklines, graphiques bulles et radar répondent à des besoins précis : tendances synthétiques, analyse tridimensionnelle et comparaisons multidimensionnelles. Maîtriser leur création et personnalisation en VBA permet d'automatiser des reportings complexes et d'offrir une flexibilité que l'interface Excel classique ne permet pas toujours.
+Les tableaux de bord métiers exigent des visualisations pertinentes et rapides à produire. Sparklines, graphiques bulles et radar répondent à des besoins précis : tendances synthétiques, analyse tridimensionnelle et comparaisons multidimensionnelles. Maîtriser leur création et personnalisation en VBA permet d'[automatiser des reportings complexes](/services/automatisation-reporting-excel) et d'offrir une flexibilité que l'interface Excel classique ne permet pas toujours.
 
 Cet article détaille leur manipulation programmatique, avec du code robuste et performant pour vos projets industriels.
 
@@ -17,7 +18,7 @@ Les sparklines sont apparus dans Excel 2010. Ces mini-graphiques insérés dans 
 
 En VBA, la création passe par la collection `SparklineGroups`. L'objet `Range` dispose d'une propriété `SparklineGroups` qui gère l'ensemble des sparklines d'une plage.
 
-**Pourquoi automatiser les sparklines ?** Dans un reporting multi-onglets avec des dizaines de lignes produits, créer manuellement des sparklines devient chronophage. Un code VBA parcourt les données, identifie les plages sources et génère automatiquement les sparklines avec un formatage cohérent.
+**Pourquoi automatiser les sparklines ?** Dans un reporting multi-onglets avec des dizaines de lignes produits, créer manuellement des sparklines devient chronophage. Un code VBA parcourt les données, identifie les plages sources et génère automatiquement les sparklines avec un formatage cohérent. Le même principe vaut pour les [tableaux croisés dynamiques en VBA](/blog/tableaux-croises-dynamiques-guide-complet-et-bonnes-pratiques).
 
 ```vba
 Option Explicit

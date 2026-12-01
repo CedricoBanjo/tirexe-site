@@ -1,7 +1,7 @@
 ---
 title: "Nommer ses plages Excel : bonnes pratiques et avantages"
 date: "2026-09-21"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "nommer-ses-plages-excel-bonnes-pratiques-et-avantages"
 description: "Plages nommées Excel : pourquoi et comment les utiliser efficacement en VBA. Bonnes pratiques, exemples de code et pièges à éviter."
 ---
@@ -16,11 +16,11 @@ Nommer ses plages n'est pas un gadget cosmétique. C'est une pratique industriel
 
 **Lisibilité et maintenabilité**. Une plage nommée `Liste_Clients` est explicite. `B2:B458` ne l'est pas. Dans six mois, personne ne saura ce que contient cette référence sans ouvrir le fichier. Les noms agissent comme une documentation intégrée.
 
-**Stabilité face aux modifications**. Vous insérez trois lignes en haut de votre feuille ? Toutes vos références absolues `$D$5` deviennent `$D$8`. Avec un nom de plage, Excel ajuste automatiquement la référence. Votre formule `=Prix_Unitaire * Quantite` reste valide.
+**Stabilité face aux modifications**. Vous insérez trois lignes en haut de votre feuille ? Excel décale les références dans les formules, mais pas celles écrites en dur dans le code VBA : `Range("D5")` pointe toujours sur D5, qui contient désormais autre chose. Un nom suit sa cellule : `Range("Prix_Unitaire")` reste juste.
 
 **Réduction des erreurs**. Les références cellules génèrent des erreurs silencieuses : vous croyez pointer vers la bonne colonne mais vous êtes décalé d'une cellule. Un nom mal orthographié dans une formule produit `#NOM?` immédiatement, vous alertant du problème.
 
-**Performance en VBA**. Accéder à `Range("CA_Annuel")` plutôt que `Worksheets("Synthèse").Range("D15:D26")` simplifie le code et le rend indépendant de la structure exacte du classeur. Si vous déplacez la plage, le code VBA reste fonctionnel.
+**Performance en VBA**. Accéder à `Range("CA_Annuel")` plutôt que `Worksheets("Synthèse").Range("D15:D26")` simplifie le code et le rend indépendant de la structure exacte du classeur. Si vous déplacez la plage, le code VBA reste fonctionnel. C'est une règle de base de tout [outil VBA sur mesure](/services/application-excel-sur-mesure) qui doit durer.
 
 ## Règles de nommage
 
@@ -122,7 +122,7 @@ End Sub
 
 **Conflits de noms**. Si vous définissez `Total` localement sur trois feuilles différentes, utiliser `Range("Total")` en VBA sans préciser la feuille peut créer des bugs difficiles à tracer. Préférez les noms globaux uniques ou spécifiez toujours la feuille.
 
-**Plages dynamiques mal définies**. Les formules `DECALER()` ou `INDIRECT()` dans les noms peuvent devenir instables avec des modifications de structure. Documentez-les clairement ou privilégiez les tableaux structurés.
+**Plages dynamiques mal définies**. Les formules `DECALER()` ou `INDIRECT()` dans les noms peuvent devenir instables avec des modifications de structure. Documentez-les clairement ou privilégiez les [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement).
 
 ## Conclusion
 

@@ -1,9 +1,10 @@
 ---
 title: "NB.SI et SOMME.SI : comptage et somme conditionnelle"
 date: "2026-06-22"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle"
 description: "Maîtrisez NB.SI et SOMME.SI dans Excel : syntaxe, exemples concrets, pièges à éviter et variantes multi-critères pour analyser vos données."
+service: "automatisation-reporting-excel"
 ---
 
 # NB.SI et SOMME.SI : comptage et somme conditionnelle
@@ -96,7 +97,7 @@ La **plage_critère** et la **plage_somme** doivent avoir la même taille et dis
 
 ## Les variantes multi-critères
 
-Quand un seul critère ne suffit pas, Excel propose NB.SI.ENS et SOMME.SI.ENS.
+Quand un seul critère ne suffit pas, Excel propose NB.SI.ENS et SOMME.SI.ENS. Pour des conditions plus libres (un OU, deux colonnes comparées entre elles), [SOMMEPROD](/blog/sommeprod-la-formule-la-plus-puissante-dexcel-expliquee) prend le relais.
 
 **NB.SI.ENS** : `=NB.SI.ENS(plage_critère1; critère1; plage_critère2; critère2; ...)`
 
@@ -118,7 +119,7 @@ Notez l'inversion : dans SOMME.SI.ENS, la plage à sommer vient **en premier**, 
 
 Sur des fichiers avec plusieurs dizaines de milliers de lignes, évitez de référencer des colonnes entières (A:A) si possible. Préférez des plages définies (A2:A10000) pour accélérer le calcul.
 
-Pour des analyses complexes avec de nombreux critères croisés, basculez vers des tableaux croisés dynamiques ou, si vous devez automatiser et personnaliser, passez au VBA avec des dictionnaires pour des performances optimales.
+Pour des analyses complexes avec de nombreux critères croisés, basculez vers des tableaux croisés dynamiques. Si le même calcul revient chaque mois, il est temps d'[automatiser le reporting](/services/automatisation-reporting-excel) en VBA, avec des [dictionnaires](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) pour des performances optimales.
 
 Enfin, documentez vos formules. Un commentaire dans la cellule adjacente expliquant ce que compte ou somme la formule facilitera la maintenance par d'autres membres de l'équipe.
 

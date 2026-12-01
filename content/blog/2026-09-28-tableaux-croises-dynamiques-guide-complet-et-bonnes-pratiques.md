@@ -1,14 +1,14 @@
 ---
-title: "Tableaux croisés dynamiques : guide et bonnes pratiques"
+title: "Tableaux croisés dynamiques en VBA : bonnes pratiques"
 date: "2026-09-28"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "tableaux-croises-dynamiques-guide-complet-et-bonnes-pratiques"
 description: "Guide VBA pour automatiser les tableaux croisés dynamiques Excel : création robuste, gestion du cache, performance et pièges à éviter."
 ---
 
-# Tableaux croisés dynamiques : guide et bonnes pratiques
+# Tableaux croisés dynamiques en VBA : bonnes pratiques
 
-Les tableaux croisés dynamiques (TCD) sont souvent créés manuellement, mais leur automatisation via VBA devient indispensable dès qu'on traite des rapports récurrents ou des volumes conséquents. Je vais vous montrer comment piloter ces objets efficacement, en évitant les pièges classiques qui plombent la maintenance.
+Les tableaux croisés dynamiques (TCD) sont souvent créés manuellement, mais leur automatisation via VBA devient indispensable dès qu'on traite des [rapports récurrents](/services/automatisation-reporting-excel) ou des volumes conséquents. Je vais vous montrer comment piloter ces objets efficacement, en évitant les pièges classiques qui plombent la maintenance.
 
 La difficulté n'est pas de créer un TCD en VBA - c'est documenté partout. Le vrai enjeu, c'est de produire du code robuste qui survit aux changements de structure des données sources, qui gère proprement le cache et qui reste lisible six mois plus tard.
 
@@ -73,7 +73,7 @@ GestionErreur:
 End Function
 ```
 
-Cette fonction retourne un booléen pour chaîner les traitements. La plage source est calculée dynamiquement - indispensable pour des données évolutives. Le `TableRange2.Clear` nettoie tout, y compris les cellules adjacentes.
+Cette fonction retourne un booléen pour chaîner les traitements. La plage source est calculée dynamiquement - indispensable pour des données évolutives. Le `TableRange2.Clear` efface tout le TCD, zone des filtres comprise.
 
 ## Configuration avancée des champs
 
@@ -143,7 +143,7 @@ Application.Calculation = xlCalculationAutomatic
 Application.ScreenUpdating = True
 ```
 
-Pour les rapports automatisés quotidiens, stockez les paramètres du TCD (champs, filtres, formats) dans une table de configuration. Vous pourrez ainsi modifier la structure sans toucher au code.
+Pour les rapports automatisés (voir [automatiser un reporting mensuel en VBA](/blog/comment-automatiser-un-reporting-mensuel-excel-en-vba)), stockez les paramètres du TCD (champs, filtres, formats) dans une table de configuration. Vous pourrez ainsi modifier la structure sans toucher au code.
 
 ## Conclusion
 

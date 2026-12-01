@@ -1,7 +1,7 @@
 ---
 title: "INDEX et EQUIV : la combinaison la plus flexible d'Excel"
 date: "2026-07-13"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "index-et-equiv-la-combinaison-la-plus-flexible-dexcel"
 description: "INDEX et EQUIV : découvrez pourquoi cette combinaison remplace RECHERCHEV dans tous les projets Excel industriels. Flexibilité et performance garanties."
 ---
@@ -38,7 +38,7 @@ Simple, lisible, et ça fonctionne dans les deux sens, contrairement à RECHERCH
 
 **Indépendance vis-à-vis de la structure.** Avec RECHERCHEV, si vous insérez une colonne dans votre tableau source, tous vos index numériques deviennent faux. Avec INDEX/EQUIV, vous référencez directement les plages concernées. Ajoutez dix colonnes au milieu, vos formules fonctionneront toujours.
 
-**Performances sur gros volumes.** RECHERCHEV parcourt toutes les colonnes de la plage même si vous n'en utilisez qu'une. INDEX/EQUIV ne traite que les colonnes strictement nécessaires. Sur un fichier de 50 000 lignes avec 20 colonnes, la différence de temps de calcul devient sensible.
+**Moins de recalculs.** RECHERCHEV dépend de toute la plage : modifier n'importe laquelle de ses colonnes relance la formule. INDEX/EQUIV ne dépend que des colonnes qu'elle utilise. Sur un gros fichier, la différence se sent.
 
 **Messages d'erreur exploitables.** En enrobant EQUIV dans SIERREUR, vous pouvez facilement identifier si c'est la recherche qui a échoué ou autre chose. Avec RECHERCHEV, tout renvoie la même erreur #N/A sans nuance.
 
@@ -52,7 +52,7 @@ Là où INDEX/EQUIV devient vraiment indispensable, c'est pour les recherches cr
 
 Cette formule trouve la ligne du produit ET la colonne du mois, puis renvoie la valeur à leur intersection. Essayez de faire ça proprement avec RECHERCHEV, je vous attends.
 
-C'est cette capacité qui fait d'INDEX/EQUIV le choix naturel pour tous les tableaux de bord industriels où vous croisez des dimensions multiples : produits × périodes, machines × indicateurs, sites × références, etc.
+C'est cette capacité qui fait d'INDEX/EQUIV le choix naturel pour tous les tableaux de bord industriels où vous croisez des dimensions multiples : produits × périodes, machines × indicateurs, sites × références, etc. Sous Excel 365, [RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel) couvre aussi une bonne partie de ces cas.
 
 ## Gestion des erreurs en environnement industriel
 
@@ -76,12 +76,12 @@ Si EQUIV renvoie un numéro, le problème vient d'INDEX. Si EQUIV renvoie l'erre
 
 INDEX/EQUIV en formule reste la meilleure solution pour des tableaux de bord dynamiques où les utilisateurs doivent voir les formules et comprendre la logique.
 
-Mais au-delà de 10 000 lignes avec des recherches multiples, ou quand vous devez croiser plus de trois dimensions, il devient pertinent de basculer sur un Dictionary en VBA qui chargera les données en mémoire. Le gain de performance peut atteindre un facteur 50 sur des fichiers complexes.
+Mais au-delà de 10 000 lignes avec des recherches multiples, ou quand vous devez croiser plus de trois dimensions, il devient pertinent de basculer sur un [Dictionary en VBA](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) qui chargera les données en mémoire. Le gain de performance est net sur les fichiers lourds.
 
-De même, si vous devez gérer des recherches approximatives complexes ou des logiques conditionnelles imbriquées, VBA avec des algorithmes de recherche structurés sera plus maintenable qu'une formule matricielle incompréhensible.
+De même, si vous devez gérer des recherches approximatives complexes ou des logiques conditionnelles imbriquées, VBA avec des algorithmes de recherche structurés sera plus maintenable qu'une formule matricielle incompréhensible : c'est le terrain des [applications Excel sur mesure](/services/application-excel-sur-mesure).
 
 ## Conclusion
 
-INDEX/EQUIV n'est pas une technique avancée réservée aux experts. C'est simplement la façon professionnelle de faire des recherches dans Excel. La courbe d'apprentissage est de quinze minutes, et vous gagnez en fiabilité, en maintenabilité et en performance pour les dix prochaines années de vos projets.
+INDEX/EQUIV n'est pas une technique avancée réservée aux experts. C'est simplement la façon professionnelle de faire des recherches dans Excel. Elle s'apprend vite, et vous gagnez en fiabilité, en maintenabilité et en performance pour les dix prochaines années de vos projets.
 
 Remplacez systématiquement vos RECHERCHEV par cette combinaison dans vos nouveaux développements. Vos successeurs vous remercieront.

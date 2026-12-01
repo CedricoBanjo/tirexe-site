@@ -1,14 +1,14 @@
 ---
 title: "Power Query vs formules Excel : que choisir et quand ?"
 date: "2026-08-31"
-updated: "2026-11-06"
+updated: "2026-12-01"
 slug: "power-query-vs-formules-excel-quand-utiliser-lun-ou-lautre"
 description: "Power Query ou formules Excel ? Découvrez les critères précis pour choisir la bonne approche selon votre volumétrie et vos besoins métier."
 ---
 
 # Power Query vs formules Excel : que choisir et quand ?
 
-Vous êtes responsable technique d'un projet où les données s'accumulent. Vos utilisateurs créent des formules RECHERCHEV à rallonge, et le fichier rame. Faut-il migrer vers Power Query ? Ou rester sur des formules classiques, voire modernes comme XLOOKUP ?
+Vous êtes responsable technique d'un projet où les données s'accumulent. Vos utilisateurs créent des formules RECHERCHEV à rallonge, et le fichier rame. Faut-il migrer vers Power Query ? Ou rester sur des formules classiques, voire modernes comme RECHERCHEX ?
 
 La réponse dépend de trois critères : la volumétrie, la fréquence de rafraîchissement, et la complexité des transformations. Un mauvais choix, c'est s'embourber dans Power Query pour un besoin simple, ou s'épuiser à maintenir des formules matricielles sur des centaines de milliers de lignes.
 
@@ -16,7 +16,7 @@ Voici comment trancher, concrètement.
 
 ## Formules Excel : pour la réactivité et la simplicité
 
-Les formules Excel (SOMME.SI.ENS, RECHERCHEX, FILTRE, etc.) excellent quand vous avez besoin de calculs **instantanés** sur des données **stables** ou **peu volumineuses**.
+Les formules Excel (SOMME.SI.ENS, [RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel), FILTRE, etc.) excellent quand vous avez besoin de calculs **instantanés** sur des données **stables** ou **peu volumineuses**.
 
 **Utilisez des formules quand :**
 
@@ -58,7 +58,7 @@ Power Query (l'éditeur Power Query, pas les requêtes Power Pivot) est un **mot
 
 ## Les cas hybrides : combiner les deux
 
-Sur les projets industriels matures, on combine souvent les deux approches.
+Sur les projets matures, en particulier dans un [reporting automatisé](/services/automatisation-reporting-excel), on combine souvent les deux approches.
 
 **Architecture classique :**
 
