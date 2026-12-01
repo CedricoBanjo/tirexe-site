@@ -54,7 +54,10 @@
   interpolate-size: allow-keywords; /* ouverture douce des questions fréquentes */
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+html { scroll-padding-top: 88px; }
+/* défilement doux vers les ancres, activé seulement une fois la page chargée (components/Effets.jsx) :
+   une arrivée sur /#contact saute droit au formulaire au lieu de dérouler toute la page */
+html.defilement-doux { scroll-behavior: smooth; }
 body {
   font-family: var(--police); font-size: 17px; line-height: 1.6; font-weight: 500;
   background: var(--fond); color: var(--texte);
@@ -125,7 +128,7 @@ img, svg { display: block; max-width: 100%; }
 /* ============================================================================
    BARRE DE NAVIGATION : transparente en haut, voilée dès qu'on descend
    ========================================================================== */
-.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid transparent; transition: background var(--moyen), border-color var(--moyen), backdrop-filter var(--moyen); }
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid transparent; transition: background var(--moyen), border-color var(--moyen); }
 .nav.est-defile { background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom-color: var(--trait); }
 .nav-c { max-width: calc(var(--largeur) + 64px); height: 68px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .nav-logo { display: flex; align-items: center; border-radius: 6px; }
@@ -203,9 +206,11 @@ img, svg { display: block; max-width: 100%; }
 .est-vu .lt-point { animation: lt-pop .55s cubic-bezier(.3,1.7,.5,1) var(--d) forwards; }
 .lt-griffes, .lt-etoile { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-50deg); }
 .est-vu .lt-griffes { animation: lt-eclot .75s cubic-bezier(.3,1.5,.5,1) var(--d) forwards; }
-.est-vu .lt-etoile { animation: lt-eclot .85s cubic-bezier(.3,1.5,.5,1) var(--d) forwards, lt-scintille 6s ease-in-out calc(var(--d) + 1s) infinite; }
+/* l'étoile scintille et le reflet passe trois fois, puis le logo se repose (redessiner le logo à chaque image
+   coûte cher à un téléphone : en boucle sans fin, cela alourdissait tout le défilement) */
+.est-vu .lt-etoile { animation: lt-eclot .85s cubic-bezier(.3,1.5,.5,1) var(--d) forwards, lt-scintille 6s ease-in-out calc(var(--d) + 1s) 3; }
 .lt-reflet { transform: translateX(0) skewX(-18deg); }
-.est-vu .lt-reflet { animation: lt-reflet 7s ease-in-out 2.2s infinite; }
+.est-vu .lt-reflet { animation: lt-reflet 7s ease-in-out 2.2s 3; }
 
 @keyframes lt-trace { 0% { opacity: 1; stroke-dashoffset: 1.001; } 100% { opacity: 1; stroke-dashoffset: 0; } }
 @keyframes lt-barre { to { transform: scaleX(1); } }
@@ -341,8 +346,11 @@ img, svg { display: block; max-width: 100%; }
 .methode-fin { margin-top: 48px; text-align: center; }
 /* à côté des étapes, un dessin au trait fin par étape (components/MethodeTrait.jsx) ; décoratif */
 .methode-trait { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
-.mt-svg { width: min(80%, 380px); height: auto; overflow: visible; }
-.mt-halo { fill: none; stroke: var(--vert-pale-2); stroke-width: 2; stroke-dasharray: 3 10; stroke-linecap: round; transform-origin: 200px 200px; animation: mt-tourne 60s linear infinite; }
+.mt-svg { position: relative; width: min(80%, 380px); height: auto; overflow: visible; }
+/* le cercle pointillé qui tourne lentement : dans son propre dessin, pour que la carte graphique le fasse
+   tourner seule (sans redessiner la page à chaque image) */
+.mt-halo-svg { position: absolute; inset: 0; margin: auto; animation: mt-tourne 60s linear infinite; }
+.mt-halo { fill: none; stroke: var(--vert-pale-2); stroke-width: 2; stroke-dasharray: 3 10; stroke-linecap: round; }
 .mt-dessin { opacity: 0; transition: opacity .3s; }
 .mt-dessin.est-active { opacity: 1; transition: opacity .2s; }
 .mt-trait { fill: none; stroke: var(--vert-fonce); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset .3s; }
@@ -352,7 +360,7 @@ img, svg { display: block; max-width: 100%; }
 .mt-plein { fill: #fff; opacity: 0; transition: opacity .3s; }
 .mt-dessin.est-active .mt-plein { opacity: 1; transition: opacity .6s calc(var(--n) * .15s); }
 .mt-point { fill: var(--or); transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .25s; }
-.mt-dessin.est-active .mt-point { transform: scale(1); transition: transform .5s cubic-bezier(.3,1.7,.5,1) calc(var(--n) * .15s + .1s); animation: mt-sautille 1.4s ease-in-out calc(var(--n) * .15s + 1s) infinite; }
+.mt-dessin.est-active .mt-point { transform: scale(1); transition: transform .5s cubic-bezier(.3,1.7,.5,1) calc(var(--n) * .15s + .1s); animation: mt-sautille 1.4s ease-in-out calc(var(--n) * .15s + 1s) 3; }
 .mt-etoile { fill: var(--or); transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-60deg); transition: transform .25s; }
 .mt-dessin.est-active .mt-etoile { transform: scale(1) rotate(0); transition: transform .8s cubic-bezier(.3,1.5,.5,1) calc(var(--n) * .15s); }
 .mt-reperes { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 8px; }
@@ -483,7 +491,6 @@ img, svg { display: block; max-width: 100%; }
 .form-barre span { display: block; height: 100%; border-radius: inherit; background: var(--vert); transform-origin: left center; transition: transform .5s var(--doux); }
 .form-etape { min-width: 0; border: none; }
 .form-etape[hidden] { display: none; }
-.form:not(.est-pas-a-pas) .form-etape + .form-etape { margin-top: 32px; }
 .form-question { margin-bottom: 20px; padding: 0; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.025em; color: var(--encre); }
 .form-question:focus { outline: none; }
 .choix-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -688,22 +695,29 @@ img, svg { display: block; max-width: 100%; }
 /* ============================================================================
    ANIMATIONS
    ========================================================================== */
-/* le haut de l'accueil : les mots arrivent flous puis nets (jamais invisibles : le titre est lisible dès l'affichage) */
+/* Règle de fluidité : on n'anime que l'opacité et le déplacement (jamais de flou ni de taille de bloc),
+   que la carte graphique sait animer seule, même sur un petit téléphone et pendant le chargement. */
+/* le haut de l'accueil : les mots arrivent un à un en fondu (jamais invisibles : le titre est lisible dès l'affichage),
+   tout est en place en un peu plus d'une seconde */
 @media (prefers-reduced-motion: no-preference) {
-  .hero .mot { animation: mot-arrive 1s var(--doux) both; animation-delay: calc(.08s + var(--i) * .075s); }
-  .hero-accent::after { transform: scaleX(0); animation: trait-or .9s var(--doux) .95s forwards; }
-  .hero-pastille { animation: monte-doux .8s var(--doux) both; }
-  .hero-sous { animation: monte-doux .9s var(--doux) .45s both; }
-  .hero-actions { animation: monte-doux .9s var(--doux) .55s both; }
-  .hero-reperes { animation: monte-doux .9s var(--doux) .65s both; }
+  .hero .mot { animation: mot-arrive .8s var(--doux) both; animation-delay: calc(.05s + var(--i) * .06s); }
+  .hero-accent::after { transform: scaleX(0); animation: trait-or .8s var(--doux) .7s forwards; }
+  .hero-pastille { animation: monte-doux .7s var(--doux) both; }
+  .hero-sous { animation: monte-doux .7s var(--doux) .3s both; }
+  .hero-actions { animation: monte-doux .7s var(--doux) .38s both; }
+  .hero-reperes { animation: monte-doux .7s var(--doux) .46s both; }
 }
-@keyframes mot-arrive { from { opacity: .12; transform: translateY(.3em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mot-arrive { from { opacity: .15; transform: translateY(.25em); } }
 @keyframes trait-or { to { transform: scaleX(1); } }
-@keyframes monte-doux { from { opacity: 0; transform: translateY(14px); } }
+@keyframes monte-doux { from { opacity: 0; transform: translateY(12px); } }
 
-/* apparitions au défilement : flou puis net (components/Effets.jsx ajoute .avec-apparitions puis .est-revele) */
-.revele { transition: opacity .9s var(--doux), transform .9s var(--doux), filter .9s var(--doux); transition-delay: calc(var(--d, 0) * 110ms); }
-.avec-apparitions .revele:not(.est-revele) { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+/* apparitions au défilement : fondu et légère montée (components/Effets.jsx ajoute .avec-apparitions puis .est-revele,
+   et retire .revele une fois le bloc apparu : il retrouve alors ses propres transitions, au survol par exemple) */
+.revele { transition: opacity .6s var(--doux), transform .6s var(--doux); transition-delay: calc(var(--d, 0) * 80ms); }
+.avec-apparitions .revele:not(.est-revele) { opacity: 0; transform: translateY(20px); }
+
+/* animations en boucle en pause quand leur bloc (.boucle) n'est pas à l'écran (components/Effets.jsx) */
+.en-pause, .en-pause *, .en-pause *::before, .en-pause *::after { animation-play-state: paused !important; }
 
 /* le mot de Cédric s'encre au défilement, mot après mot (navigateurs qui savent le faire) */
 @supports (animation-timeline: view()) {
@@ -847,9 +861,9 @@ img, svg { display: block; max-width: 100%; }
 
 /* Réglage « réduire les animations » du téléphone ou de l'ordinateur respecté */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.defilement-doux { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .hero-aurore span { animation: none; }
-  .lt-reflet, .lt-flotte, .mt-halo, .mt-point { animation: none !important; }
+  .lt-reflet, .lt-flotte, .mt-halo-svg, .mt-point { animation: none !important; }
   .logo-trait * { animation-delay: 0s !important; }
 }
