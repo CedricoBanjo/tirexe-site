@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Robot du blog tirexe.com, lancé chaque lundi par .github/workflows/generate-blog.yml.
+// Robot du blog tirexe.com, lancé chaque lundi par .github/workflows/generate-blog.yml
+// (et le mardi, pour rattraper un lundi raté).
 // Il écrit un article dans content/blog/AAAA-MM-JJ-slug.md, avec l'en-tête
 // title, date, slug, description, lu par lib/blog.js. Ne pas changer ce format.
 
@@ -99,6 +100,23 @@ function getTodayISO() {
   return new Date().toISOString().split('T')[0]
 }
 
+// Lundi de la semaine en cours (heure UTC), au format AAAA-MM-JJ
+function lundiDeLaSemaine(aujourdhui = new Date()) {
+  const recul = (aujourdhui.getUTCDay() + 6) % 7 // lundi 0, mardi 1… dimanche 6
+  const lundi = new Date(Date.UTC(aujourdhui.getUTCFullYear(), aujourdhui.getUTCMonth(), aujourdhui.getUTCDate() - recul))
+  return lundi.toISOString().split('T')[0]
+}
+
+// Date du dernier article publié depuis lundi, ou rien
+function articleDeLaSemaine(existants, aujourdhui = new Date()) {
+  const lundi = lundiDeLaSemaine(aujourdhui)
+  return existants
+    .map(a => a.fichier.slice(0, 10))
+    .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= lundi)
+    .sort()
+    .pop()
+}
+
 function articlesExistants() {
   return fs.readdirSync(BLOG_DIR)
     .filter(f => f.endsWith('.md'))
@@ -188,11 +206,58 @@ async function choisirSujet(existants) {
   return titre
 }
 
+// Explique une erreur en mots simples : c'est la « Cause » du ticket d'alerte envoyé à Cédric
+function causeEnClair(err) {
+  const message = String((err && err.message) || err || 'erreur inconnue')
+  const statut = err && err.status
+  if (/usage limit/i.test(message)) {
+    const retour = message.match(/regain access on (\d{4})-(\d{2})-(\d{2})/)
+    const quand = retour ? `le ${retour[3]}/${retour[2]}/${retour[1]}` : 'au début du mois prochain'
+    return `ton compte Anthropic a atteint le plafond de dépense mensuel réglé dans la console Anthropic. L'accès revient tout seul ${quand}. Pour débloquer plus tôt, il faut relever ce plafond dans la console (rubrique Limits).`
+  }
+  if (/credit balance/i.test(message)) {
+    return "le crédit de ton compte Anthropic est épuisé : il faut le recharger dans la console Anthropic (rubrique Billing) pour que le robot reprenne."
+  }
+  if (statut === 401) {
+    return "la clé Anthropic du robot est refusée (supprimée ou expirée) : il faut en créer une nouvelle dans la console Anthropic et la remplacer dans les secrets GitHub du dépôt (ANTHROPIC_API_KEY)."
+  }
+  if (statut === 403) {
+    return "la clé Anthropic du robot n'a pas le droit d'utiliser ce service : à vérifier dans la console Anthropic."
+  }
+  if (statut === 404) {
+    return "le modèle d'IA utilisé par le robot n'est plus disponible : il faut mettre le robot à jour."
+  }
+  if (statut === 429 || statut >= 500 || err instanceof Anthropic.APIConnectionError) {
+    return "le service Anthropic était surchargé ou injoignable. C'est en général passager."
+  }
+  return message // les erreurs du robot lui-même sont déjà écrites en français
+}
+
+// Pour l'étape suivante du workflow (generate-blog.yml)
+function noterSortie(ligne) {
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, ligne + '\n')
+}
+
 async function main() {
+  const existants = articlesExistants()
+
+  // Le robot repasse le mardi, au cas où celui du lundi aurait échoué : si l'article
+  // de la semaine est déjà là, il ne fait rien. Lancé à la main, il publie toujours.
+  if (process.env.GITHUB_EVENT_NAME === 'schedule') {
+    const deja = articleDeLaSemaine(existants)
+    if (deja) {
+      console.log(`Article de la semaine déjà publié (${deja}) : rien à faire.`)
+      noterSortie('deja_publie=oui')
+      if (process.env.GITHUB_STEP_SUMMARY) {
+        fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Article de la semaine déjà publié (${deja}) : rien à faire.\n`)
+      }
+      return
+    }
+  }
+
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('Clé ANTHROPIC_API_KEY absente (elle doit être dans les secrets GitHub du dépôt)')
   }
-  const existants = articlesExistants()
   const topic = await choisirSujet(existants)
   const date = getTodayISO()
   const slug = slugify(topic)
@@ -281,7 +346,18 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  console.error('Erreur :', err.message)
-  process.exit(1)
-})
+if (require.main === module) {
+  main().catch(err => {
+    const cause = causeEnClair(err)
+    console.error('Erreur :', err.message)
+    console.error('En clair :', cause)
+    // Lue par l'étape « Prévenir Cédric » du workflow
+    if (process.env.ROBOT_ERREUR) fs.writeFileSync(process.env.ROBOT_ERREUR, cause, 'utf8')
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Aucun article publié. Cause : ${cause}\n`)
+    }
+    process.exit(1)
+  })
+}
+
+module.exports = { lundiDeLaSemaine, articleDeLaSemaine, causeEnClair }
