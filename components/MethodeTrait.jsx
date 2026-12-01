@@ -2,6 +2,7 @@
 // Méthode : à chaque étape, un dessin au trait fin se trace à côté du texte (même style que le logo du haut).
 // 1 deux bulles de discussion ; 2 le devis (une feuille, des lignes, une signature d'or) ;
 // 3 la case cochée avec l'étoile d'or du logo. Trois points en bas montrent où l'on en est.
+// .boucle : les petites animations en boucle s'arrêtent quand le dessin n'est pas à l'écran (components/Effets.jsx).
 import { useRef } from 'react'
 import { useEtape } from './useEtape'
 
@@ -44,9 +45,12 @@ export default function MethodeTrait() {
   const ref = useRef(null)
   const etape = useEtape(ref)
   return (
-    <div ref={ref} className="methode-trait" aria-hidden="true">
-      <svg viewBox="0 0 400 400" className="mt-svg">
+    <div ref={ref} className="methode-trait boucle" aria-hidden="true">
+      {/* le cercle pointillé qui tourne : à part, pour que la carte graphique le fasse tourner seule */}
+      <svg viewBox="0 0 400 400" className="mt-svg mt-halo-svg">
         <circle cx="200" cy="200" r="150" className="mt-halo" />
+      </svg>
+      <svg viewBox="0 0 400 400" className="mt-svg">
         {DESSINS.map((d, i) => <g key={i} className={`mt-dessin${i === etape ? ' est-active' : ''}`}>{d}</g>)}
       </svg>
       <div className="mt-reperes">{[0, 1, 2].map(i => <span key={i} className={i === etape ? 'est-active' : ''} />)}</div>

@@ -46,7 +46,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={manrope.variable}>
+    <html lang="fr" className={manrope.variable} data-scroll-behavior="smooth">
       <head>
         <link rel="icon" href="/favicon.ico" />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(DONNEES_SITE)} />

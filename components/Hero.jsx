@@ -1,6 +1,7 @@
 // Haut de l'accueil, centré et aéré, avec les textes du premier site (titre, phrase, repères) et le bouton
-// d'action visible sans défiler. Les mots du grand titre arrivent un à un, flous puis nets (CSS seul, dès le
-// premier affichage : le titre est lisible tout de suite). En dessous, le logo Tirexe qui s'écrit au trait (LogoTrait).
+// d'action visible sans défiler. Les mots du grand titre arrivent un à un en fondu (CSS seul, dès le premier
+// affichage : le titre est lisible tout de suite). En dessous, le logo Tirexe qui s'écrit au trait (LogoTrait).
+// .boucle : les animations en boucle (halos, logo) s'arrêtent quand le haut de page n'est plus à l'écran.
 import LogoTrait from './LogoTrait'
 import Fleche from './Fleche'
 
@@ -18,7 +19,7 @@ const REPERES = [
 export default function Hero() {
   let rang = 0
   return (
-    <section className="hero" id="haut">
+    <section className="hero boucle" id="haut">
       <div className="hero-aurore" aria-hidden="true"><span /><span /><span /></div>
       <div className="hero-in">
         <p className="hero-pastille"><span className="point-vivant" aria-hidden="true" />Consultant VBA Excel · Missions longues en régie</p>

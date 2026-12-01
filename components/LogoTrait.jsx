@@ -1,7 +1,7 @@
 'use client'
 // Sous le haut de l'accueil, le logo Tirexe s'écrit d'un seul geste, lettre après lettre, comme au feutre
-// (en moins de 2 secondes, dès qu'il arrive à l'écran) ; puis l'étoile d'or éclot et un reflet passe de temps
-// en temps sur les lettres. Les morceaux du logo viennent de components/logoMorceaux.js.
+// (en moins de 2 secondes, dès qu'il arrive à l'écran) ; puis l'étoile d'or éclot, scintille et un reflet passe
+// sur les lettres, trois fois, avant que le logo se repose (plus léger pour les téléphones). Les morceaux du logo viennent de components/logoMorceaux.js.
 // Trois calques (ombre, lettres, étoile) bougent un peu différemment avec la souris : un relief léger.
 // Décoratif (aria-hidden). Vectoriel : net à toutes les tailles, très léger, sans carte graphique.
 import { useRef, useEffect } from 'react'
