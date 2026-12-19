@@ -1,0 +1,181 @@
+/* ============================================================================
+   HAUT DE L'ACCUEIL : une grande carte claire, des halos qui dérivent, le titre qui arrive mot à mot
+   ========================================================================== */
+.hero { position: relative; overflow: hidden; margin: 6px var(--gouttiere) 0; border-radius: var(--r-xl); background: linear-gradient(180deg, #FAFCF6 0%, #F3F7EC 100%); isolation: isolate; }
+.hero-aurore { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-aurore span { position: absolute; border-radius: 50%; will-change: transform; }
+.hero-aurore span:nth-child(1) { width: 62vw; height: 62vw; max-width: 900px; max-height: 900px; left: -18%; top: -38%; background: radial-gradient(closest-side, rgba(146,209,79,.34), rgba(146,209,79,0)); animation: derive-1 22s ease-in-out infinite alternate; }
+.hero-aurore span:nth-child(2) { width: 48vw; height: 48vw; max-width: 720px; max-height: 720px; right: -14%; top: -20%; background: radial-gradient(closest-side, rgba(255,192,0,.22), rgba(255,192,0,0)); animation: derive-2 26s ease-in-out infinite alternate; }
+.hero-aurore span:nth-child(3) { width: 70vw; height: 40vw; max-width: 1100px; max-height: 620px; left: 15%; bottom: -30%; background: radial-gradient(closest-side, rgba(146,209,79,.22), rgba(146,209,79,0)); animation: derive-3 30s ease-in-out infinite alternate; }
+@keyframes derive-1 { to { transform: translate(8vw, 6vw) scale(1.08); } }
+@keyframes derive-2 { to { transform: translate(-6vw, 8vw) scale(.92); } }
+@keyframes derive-3 { to { transform: translate(-8vw, -4vw) scale(1.1); } }
+
+.hero-in { position: relative; max-width: 1160px; margin: 0 auto; padding: 56px 32px 0; text-align: center; }
+.hero-pastille {
+  display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px;
+  background: rgba(255,255,255,.8); border: 1px solid var(--trait-2); border-radius: 999px;
+  font-size: 14px; font-weight: 700; color: var(--texte); box-shadow: var(--ombre-1);
+}
+.point-vivant { position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--vert); }
+.point-vivant::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--vert); opacity: 0; animation: pulsation 2.4s ease-out infinite; }
+@keyframes pulsation { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+.hero-titre { margin-top: 26px; font-size: clamp(38px, 6vw, 84px); font-weight: 780; line-height: 1.1; letter-spacing: -.045em; color: var(--encre); text-wrap: balance; }
+.hero-ligne { display: block; }
+.mot { display: inline-block; }
+.hero-accent { position: relative; z-index: 0; font-style: normal; color: var(--vert-grand); }
+.hero-accent::after { content: ''; position: absolute; z-index: -1; left: -.02em; right: -.02em; bottom: .04em; height: .1em; border-radius: .05em; background: var(--or); transform-origin: left center; }
+.hero-sous { max-width: 720px; margin: 26px auto 0; font-size: 20px; line-height: 1.6; color: var(--texte); text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+/* les repères du premier site, en pilules : valeur forte | libellé */
+.hero-reperes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; list-style: none; }
+.hero-reperes li { display: inline-flex; align-items: center; gap: 12px; padding: 9px 18px; background: rgba(255,255,255,.85); border: 1px solid var(--trait-2); border-radius: 999px; box-shadow: var(--ombre-1); font-size: 14.5px; font-weight: 600; color: var(--gris); }
+.hero-reperes strong { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--encre); }
+.hero-reperes .plus { color: var(--vert-texte); }
+.hero-repere-sep { width: 1px; height: 18px; background: var(--trait-2); }
+/* la scène : le logo Tirexe qui s'écrit au trait (components/LogoTrait.jsx) ; décoratif */
+.hero-scene { position: relative; display: grid; place-items: center; height: clamp(210px, 24vw, 330px); margin-top: 14px; }
+/* un quadrillage très pâle, comme une feuille de calcul, qui s'efface sur les bords */
+.hero-scene::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(107,173,46,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(107,173,46,.13) 1px, transparent 1px);
+  background-size: 34px 34px; background-position: center center;
+  -webkit-mask-image: radial-gradient(55% 75% at 50% 55%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(55% 75% at 50% 55%, #000 20%, transparent 78%);
+}
+.logo-trait {
+  position: relative; width: min(74%, 740px); aspect-ratio: 499 / 130;
+  transform: perspective(1200px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg));
+  transition: transform .9s var(--doux);
+}
+.lt-flotte { position: absolute; inset: 0; }
+.est-vu .lt-flotte { animation: lt-flotte 7s ease-in-out 2.2s infinite alternate; }
+.lt-calque { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: transform .9s var(--doux); }
+.lt-ombre { filter: blur(14px); opacity: 0; transform: translate(calc(var(--px, 0) * -12px), calc(18px + var(--py, 0) * -8px)); }
+.est-vu .lt-ombre { animation: lt-ombre 1.2s var(--doux) 1.4s forwards; }
+.lt-lettres { transform: translate(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px)); }
+.lt-avant { transform: translate(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 10px)); filter: drop-shadow(0 6px 10px rgba(138,90,0,.18)); }
+
+.lt-trait { stroke-dasharray: 1 2; stroke-dashoffset: 1.001; opacity: 0; }
+.est-vu .lt-trait { animation: lt-trace var(--duree) cubic-bezier(.5,.05,.3,1) var(--d) forwards; }
+.lt-barre { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.est-vu .lt-barre { animation: lt-barre var(--duree) var(--doux) var(--d) forwards; }
+.lt-point { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.est-vu .lt-point { animation: lt-pop .55s cubic-bezier(.3,1.7,.5,1) var(--d) forwards; }
+.lt-griffes, .lt-etoile { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-50deg); }
+.est-vu .lt-griffes { animation: lt-eclot .75s cubic-bezier(.3,1.5,.5,1) var(--d) forwards; }
+/* l'étoile scintille et le reflet passe trois fois, puis le logo se repose (redessiner le logo à chaque image
+   coûte cher à un téléphone : en boucle sans fin, cela alourdissait tout le défilement) */
+.est-vu .lt-etoile { animation: lt-eclot .85s cubic-bezier(.3,1.5,.5,1) var(--d) forwards, lt-scintille 6s ease-in-out calc(var(--d) + 1s) 3; }
+.lt-reflet { transform: translateX(0) skewX(-18deg); }
+.est-vu .lt-reflet { animation: lt-reflet 7s ease-in-out 2.2s 3; }
+
+@keyframes lt-trace { 0% { opacity: 1; stroke-dashoffset: 1.001; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes lt-barre { to { transform: scaleX(1); } }
+@keyframes lt-pop { to { transform: scale(1); } }
+@keyframes lt-eclot { to { transform: scale(1) rotate(0); } }
+@keyframes lt-scintille { 0%, 70%, 100% { transform: scale(1) rotate(0); } 82% { transform: scale(1.07) rotate(10deg); } }
+@keyframes lt-reflet { 0% { transform: translateX(0) skewX(-18deg); } 32%, 100% { transform: translateX(780px) skewX(-18deg); } }
+@keyframes lt-ombre { to { opacity: .2; } }
+@keyframes lt-flotte { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+
+/* ============================================================================
+   SECTEURS : les 6 secteurs visibles d'un coup, pictogramme et nom
+   ========================================================================== */
+.secteurs { padding: 64px 0 16px; }
+.secteurs-titre { text-align: center; font-size: 14px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.secteurs-liste { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 1040px; margin: 28px auto 0; }
+.secteur {
+  display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 20px;
+  background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-m);
+  transition: border-color var(--moyen), box-shadow var(--moyen), transform var(--moyen) var(--doux);
+}
+.secteur:hover { border-color: var(--trait-2); box-shadow: var(--ombre-2); transform: translateY(-2px); }
+.secteur-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--vert-pale); color: var(--vert-texte); transition: background var(--moyen), color var(--moyen); }
+.secteur:hover .secteur-ico { background: var(--vert); color: var(--encre); }
+.secteur-nom { font-size: 17px; font-weight: 750; line-height: 1.3; letter-spacing: -.01em; color: var(--encre); }
+
+/* ============================================================================
+   EXPERTISES : grille « bento » de 4 cartes illustrées
+   ========================================================================== */
+.bento { list-style: none; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.bento-1 { grid-column: span 7; } .bento-2 { grid-column: span 5; }
+.bento-3 { grid-column: span 5; } .bento-4 { grid-column: span 7; }
+.carte {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--fond-2); border: 1px solid var(--trait); border-radius: var(--r-l);
+  transition: transform var(--moyen) var(--doux), box-shadow var(--moyen), border-color var(--moyen), background var(--moyen);
+}
+.carte:hover { transform: translateY(-4px); background: var(--fond); border-color: var(--trait-2); box-shadow: var(--ombre-3); }
+/* halo vert qui suit la souris (position donnée par components/Effets.jsx) */
+.lumiere { position: relative; isolation: isolate; }
+.lumiere::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; opacity: 0; background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%), rgba(146,209,79,.18), transparent 62%); transition: opacity var(--moyen); }
+.lumiere:hover::before { opacity: 1; }
+.carte-illus { height: 196px; display: flex; align-items: center; justify-content: center; padding: 8px 16px 0; border-bottom: 1px solid var(--trait); background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+.carte-illus .illus { width: 100%; max-width: 380px; height: 100%; }
+.carte-corps { display: flex; flex: 1; flex-direction: column; padding: 28px 30px 30px; }
+.carte-num { font-size: 13px; font-weight: 750; letter-spacing: .02em; color: var(--vert-texte); }
+.carte-titre { margin: 10px 0 12px; font-size: 25px; font-weight: 780; line-height: 1.18; letter-spacing: -.03em; }
+.carte-lien { color: var(--encre); text-decoration: none; }
+.carte-lien::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.carte-lien:focus-visible { outline: none; }
+.carte-lien:focus-visible::after { outline: 3px solid var(--vert-texte); outline-offset: -3px; }
+.carte-texte { flex: 1; font-size: 16px; line-height: 1.65; color: var(--gris); }
+.carte-mots { margin-top: 16px; font-size: 13.5px; font-weight: 650; line-height: 1.6; color: var(--vert-texte); }
+.carte-plus { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 800; color: var(--encre); }
+.carte:hover .carte-plus .fleche { transform: translateX(4px); }
+.carte-plus .fleche { transition: transform var(--moyen) var(--doux); }
+
+/* ILLUSTRATIONS DES EXPERTISES (components/Illustrations.jsx) */
+.i-carte { fill: #fff; stroke: var(--trait-2); stroke-width: 1.5; }
+.i-doux { fill: var(--vert-pale); }
+.i-bord { stroke: var(--trait-2); stroke-width: 1.5; }
+.i-ligne { fill: none; stroke: var(--trait); stroke-width: 1.5; }
+.i-pointille { stroke-dasharray: 4 6; }
+.i-texte { fill: #E4E9E0; }
+.i-texte-fonce { fill: #CBD3C6; }
+.i-vert { fill: var(--vert); }
+.i-or { fill: var(--or); }
+.i-or-pale { fill: var(--or-pale); stroke: #F1D27B; stroke-width: 1; }
+.i-trait-encre { fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.i-trait-vert { fill: none; stroke: var(--vert-fonce); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.i-scan { fill: rgba(146,209,79,.2); }
+.i-champ { fill: #fff; stroke: var(--trait-2); stroke-width: 1.2; }
+.i-saisie { fill: #B9C3B3; transform-box: fill-box; transform-origin: left center; }
+.i-encre-doux { fill: rgba(15,19,14,.6); }
+.i-bouton { transform-box: fill-box; transform-origin: center; }
+.i-curseur { fill: var(--encre); stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+.i-barre { fill: var(--vert-pale-2); transform-box: fill-box; transform-origin: center bottom; }
+.i-barre-forte { fill: var(--vert); }
+.i-courbe { fill: none; stroke: var(--or); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 260; }
+.i-point-or { fill: #fff; stroke: var(--or); stroke-width: 2.2; }
+.i-flux { fill: none; stroke: var(--vert-fonce); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 2 9; }
+.i-mot { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .06em; fill: var(--or-texte); }
+.i-cellule { fill: var(--vert-pale-2); }
+/* une fois, quand la carte apparaît ; puis au survol */
+.carte.est-revele .i-scan { animation: scan-passe 1.6s var(--doux) .35s both; }
+.carte.est-revele .i-verdict { animation: apparait-i .45s var(--doux) both; animation-delay: calc(.45s + var(--k) * .3s); }
+.carte:hover .i-scan { animation: scan-boucle 2.6s ease-in-out infinite; }
+.carte.est-revele .i-saisie { animation: tape .7s steps(7, end) both; animation-delay: calc(.35s + var(--k) * .5s); }
+.carte.est-revele .i-curseur { animation: curseur-arrive .9s var(--doux) 1.7s both; }
+.carte.est-revele .i-bouton, .carte:hover .i-bouton { animation: clic .5s ease-in-out 2.5s both; }
+.carte:hover .i-bouton { animation: clic-boucle 1.6s ease-in-out infinite; }
+.carte.est-revele .i-barre { animation: monte .9s var(--doux) both; animation-delay: calc(.25s + var(--k) * .08s); }
+.carte:hover .i-barre { animation: monte-encore .9s var(--doux) both; animation-delay: calc(var(--k) * .06s); }
+.carte.est-revele .i-courbe { animation: trace 1.3s var(--doux) .8s both; }
+.carte:hover .i-courbe { animation: trace-encore 1.2s var(--doux) .2s both; }
+.carte.est-revele .i-flux { animation: flux 1.1s linear 4; }
+.carte:hover .i-flux { animation: flux 1.1s linear infinite; }
+.carte.est-revele .i-cellule { animation: apparait-i .5s var(--doux) both; animation-delay: calc(.6s + var(--k) * .22s); }
+@keyframes scan-passe { 0% { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(87px); opacity: 0; } }
+@keyframes scan-boucle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(87px); } }
+@keyframes apparait-i { from { opacity: 0; } }
+@keyframes tape { from { transform: scaleX(0); } }
+@keyframes curseur-arrive { from { translate: 60px 30px; opacity: 0; } }
+@keyframes clic { 50% { scale: .9; } }
+@keyframes clic-boucle { 0%, 60%, 100% { scale: 1; } 75% { scale: .9; } }
+@keyframes monte { from { transform: scaleY(0); } }
+@keyframes monte-encore { from { transform: scaleY(.2); } }
+@keyframes trace { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes trace-encore { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes flux { to { stroke-dashoffset: -22; } }

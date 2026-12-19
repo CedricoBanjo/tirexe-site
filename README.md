@@ -7,11 +7,11 @@
 3. Dépôt : **CedricoBanjo/tirexe-site**, seul.
 4. Écris « améliore le site », « rends le site beau » (pour le visuel), ou ce que tu veux changer, avec tes mots.
 
-Claude fait un bilan, puis propose les améliorations par étapes, chacune avec un aperçu. Rien n'est mis en ligne sans ton « OK ». Ses consignes : `CLAUDE.md`, `.claude/skills/ameliorer-site/SKILL.md` et, pour le visuel, `.claude/skills/design-ux/SKILL.md`.
+Claude fait un bilan, puis propose les améliorations par étapes, chacune avec un aperçu. Rien n'est mis en ligne sans ton « OK ». Ses consignes : `CLAUDE.md`, `.claude/skills/ameliorer-site/SKILL.md` et, pour le visuel, `.claude/skills/design-ux/SKILL.md`. Ce qui a été fait, et pourquoi : `.claude/historique.md`.
 
 ## Stack
 - Next.js 16 (App Router, pages statiques générées à chaque mise en ligne)
-- CSS pur (pas de Tailwind)
+- CSS pur (pas de Tailwind) : `app/globals.css` appelle, dans l'ordre, les morceaux de `app/styles/`
 - Formspree pour le formulaire de contact
 
 ## Mise en ligne
@@ -62,14 +62,14 @@ npm run dev
 1. Dans GitHub → Settings → Secrets → Actions, ajouter :
    - `ANTHROPIC_API_KEY` : ta clé API Anthropic
 
-2. Le workflow `.github/workflows/generate-blog.yml` tourne automatiquement chaque lundi à 7h (Paris), et repasse le mardi à la même heure pour rattraper un lundi raté (s'il trouve l'article de la semaine, il ne fait rien). Il écrit l'article avec Claude Sonnet 5.5 (`scripts/generate-article.js`).
+2. Le workflow `.github/workflows/generate-blog.yml` tourne automatiquement chaque lundi à 7h (Paris), et repasse le mardi à la même heure pour rattraper un lundi raté (s'il trouve l'article de la semaine, il ne fait rien). Il écrit l'article avec Claude Opus 5.5 (`scripts/generate-article.js`).
 
 3. Pour tester manuellement : GitHub → Actions → "Générer article blog" → Run workflow (lancé à la main, il publie toujours un article)
 
 4. Si le robot échoue ou ne publie rien, il ouvre un ticket GitHub qui t'est assigné : tu reçois un e-mail qui donne la cause en clair (plafond de dépense Anthropic atteint, clé refusée, service surchargé…). Le ticket se ferme tout seul au prochain article publié.
 
 ### Ajouter des sujets
-Dans `scripts/generate-article.js`, ajoute tes sujets dans le tableau `TOPICS`, dans la partie « Prochains sujets ». Le robot prend le premier sujet de la liste qui n'a pas encore d'article ; quand la liste est épuisée, Claude propose lui-même un nouveau sujet. Les consignes d'écriture lui interdisent d'inventer des chiffres ou de raconter des missions.
+Dans `scripts/generate-article.js`, ajoute tes sujets dans le tableau `PROCHAINS_SUJETS` : le sujet, le service lié et la recherche Google visée. Le robot prend le premier sujet de la liste qui n'a pas encore d'article ; quand la liste est épuisée, Claude propose lui-même un nouveau sujet. Les consignes d'écriture lui interdisent d'inventer des chiffres ou de raconter des missions.
 
 ## Pages services
 Les 4 pages `/services/…` (une par expertise de l'accueil) sont écrites dans `lib/services.js` : textes, secteurs, outils. Un article du blog est relié au service le plus proche grâce aux `motsCles` de chaque service.

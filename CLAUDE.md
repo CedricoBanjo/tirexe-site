@@ -7,8 +7,7 @@ Commence ta première réponse par ce rappel, en deux lignes :
 « Site tirexe : dis « améliore le site » pour un bilan complet puis des améliorations par étapes, ou demande un changement précis avec tes mots. Rien ne part en ligne sans ton OK. »
 
 ## Ce que Cédric dit
-- « améliore le site », « audit », « SEO », « rends le site parfait » → compétence `ameliorer-site` (`.claude/skills/ameliorer-site/SKILL.md`).
-- « rends le site beau », « design », « UX », « le site est moche », « refais le visuel » → compétence `design-ux` (`.claude/skills/design-ux/SKILL.md`).
+- Bilan, audit, SEO, « améliore le site » → compétence `ameliorer-site` ; visuel, design, UX → compétence `design-ux`.
 - Un changement précis (un texte, une page, une couleur, un article) → fais-le sur une branche, montre l'aperçu, attends son OK.
 - « OK » sur une proposition → fusionne sur `main` : Vercel met le site en ligne.
 
@@ -20,10 +19,15 @@ Commence ta première réponse par ce rappel, en deux lignes :
 - Cédric ne fait plus de facturation (réforme de la facturation électronique) : aucune offre ni aucun article sur des outils de facturation.
 - Outils gratuits. Aucun secret affiché ni écrit : la clé Anthropic du robot est dans les secrets GitHub. Le dépôt est public : rien de personnel ni de sensible dans les fichiers.
 - Vérifie avant de dire que c'est fait : `npm run build`, captures ordinateur et téléphone (Playwright), Lighthouse.
-- Fluidité (chantier de décembre 2026) : on n'anime que l'opacité et le déplacement, jamais de flou ni la taille d'un bloc. Une animation en boucle va dans un bloc `.boucle` (en pause hors écran) ; dans un dessin SVG, elle s'arrête après quelques tours. Pas de `scroll-behavior: smooth` fixe sur `html` : `Effets.jsx` l'active après le chargement (sinon une arrivée sur `/#contact` déroule toute la page). Le formulaire de contact s'affiche pas à pas dès le premier affichage (sans JavaScript : style `SANS_JS`).
+- Fluidité : on n'anime que l'opacité et le déplacement, jamais de flou ni la taille d'un bloc. Une animation en boucle va dans un bloc `.boucle` (en pause hors écran) ; dans un dessin SVG, elle s'arrête après quelques tours. Pas de `scroll-behavior: smooth` fixe sur `html` : `Effets.jsx` l'active après le chargement (sinon une arrivée sur `/#contact` déroule toute la page). Le formulaire de contact s'affiche pas à pas dès le premier affichage (sans JavaScript : style `SANS_JS`).
+
+## Économiser les jetons
+- N'ouvre que les fichiers utiles, une fois. Dans un gros fichier (`scripts/generate-article.js`, `lib/services.js`, `app/blog/[slug]/page.jsx`), cherche avec grep et lis les lignes utiles. Jamais `package-lock.json`.
+- Mémoire du dépôt : `.claude/historique.md`, à lire seulement si besoin. En fin de chantier, ajoutes-y 3 à 5 lignes datées ; ici et dans les compétences, seulement les règles en vigueur.
 
 ## Où sont les choses
-- Accueil : `app/page.jsx`, sections dans `components/` (haut de page : `Hero.jsx`, logo qui s'écrit au trait : `LogoTrait.jsx` (morceaux du logo dans `logoMorceaux.js`) ; méthode et dessins au trait qui changent à chaque étape : `Methode.jsx`, `MethodeTrait.jsx` (étape active : `useEtape.js`) ; secteurs : `Bandeau.jsx` ; illustrations des expertises : `Illustrations.jsx`) ; apparitions au défilement, pause des animations hors écran, défilement doux et halo des cartes : `components/Effets.jsx` ; barre d'appel sur téléphone : `components/CtaMobile.jsx` ; styles : `app/globals.css` (CSS pur, jetons en tête de fichier) ; logo : `public/logo-tirexe.svg` (vectoriel, à utiliser partout) ; métadonnées et scripts communs : `app/layout.jsx`.
+- Accueil : `app/page.jsx`, sections dans `components/` (haut de page : `Hero.jsx`, logo qui s'écrit au trait : `LogoTrait.jsx` (morceaux du logo dans `logoMorceaux.js`) ; méthode et dessins au trait qui changent à chaque étape : `Methode.jsx`, `MethodeTrait.jsx` (étape active : `useEtape.js`) ; secteurs : `Bandeau.jsx` ; illustrations des expertises : `Illustrations.jsx`) ; apparitions au défilement, pause des animations hors écran, défilement doux et halo des cartes : `components/Effets.jsx` ; barre d'appel sur téléphone : `components/CtaMobile.jsx` ; logo : `public/logo-tirexe.svg` (vectoriel, à utiliser partout) ; métadonnées et scripts communs : `app/layout.jsx`.
+- Styles (CSS pur) : `app/globals.css` est le sommaire ordonné des morceaux de `app/styles/` (jetons dans `base.css`, téléphone dans `ecrans.css`) ; n'ouvre que le morceau utile.
 - Services : textes dans `lib/services.js`, page `app/services/[slug]/page.jsx` ; FAQ de l'accueil : `components/Faq.jsx`.
 - Blog : `app/blog/`, `lib/blog.js`, articles dans `content/blog/` (champs facultatifs `updated` : date de mise à jour ; `service` : le service lié, sinon déduit de l'adresse) ; liens entre articles et services : `lib/maillage.js`. Sujets du robot : liste `PROCHAINS_SUJETS` de `scripts/generate-article.js`, chacun rattaché à un service et à une requête Google visée (elle donne l'adresse de l'article et le début de son titre) ; pas de tutoriel de formule seul. Chaque article fait un lien vers son service et vers 1 ou 2 articles proches (le robot retire tout autre lien), et écrit les fonctions Excel en français (SI, NBVAL, JOINDRE.TEXTE…).
 - Contact (Formspree, formulaire en 3 étapes ; `?besoin=<service>` dans l'adresse préremplit le besoin) : `components/Contact.jsx` ; page légale : `app/mentions-legales/page.jsx` ; plan du site : `app/sitemap.js`.

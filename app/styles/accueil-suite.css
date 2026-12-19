@@ -1,0 +1,148 @@
+/* ============================================================================
+   MÉTHODE : les étapes à gauche, à droite un dessin au trait qui change à chaque étape (collé à l'écran)
+   ========================================================================== */
+.methode-grille { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: 'etapes scene'; gap: 56px; align-items: start; }
+.methode-scene {
+  grid-area: scene; position: sticky; top: calc(50vh - 230px); height: 460px; overflow: hidden;
+  border: 1px solid var(--trait); border-radius: var(--r-xl);
+  background: radial-gradient(70% 70% at 50% 45%, #fff 0%, #F8FAF4 60%, var(--fond-2) 100%);
+}
+.methode-etapes { grid-area: etapes; list-style: none; display: flex; flex-direction: column; gap: 14px; padding: 10vh 0 4vh; }
+.methode-etape {
+  display: flex; flex-direction: column; justify-content: center; min-height: 38vh; padding: 34px 34px 36px;
+  border: 1px solid transparent; border-radius: var(--r-l);
+  transition: background var(--moyen), border-color var(--moyen), box-shadow var(--moyen);
+}
+.methode-etape.est-active { background: var(--fond); border-color: var(--trait); box-shadow: var(--ombre-2); }
+.methode-num { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fond-2); border: 1px solid var(--trait-2); font-size: 15px; font-weight: 800; color: var(--gris); transition: background var(--moyen), color var(--moyen), border-color var(--moyen); }
+.methode-etape.est-active .methode-num { background: var(--vert); border-color: var(--vert); color: var(--encre); }
+.methode-titre { margin-top: 20px; font-size: clamp(24px, 2.4vw, 32px); font-weight: 780; letter-spacing: -.03em; line-height: 1.15; color: var(--gris); transition: color var(--moyen); }
+.methode-etape.est-active .methode-titre { color: var(--encre); }
+.methode-texte { margin-top: 12px; max-width: 460px; font-size: 18px; line-height: 1.65; color: var(--gris); }
+.methode-fin { margin-top: 48px; text-align: center; }
+/* à côté des étapes, un dessin au trait fin par étape (components/MethodeTrait.jsx) ; décoratif */
+.methode-trait { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.mt-svg { position: relative; width: min(80%, 380px); height: auto; overflow: visible; }
+/* le cercle pointillé qui tourne lentement : dans son propre dessin, pour que la carte graphique le fasse
+   tourner seule (sans redessiner la page à chaque image) */
+.mt-halo-svg { position: absolute; inset: 0; margin: auto; animation: mt-tourne 60s linear infinite; }
+.mt-halo { fill: none; stroke: var(--vert-pale-2); stroke-width: 2; stroke-dasharray: 3 10; stroke-linecap: round; }
+.mt-dessin { opacity: 0; transition: opacity .3s; }
+.mt-dessin.est-active { opacity: 1; transition: opacity .2s; }
+.mt-trait { fill: none; stroke: var(--vert-fonce); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset .3s; }
+.mt-dessin.est-active .mt-trait { stroke-dashoffset: 0; transition: stroke-dashoffset .85s cubic-bezier(.5,.05,.3,1) calc(var(--n) * .15s + .1s); }
+.mt-trait.mt-or { stroke: var(--or); }
+.mt-trait.mt-epais { stroke-width: 10; }
+.mt-plein { fill: #fff; opacity: 0; transition: opacity .3s; }
+.mt-dessin.est-active .mt-plein { opacity: 1; transition: opacity .6s calc(var(--n) * .15s); }
+.mt-point { fill: var(--or); transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .25s; }
+.mt-dessin.est-active .mt-point { transform: scale(1); transition: transform .5s cubic-bezier(.3,1.7,.5,1) calc(var(--n) * .15s + .1s); animation: mt-sautille 1.4s ease-in-out calc(var(--n) * .15s + 1s) 3; }
+.mt-etoile { fill: var(--or); transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-60deg); transition: transform .25s; }
+.mt-dessin.est-active .mt-etoile { transform: scale(1) rotate(0); transition: transform .8s cubic-bezier(.3,1.5,.5,1) calc(var(--n) * .15s); }
+.mt-reperes { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 8px; }
+.mt-reperes span { width: 8px; height: 8px; border-radius: 99px; background: var(--trait-2); transition: width var(--moyen) var(--doux), background var(--moyen); }
+.mt-reperes span.est-active { width: 28px; background: var(--vert); }
+@keyframes mt-tourne { to { transform: rotate(360deg); } }
+@keyframes mt-sautille { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -7px; } }
+
+/* ============================================================================
+   POURQUOI TIREXE : les raisons, la fenêtre de code, les outils
+   ========================================================================== */
+.pourquoi-grille { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
+.pourquoi-texte .sec-tete { margin-bottom: 36px; }
+.raisons { list-style: none; }
+.raison { display: flex; gap: 18px; padding: 20px 0; border-top: 1px solid var(--trait-2); }
+.raison:last-child { border-bottom: 1px solid var(--trait-2); }
+.raison-ico { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--fond); border: 1px solid var(--trait-2); color: var(--vert-texte); }
+.raison-titre { font-size: 19px; font-weight: 780; letter-spacing: -.015em; color: var(--encre); }
+.raison-texte { margin-top: 4px; font-size: 16px; line-height: 1.6; color: var(--gris); }
+.fenetre-code { margin: 0; overflow: hidden; background: var(--fond); border: 1px solid var(--trait-2); border-radius: var(--r-l); box-shadow: var(--ombre-3); }
+.fenetre-code-barre { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--fond-2); border-bottom: 1px solid var(--trait); font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--gris); }
+.fenetre-code-points { display: inline-flex; gap: 6px; }
+.fenetre-code-points i { width: 11px; height: 11px; border-radius: 50%; background: #D9DFD4; }
+.fenetre-code-points i:nth-child(1) { background: var(--vert); }
+.fenetre-code-points i:nth-child(2) { background: var(--or); }
+.fenetre-code-etat { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--vert-pale); color: var(--vert-texte); font-weight: 700; }
+.fenetre-code-pre { margin: 0; padding: 20px 22px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.75; color: var(--encre); tab-size: 4; }
+.fenetre-code-pre:focus-visible { outline-offset: -3px; }
+.fenetre-code-legende { padding: 14px 22px 18px; border-top: 1px solid var(--trait); font-size: 14.5px; line-height: 1.6; color: var(--gris); }
+.outils { margin-top: 80px; }
+.outils-titre { font-size: clamp(24px, 2.4vw, 32px); font-weight: 780; line-height: 1.15; letter-spacing: -.03em; color: var(--encre); }
+.outils-sous { max-width: 620px; margin-top: 10px; font-size: 17px; line-height: 1.6; color: var(--gris); }
+.outils-liste { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.outil { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 8px 12px; padding: 22px; background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-m); }
+.outil-nom { font-size: 17px; font-weight: 800; color: var(--encre); }
+.outil-niveau { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; padding: 3px 10px; border-radius: 999px; background: var(--or-pale); font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--encre); box-shadow: inset 0 0 0 1px #F1D27B; }
+.outil-niveau.est-expert { background: var(--vert); box-shadow: none; }
+.outil-usage { grid-column: 1 / -1; font-size: 15px; line-height: 1.55; color: var(--gris); }
+
+/* COULEURS DU CODE (accueil et articles) : contrastes de 4,7 à 6,9 sur fond blanc */
+.vb-k { color: #2F6610; }
+.vb-t { color: #1F5C99; }
+.vb-s { color: #8A5A00; }
+.vb-c { color: var(--gris-3); font-style: italic; }
+.vb-n { color: #A33A12; }
+.vb-f { color: #2F6610; font-weight: 700; }
+.vb-r { color: #1F5C99; }
+
+/* ============================================================================
+   LE MOT DE CÉDRIC : les mots s'encrent un à un au défilement
+   ========================================================================== */
+.citation { padding: 136px 0; }
+.citation-figure { max-width: 1060px; margin: 0 auto; }
+.citation-texte p { font-size: clamp(30px, 4.3vw, 58px); font-weight: 760; line-height: 1.12; letter-spacing: -.04em; color: var(--encre); text-wrap: balance; }
+.citation-texte p::before { content: '“'; display: block; height: .62em; margin-bottom: .1em; font-size: 1.6em; line-height: 1; color: var(--or); }
+.citation-auteur { display: flex; align-items: center; gap: 14px; margin-top: 40px; font-size: 16px; line-height: 1.45; color: var(--gris); }
+.citation-auteur strong { color: var(--encre); font-weight: 800; }
+.avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--vert); font-size: 17px; font-weight: 800; color: var(--encre); }
+
+/* ============================================================================
+   ARTICLES DU BLOG (cartes)
+   ========================================================================== */
+.articles-grille { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.articles-grille > li { display: flex; }
+.carte-article {
+  position: relative; display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 28px 28px 26px;
+  background: var(--fond-2); border: 1px solid var(--trait); border-radius: var(--r-l); text-decoration: none; overflow: hidden;
+  transition: transform var(--moyen) var(--doux), box-shadow var(--moyen), background var(--moyen), border-color var(--moyen);
+}
+.carte-article:hover { transform: translateY(-4px); background: var(--fond); border-color: var(--trait-2); box-shadow: var(--ombre-3); }
+.section-douce .carte-article { background: var(--fond); }
+.carte-article-date { font-size: 13.5px; font-weight: 650; color: var(--gris); }
+.carte-article-titre { font-size: 20px; font-weight: 780; line-height: 1.28; letter-spacing: -.02em; color: var(--encre); text-wrap: balance; }
+.carte-article-desc { flex: 1; font-size: 15.5px; line-height: 1.6; color: var(--gris); }
+.carte-article-plus { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--encre); }
+.carte-article:hover .fleche { transform: translateX(4px); }
+.carte-article .fleche { transition: transform var(--moyen) var(--doux); }
+.carte-article-une { padding: 40px; background: var(--fond); }
+.carte-article-une .carte-article-titre { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.03em; }
+.carte-article-une .carte-article-desc { max-width: 620px; font-size: 17px; }
+.carte-article-badge { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--or-pale); font-size: 12.5px; font-weight: 800; color: var(--encre); box-shadow: inset 0 0 0 1px #F1D27B; }
+.articles-grille .article-une { grid-column: 1 / -1; }
+
+/* ============================================================================
+   QUESTIONS FRÉQUENTES
+   ========================================================================== */
+.faq-grille { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 64px; align-items: start; }
+.faq-tete { position: sticky; top: 112px; margin-bottom: 0; }
+.faq-tete .btn { margin-top: 28px; }
+.faq-liste { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-m); transition: border-color var(--moyen), box-shadow var(--moyen); }
+.faq-item[open] { border-color: var(--trait-2); box-shadow: var(--ombre-2); }
+.faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 66px; padding: 18px 22px;
+  list-style: none; cursor: pointer; border-radius: var(--r-m);
+  font-size: 18px; font-weight: 760; line-height: 1.35; letter-spacing: -.01em; color: var(--encre);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline-offset: -3px; }
+.faq-signe { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--fond-2); border: 1px solid var(--trait-2); transition: background var(--moyen), border-color var(--moyen), transform var(--moyen) var(--doux); }
+.faq-signe::before, .faq-signe::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; border-radius: 2px; background: var(--encre); transform: translate(-50%, -50%); }
+.faq-signe::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform var(--moyen) var(--doux); }
+.faq-item[open] .faq-signe { background: var(--vert); border-color: var(--vert); transform: rotate(180deg); }
+.faq-item[open] .faq-signe::after { transform: translate(-50%, -50%) rotate(0deg); }
+.faq-item::details-content { block-size: 0; overflow: clip; transition: block-size var(--moyen) var(--doux), content-visibility var(--moyen) allow-discrete; }
+.faq-item[open]::details-content { block-size: auto; }
+.faq-reponse { padding: 0 22px 22px; }
+.faq-reponse p { max-width: 660px; font-size: 16.5px; line-height: 1.75; color: var(--texte); }
+.faq-reponse a { color: var(--encre); font-weight: 700; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: 3px; }

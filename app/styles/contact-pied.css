@@ -1,0 +1,84 @@
+/* ============================================================================
+   CONTACT : une grande carte claire, le formulaire en 3 étapes
+   ========================================================================== */
+.contact { position: relative; overflow: hidden; margin: 0 var(--gouttiere); padding: 128px 0; border-radius: var(--r-xl); background: linear-gradient(160deg, #F2F8EA 0%, #FBFCF7 52%, #FFF8E4 100%); isolation: isolate; }
+.contact::before { content: ''; position: absolute; z-index: -1; width: 720px; height: 720px; left: -260px; top: -300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(146,209,79,.28), transparent); pointer-events: none; }
+.contact-grille { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
+.contact-texte .sec-sub { font-size: 19px; }
+.contact-garanties { list-style: none; display: grid; gap: 12px; margin-top: 34px; }
+.contact-garanties li { display: flex; align-items: center; gap: 12px; font-size: 16.5px; font-weight: 650; color: var(--texte); }
+.contact-garanties svg { flex: none; padding: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--vert); color: var(--encre); }
+.contact-direct { list-style: none; display: grid; gap: 4px; margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--trait-2); }
+.contact-direct a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16.5px; font-weight: 750; color: var(--encre); text-decoration: none; border-radius: 6px; }
+.contact-direct a:hover { text-decoration: underline; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.contact-direct svg { color: var(--vert-texte); }
+.form-boite { padding: 36px; background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-xl); box-shadow: var(--ombre-3); }
+.form-progression { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; font-size: 13.5px; font-weight: 750; color: var(--gris); }
+.form-barre { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--fond-2); }
+.form-barre span { display: block; height: 100%; border-radius: inherit; background: var(--vert); transform-origin: left center; transition: transform .5s var(--doux); }
+.form-etape { min-width: 0; border: none; }
+.form-etape[hidden] { display: none; }
+.form-question { margin-bottom: 20px; padding: 0; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.025em; color: var(--encre); }
+.form-question:focus { outline: none; }
+.choix-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choix { position: relative; display: flex; cursor: pointer; }
+.choix input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choix-carte {
+  display: flex; flex: 1; align-items: center; gap: 12px; min-height: 62px; padding: 12px 16px;
+  background: var(--fond); border: 1.5px solid var(--trait-2); border-radius: 16px;
+  font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--encre);
+  transition: border-color var(--vite), background var(--vite), transform var(--vite) var(--doux), box-shadow var(--vite);
+}
+.choix:hover .choix-carte { border-color: var(--vert-fonce); transform: translateY(-1px); }
+.choix input:checked + .choix-carte { background: var(--vert-pale); border-color: var(--vert-texte); box-shadow: 0 0 0 3px rgba(146,209,79,.35); }
+.choix input:focus-visible + .choix-carte { outline: 3px solid var(--vert-texte); outline-offset: 2px; }
+.choix-case { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--fond); border: 1.5px solid var(--trait-2); color: transparent; transition: background var(--vite), border-color var(--vite), color var(--vite); }
+.choix-case svg { width: 16px; height: 16px; }
+.choix input:checked + .choix-carte .choix-case { background: var(--vert); border-color: var(--vert); color: var(--encre); }
+.form-boutons { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-top: 26px; }
+.form-boutons .btn-lien { margin-right: auto; }
+.form-recap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding: 6px 6px 6px 16px; border-radius: 14px; background: var(--vert-pale); font-size: 14.5px; font-weight: 700; color: var(--texte); }
+.form-legende { margin-bottom: 16px; font-size: 14px; color: var(--gris); }
+.champs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.champ { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.champ label { font-size: 14.5px; font-weight: 750; color: var(--texte); }
+.champ-option { font-weight: 550; color: var(--gris); }
+.champ input, .champ textarea {
+  width: 100%; padding: 14px 16px; background: var(--fond); border: 1.5px solid var(--trait-2); border-radius: 14px;
+  font-family: var(--police); font-size: 16px; font-weight: 550; color: var(--encre);
+  transition: border-color var(--vite), box-shadow var(--vite);
+}
+.champ textarea { min-height: 116px; resize: vertical; line-height: 1.55; }
+.champ input:hover, .champ textarea:hover { border-color: #BCC6B6; }
+.champ input:focus, .champ textarea:focus { outline: none; border-color: var(--vert-texte); box-shadow: 0 0 0 4px rgba(146,209,79,.32); }
+.champ input::placeholder, .champ textarea::placeholder { color: var(--gris-3); }
+.req { color: var(--vert-texte); }
+.form-note { margin-top: 18px; font-size: 13.5px; line-height: 1.6; color: var(--gris); }
+.form-note a, .form-alerte a { color: var(--encre); font-weight: 750; }
+.form-alerte { margin-bottom: 20px; padding: 14px 16px; border-radius: 14px; background: #FDECEC; border: 1px solid #F3B9B9; font-size: 15px; line-height: 1.6; color: #8A1C1C; }
+.form-ok { padding: 28px 8px; text-align: center; }
+.form-ok:focus { outline: none; }
+.form-ok-ico { display: inline-grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--vert); color: var(--encre); box-shadow: 0 0 0 10px var(--vert-pale); }
+.form-ok-ico svg { width: 30px; height: 30px; }
+.form-ok-titre { margin-top: 28px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--encre); }
+.form-ok-texte { margin: 10px 0 26px; font-size: 17px; color: var(--gris); }
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* ============================================================================
+   PIED DE PAGE : une carte douce, le grand logo pâle qui dépasse en bas
+   ========================================================================== */
+.pied { position: relative; overflow: hidden; margin: 16px var(--gouttiere) var(--gouttiere); padding-top: 80px; border-radius: var(--r-xl); background: var(--fond-2); }
+.pied-haut { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+.pied-marque img { height: 32px; width: auto; }
+.pied-marque p { max-width: 360px; margin: 18px 0 26px; font-size: 16px; line-height: 1.6; color: var(--gris); }
+.pied-titre { font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.pied-colonne ul { list-style: none; display: grid; gap: 2px; margin-top: 14px; }
+.pied-colonne a { display: inline-flex; align-items: center; min-height: 36px; font-size: 15.5px; font-weight: 650; color: var(--texte); text-decoration: none; border-radius: 6px; }
+.pied-colonne a:hover { color: var(--encre); text-decoration: underline; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pied-bas { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 64px; padding: 26px 0 30px; border-top: 1px solid var(--trait-2); font-size: 14px; color: var(--gris); }
+.pied-bas a { display: inline-flex; align-items: center; min-height: 36px; color: var(--texte); font-weight: 650; }
+.pied-geant { margin-top: 8px; padding: 0 24px; opacity: .12; pointer-events: none; }
+.pied-geant img { width: 100%; height: auto; margin-bottom: -12%; }
+
+/* Sur téléphone : le bouton d'appel collé en bas de l'écran (components/CtaMobile.jsx) */
+.cta-mobile { display: none; }
