@@ -1,0 +1,35 @@
+/* ============================================================================
+   ANIMATIONS
+   ========================================================================== */
+/* Règle de fluidité : on n'anime que l'opacité et le déplacement (jamais de flou ni de taille de bloc),
+   que la carte graphique sait animer seule, même sur un petit téléphone et pendant le chargement. */
+/* le haut de l'accueil : les mots arrivent un à un en fondu (jamais invisibles : le titre est lisible dès l'affichage),
+   tout est en place en un peu plus d'une seconde */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .mot { animation: mot-arrive .8s var(--doux) both; animation-delay: calc(.05s + var(--i) * .06s); }
+  .hero-accent::after { transform: scaleX(0); animation: trait-or .8s var(--doux) .7s forwards; }
+  .hero-pastille { animation: monte-doux .7s var(--doux) both; }
+  .hero-sous { animation: monte-doux .7s var(--doux) .3s both; }
+  .hero-actions { animation: monte-doux .7s var(--doux) .38s both; }
+  .hero-reperes { animation: monte-doux .7s var(--doux) .46s both; }
+}
+@keyframes mot-arrive { from { opacity: .15; transform: translateY(.25em); } }
+@keyframes trait-or { to { transform: scaleX(1); } }
+@keyframes monte-doux { from { opacity: 0; transform: translateY(12px); } }
+
+/* apparitions au défilement : fondu et légère montée (components/Effets.jsx ajoute .avec-apparitions puis .est-revele,
+   et retire .revele une fois le bloc apparu : il retrouve alors ses propres transitions, au survol par exemple) */
+.revele { transition: opacity .6s var(--doux), transform .6s var(--doux); transition-delay: calc(var(--d, 0) * 80ms); }
+.avec-apparitions .revele:not(.est-revele) { opacity: 0; transform: translateY(20px); }
+
+/* animations en boucle en pause quand leur bloc (.boucle) n'est pas à l'écran (components/Effets.jsx) */
+.en-pause, .en-pause *, .en-pause *::before, .en-pause *::after { animation-play-state: paused !important; }
+
+/* le mot de Cédric s'encre au défilement, mot après mot (navigateurs qui savent le faire) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .citation-texte { view-timeline-name: --citation; }
+    .citation-mot { animation: encre linear both; animation-timeline: --citation; animation-range: cover calc(14% + var(--i) / var(--n) * 34%) cover calc(22% + var(--i) / var(--n) * 34%); }
+  }
+}
+@keyframes encre { from { color: var(--eteint); } to { color: var(--encre); } }

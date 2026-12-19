@@ -1,0 +1,133 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Couleurs */
+  --vert: #92D14F;        /* marque et action ; texte encre dessus : 10,2 */
+  --vert-vif: #A4DC66;    /* survol des boutons ; texte encre dessus : 11,6 */
+  --vert-fonce: #6BAD2E;  /* traits et dessins (jamais pour du texte) */
+  --vert-texte: #3F7A14;  /* petits textes verts : 5,2 sur blanc, 4,9 sur fond doux */
+  --vert-grand: #4A8A18;  /* grands textes verts (24 px et plus) : 4,3 sur blanc */
+  --vert-pale: #EEF6E4;   /* fonds doux verts ; texte courant dessus : 9,4 */
+  --vert-pale-2: #E0EFCD;
+  --or: #FFC000;          /* accent : étoile, soulignés ; texte encre dessus : 11,4 */
+  --or-texte: #8A5A00;    /* petits textes or : 5,9 sur blanc */
+  --or-pale: #FFF6D6;
+  --encre: #0F130E;       /* titres : 18,8 sur blanc */
+  --texte: #3A4237;       /* texte courant : 10,4 sur blanc */
+  --gris: #5A6357;        /* texte secondaire : 6,3 sur blanc, 5,9 sur fond doux */
+  --gris-3: #6B7468;      /* libellés discrets, champs vides : 4,9 sur blanc */
+  --eteint: #8A9286;      /* grands textes éteints (24 px et plus) : 3,2 sur blanc, 3,0 sur fond doux */
+  --trait: #E6EAE2;
+  --trait-2: #D5DCD0;
+  --fond: #FFFFFF;
+  --fond-2: #F6F8F2;      /* cartes et sections douces */
+
+  /* Typographie */
+  --police: var(--font-manrope), 'Manrope', system-ui, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+
+  /* Mise en page : largeur, marge des cartes pleine largeur, rayons, ombres */
+  --largeur: 1200px;
+  --gouttiere: 12px;
+  --r-s: 12px;
+  --r-m: 18px;
+  --r-l: 24px;
+  --r-xl: 30px;
+  --ombre-1: 0 1px 2px rgba(15,19,14,.05);
+  --ombre-2: 0 14px 34px -18px rgba(15,19,14,.22);
+  --ombre-3: 0 30px 70px -30px rgba(15,19,14,.3);
+  --ombre-vert: 0 12px 26px -12px rgba(77,140,24,.75);
+
+  /* Durées et courbes */
+  --vite: .18s;
+  --moyen: .35s;
+  --doux: cubic-bezier(.2,.7,.2,1);
+
+  interpolate-size: allow-keywords; /* ouverture douce des questions fréquentes */
+}
+
+html { scroll-padding-top: 88px; }
+/* défilement doux vers les ancres, activé seulement une fois la page chargée (components/Effets.jsx) :
+   une arrivée sur /#contact saute droit au formulaire au lieu de dérouler toute la page */
+html.defilement-doux { scroll-behavior: smooth; }
+body {
+  font-family: var(--police); font-size: 17px; line-height: 1.6; font-weight: 500;
+  background: var(--fond); color: var(--texte);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+#contenu { padding-top: 68px; }
+img, svg { display: block; max-width: 100%; }
+::selection { background: var(--vert); color: var(--encre); }
+
+/* ACCESSIBILITÉ */
+.skip-link {
+  position: absolute; left: 16px; top: -100px; z-index: 300;
+  background: var(--encre); color: #fff; padding: 12px 18px; border-radius: var(--r-s);
+  font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--vert-texte); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lien-txt { color: var(--encre); font-weight: 700; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* ============================================================================
+   MISE EN PAGE ET TITRES DE SECTION
+   ========================================================================== */
+.wrap { max-width: var(--largeur); margin: 0 auto; padding: 0 32px; }
+.section { padding: 128px 0; }
+/* section douce : une grande carte arrondie, presque bord à bord */
+.section-douce { margin: 0 var(--gouttiere); border-radius: var(--r-xl); background: var(--fond-2); }
+.sec-tete { max-width: 780px; margin-bottom: 56px; }
+.sec-tete-ligne { max-width: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.sec-tete-ligne > div { max-width: 780px; }
+/* étiquette de section : une pilule avec une pastille verte */
+.ey {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 11px;
+  background: var(--fond); border: 1px solid var(--trait-2); border-radius: 999px;
+  font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--vert-texte);
+}
+.ey::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 0 3px var(--vert-pale); }
+.sec-h { margin-top: 20px; font-size: clamp(34px, 4.6vw, 60px); font-weight: 760; line-height: 1.03; letter-spacing: -.042em; color: var(--encre); text-wrap: balance; }
+.sec-sub { max-width: 640px; margin-top: 20px; font-size: 19px; line-height: 1.6; color: var(--gris); text-wrap: pretty; }
+
+/* ============================================================================
+   BOUTONS (pilules). Le bouton principal porte sa flèche dans une pastille ronde.
+   ========================================================================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px;
+  font-family: var(--police); font-size: 16px; font-weight: 750; line-height: 1.1; text-decoration: none; white-space: nowrap;
+  cursor: pointer; transition: background var(--vite), border-color var(--vite), color var(--vite), transform var(--vite) var(--doux), box-shadow var(--vite);
+}
+.btn .fleche { flex: none; transition: transform var(--moyen) var(--doux); }
+.btn:hover .fleche { transform: translateX(3px); }
+.btn-principal { background: var(--vert); color: var(--encre); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), var(--ombre-vert); }
+.btn-principal:hover { background: var(--vert-vif); transform: translateY(-1px); }
+.btn-principal:active { transform: translateY(1px); }
+.btn-principal:has(.fleche) { padding-right: 7px; }
+.btn-principal .fleche { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: var(--encre); color: var(--vert-vif); }
+.btn-second { background: var(--fond); color: var(--encre); border-color: var(--trait-2); }
+.btn-second:hover { border-color: var(--encre); }
+.btn-lien { min-height: 44px; padding: 0 6px; background: none; border: none; border-radius: 6px; color: var(--gris); font-family: var(--police); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.btn-lien:hover { color: var(--encre); }
+.btn-grand { min-height: 58px; padding: 0 28px; font-size: 17px; }
+.btn-grand.btn-principal:has(.fleche) { padding-right: 9px; }
+.btn-grand.btn-principal .fleche { width: 40px; height: 40px; padding: 10px; }
+.btn-petit { min-height: 42px; padding: 0 18px; font-size: 14.5px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ============================================================================
+   BARRE DE NAVIGATION : transparente en haut, voilée dès qu'on descend
+   ========================================================================== */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid transparent; transition: background var(--moyen), border-color var(--moyen); }
+.nav.est-defile { background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom-color: var(--trait); }
+.nav-c { max-width: calc(var(--largeur) + 64px); height: 68px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.nav-logo { display: flex; align-items: center; border-radius: 6px; }
+.nav-logo img { height: 32px; width: auto; }
+.nav-liens { display: flex; gap: 4px; list-style: none; }
+.nav-liens a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 650; color: var(--texte); text-decoration: none; transition: background var(--vite), color var(--vite); }
+.nav-liens a:hover { background: var(--fond-2); color: var(--encre); }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.nav-burger { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fond); color: var(--encre); border: 1px solid var(--trait-2); cursor: pointer; }
+.nav-mobile { display: none; }
