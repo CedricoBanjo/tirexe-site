@@ -1,0 +1,77 @@
+name: Surveillance du site
+
+# Chaque matin, sans rien coûter : les pages de tirexe.com répondent, le formulaire est ouvert chez Formspree,
+# le robot du blog publie, et aucune faille grave n'est connue dans les composants du site.
+# En cas de problème, Cédric reçoit un ticket GitHub (donc un e-mail), une seule fois par problème.
+on:
+  schedule:
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: surveillance
+
+env:
+  TITRE_TICKET: "Site tirexe.com : quelque chose ne va pas"
+
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Contrôler le site en ligne
+        id: site
+        continue-on-error: true
+        env:
+          RAPPORT: ${{ runner.temp }}/site.txt
+        run: node scripts/verifier-site.mjs
+
+      - name: Chercher les failles connues
+        id: failles
+        continue-on-error: true
+        run: |
+          # 0 : rien de grave. Un service npm injoignable ne doit pas alerter : on ne retient qu'une vraie réponse.
+          npm audit --omit=dev --audit-level=high --json > "$RUNNER_TEMP/audit.json" || true
+          GRAVES=$(jq -r '[.vulnerabilities // {} | to_entries[] | select(.value.severity == "high" or .value.severity == "critical") | .key] | join(", ")' "$RUNNER_TEMP/audit.json")
+          echo "Failles graves connues : ${GRAVES:-aucune}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$GRAVES" ]; then
+            echo "une faille de sécurité grave est connue dans un composant du site ($GRAVES). Dis à Claude « mets à jour les composants du site »." > "$RUNNER_TEMP/failles.txt"
+          fi
+
+      - name: Prévenir Cédric, ou fermer le ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ steps.site.outcome }}
+        run: |
+          cd "$RUNNER_TEMP"
+          if [ "$SITE" = "failure" ] && [ ! -s site.txt ]; then
+            echo "Le contrôle lui-même a échoué (pas le site) : voir le détail ci-dessus." >&2
+            exit 1
+          fi
+          if [ ! -s site.txt ] && [ ! -s failles.txt ]; then
+            "$GITHUB_WORKSPACE/scripts/alerte.sh" fermer "$TITRE_TICKET" "Tout est rentré dans l'ordre. Ticket fermé automatiquement."
+            exit 0
+          fi
+          {
+            echo "La surveillance automatique de tirexe.com a trouvé un problème :"
+            echo
+            cat site.txt 2>/dev/null || true
+            echo
+            cat failles.txt 2>/dev/null || true
+            echo
+            echo "Que faire : ouvre Claude (onglet Code, dépôt tirexe-site) et dis « la surveillance du site a trouvé un problème »."
+            echo
+            echo "Ce ticket se fermera tout seul quand tout sera rentré dans l'ordre."
+          } > ticket.txt
+          "$GITHUB_WORKSPACE/scripts/alerte.sh" ouvrir "$TITRE_TICKET" ticket.txt

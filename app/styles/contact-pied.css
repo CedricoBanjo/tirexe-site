@@ -55,6 +55,8 @@
 .req { color: var(--vert-texte); }
 .form-note { margin-top: 18px; font-size: 13.5px; line-height: 1.6; color: var(--gris); }
 .form-note a, .form-alerte a { color: var(--encre); font-weight: 750; }
+.champ-erreur { margin-top: 8px; font-size: 14px; font-weight: 650; line-height: 1.5; color: #8A1C1C; }
+.champ input[aria-invalid] { border-color: #8A1C1C; }
 .form-alerte { margin-bottom: 20px; padding: 14px 16px; border-radius: 14px; background: #FDECEC; border: 1px solid #F3B9B9; font-size: 15px; line-height: 1.6; color: #8A1C1C; }
 .form-ok { padding: 28px 8px; text-align: center; }
 .form-ok:focus { outline: none; }

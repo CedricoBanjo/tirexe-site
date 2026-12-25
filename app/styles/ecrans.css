@@ -140,6 +140,9 @@
   .champs-2 { grid-template-columns: minmax(0, 1fr); }
   .choix-carte { min-height: 56px; }
   .form-boutons .btn-principal { flex: 1; }
+  /* « Envoyer ma demande » prend toute la largeur (sinon il passe sur deux lignes), « Retour » passe dessous */
+  .form-boutons .btn-grand { order: -1; flex: 1 0 100%; }
+  .form-boutons .btn-lien:has(~ .btn-grand) { margin: 0 auto; }
   .pied-haut { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 20px; }
   .pied-marque, .pied-colonne:last-child { grid-column: 1 / -1; }
   .pied-colonne a { min-height: 40px; line-height: 1.3; }
