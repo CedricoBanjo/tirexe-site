@@ -129,6 +129,11 @@ describe('robot du blog', { concurrency: 4 }, () => {
     assert.ok(r.article.includes(`service: "${SERVICES[1].slug}"`))
   })
 
+  test('fabrique des adresses propres', () => {
+    assert.equal(robot.slugify('Coût d\'un développement « VBA » - Excel'), 'cout-dun-developpement-vba-excel')
+    assert.equal(robot.slugify(`${'a'.repeat(79)} fin`), 'a'.repeat(79))
+  })
+
   test('sait dans quelle semaine on est, même quand GitHub le lance en retard', () => {
     const existants = [{ fichier: '2026-12-21-a.md' }]
     assert.equal(robot.articleDeLaSemaine(existants, new Date('2026-12-22T13:00:00Z')), '2026-12-21')

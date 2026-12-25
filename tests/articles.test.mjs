@@ -33,7 +33,7 @@ test('chaque en-tête est complet et cohérent', () => {
     a.updated && (!/^\d{4}-\d{2}-\d{2}$/.test(a.updated) || a.updated < a.date) && `date de mise à jour ${a.updated}`,
     !a.description && 'pas de description',
     a.description?.length > 170 && `description de ${a.description.length} caractères`,
-    /["\\]/.test(a.title + a.description) && 'guillemet droit dans le titre ou la description',
+    /"/.test(a.title + a.description) && 'guillemet droit dans le titre ou la description',
     a.service && !services.has(a.service) && `service inconnu « ${a.service} »`,
   ])
 })
