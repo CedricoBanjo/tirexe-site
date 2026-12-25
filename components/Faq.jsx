@@ -7,12 +7,12 @@ import Fleche from './Fleche'
 // Questions fréquentes de l'accueil. Les réponses reprennent ce que le site dit déjà
 // (fonctionnement, zone, outils, secteurs) : rien d'inventé. Pas de balisage « FAQ » pour
 // Google, qui ne l'affiche plus pour ce type de site ; le texte reste lu par les moteurs.
-const [controle, applications, automatisation, donnees] = SERVICES
+const [controle, applications, automatisation, donnees, reprise] = SERVICES
 
 const QUESTIONS = [
   {
     q: 'Quels types de projets prenez-vous en charge ?',
-    r: <>Quatre familles de besoins, chacune détaillée sur sa page&nbsp;: le <Lien href={`/services/${controle.slug}`}>contrôle et la vérification de données</Lien>, les <Lien href={`/services/${applications.slug}`}>applications Excel sur mesure</Lien>, l&apos;<Lien href={`/services/${automatisation.slug}`}>automatisation du reporting</Lien> et les <Lien href={`/services/${donnees.slug}`}>bases Access et SQL</Lien> reliées à Excel.</>,
+    r: <>Cinq familles de besoins, chacune détaillée sur sa page&nbsp;: le <Lien href={`/services/${controle.slug}`}>contrôle et la vérification de données</Lien>, les <Lien href={`/services/${applications.slug}`}>applications Excel sur mesure</Lien>, l&apos;<Lien href={`/services/${automatisation.slug}`}>automatisation du reporting</Lien>, les <Lien href={`/services/${donnees.slug}`}>bases Access et SQL</Lien> reliées à Excel et la <Lien href={`/services/${reprise.slug}`}>reprise de macros existantes</Lien>.</>,
   },
   {
     q: 'Comment se passe une mission en régie ?',

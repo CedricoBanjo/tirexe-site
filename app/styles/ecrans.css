@@ -4,6 +4,8 @@
 @media (max-width: 1100px) {
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-1, .bento-2, .bento-3, .bento-4 { grid-column: auto; }
+  .bento-5 { grid-column: 1 / -1; }
+  .autres-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pied-haut { grid-template-columns: 1fr 1fr; }
   .outils-liste { grid-template-columns: 1fr 1fr; }
   .pourquoi-grille { gap: 48px; }
@@ -78,7 +80,15 @@
   .page-tete { padding: 44px 0 44px; }
   .page-sous, .service-accroche { font-size: 17.5px; }
   .section-serree { padding: 48px 0 88px; }
-  .article-grille, .service-grille { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .article-grille { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .service-tete-grille, .service-duo, .service-exemple, .service-lieux { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .service-lieux { gap: 0; }
+  .service-bloc { padding: 64px 0; }
+  .service-dessin { padding: 18px 4px; border-radius: var(--r-l); }
+  .service-dessin .illus { max-width: 380px; }
+  .prestation, .prestations-4 .prestation, .prestations-5 .prestation:nth-child(n+4) { grid-column: span 3; }
+  .prestations-5 .prestation:last-child { grid-column: 1 / -1; }
+  .service-intro, .service-texte { font-size: 17px; }
   .article-cote { position: static; }
   .article-cote .sommaire { display: none; }
   .sommaire-mobile { display: block; margin-bottom: 32px; background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-m); }
@@ -90,10 +100,8 @@
   .sommaire-mobile li { margin: 0; padding: 0; }
   .sommaire-mobile a { display: flex; gap: 10px; padding: 9px 8px; border-radius: 10px; font-size: 15.5px; font-weight: 600; line-height: 1.45; color: var(--texte); text-decoration: none; }
   .sommaire-mobile a::before { counter-increment: partie; content: counter(partie, decimal-leading-zero); flex: none; padding-top: 2px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--vert-texte); }
-  .article-corps p, .article-corps li, .service-corps p, .service-corps li { font-size: 17px; }
+  .article-corps p, .article-corps li { font-size: 17px; }
   .article-corps h2 { font-size: 25px; margin-top: 44px; }
-  .service-corps h2 { font-size: 25px; margin-top: 44px; }
-  .autres-grille { grid-template-columns: minmax(0, 1fr); }
   .bande-cta { padding: 80px 0; }
   .bande-cta-texte { font-size: 17.5px; }
   /* le bouton d'appel collé en bas de l'écran */
@@ -115,6 +123,8 @@
 @media (max-width: 640px) {
   .btn { white-space: normal; text-align: center; }
   .bento { grid-template-columns: minmax(0, 1fr); }
+  .carte.bento-5 { flex-direction: column; }
+  .bento-5 .carte-illus { flex: none; min-height: 0; padding: 8px 16px 0; border-right: none; border-bottom: 1px solid var(--trait); }
   .carte-illus { height: 170px; }
   .carte-corps { padding: 24px 22px 26px; }
   .carte-titre { font-size: 22px; }
@@ -142,7 +152,25 @@
   .raison { gap: 14px; }
   .article-corps .auteur { flex-direction: column; gap: 14px; padding: 22px; }
   .legal-carte { padding: 24px 20px; }
-  .service-etapes li { padding: 74px 20px 20px; }
+  /* pages services, en bas : 3 articles au lieu de 6, et les autres expertises en une seule carte */
+  .articles-service > li:nth-child(n+4) { display: none; }
+  .autres-grille { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--trait); border-radius: var(--r-m); overflow: hidden; }
+  .autres-grille > li + li { border-top: 1px solid var(--trait); }
+  .autre-carte { gap: 2px; padding: 16px 48px 16px 18px; border: none; border-radius: 0; }
+  .autre-titre { font-size: 17.5px; }
+  .autre-plus { position: absolute; right: 18px; top: 50%; margin: 0; font-size: 0; transform: translateY(-50%); }
+  /* pages services : une colonne, pictogramme à gauche du texte pour raccourcir la page */
+  .signes, .service-etapes { grid-template-columns: minmax(0, 1fr); }
+  .signes { gap: 0; border: 1px solid var(--trait); border-radius: var(--r-m); }
+  .signes li { position: relative; padding: 16px 18px 16px 42px; background: none; border: none; border-radius: 0; }
+  .signes li + li { border-top: 1px solid var(--trait); }
+  .signes li::before { position: absolute; left: 18px; top: 24px; width: 10px; height: 10px; margin: 0; border-radius: 50%; }
+  .prestations, .service-etapes { margin-top: 26px; gap: 10px; }
+  .prestation, .prestations-4 .prestation, .prestations-5 .prestation:nth-child(n+4) { grid-column: 1 / -1; }
+  .prestation, .service-etapes li { position: relative; padding: 20px 20px 20px 66px; }
+  .prestation::before, .service-etapes li::before { position: absolute; left: 20px; top: 20px; margin: 0; }
+  .service-etapes li { padding-left: 74px; }
+  .prestation-nom { font-size: 18px; }
 }
 @media (max-width: 560px) {
   /* les 3 repères du haut de page : une seule carte à 3 colonnes, au lieu de 3 pilules empilées */
