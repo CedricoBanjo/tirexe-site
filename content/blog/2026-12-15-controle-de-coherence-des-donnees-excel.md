@@ -60,7 +60,6 @@ Public Function ControlerCles(ByVal donnees As Variant, ByVal colCle As Long, _
         ByVal colRef As Long, ByVal referentiel As Object) As Collection
     Dim anomalies As Collection, vus As Object
     Dim i As Long, cle As String, codeRef As String
-    On Error GoTo GestionErreur
     Set anomalies = New Collection
     Set vus = CreateObject("Scripting.Dictionary")
     For i = LBound(donnees, 1) To UBound(donnees, 1)
@@ -76,17 +75,10 @@ Public Function ControlerCles(ByVal donnees As Variant, ByVal colCle As Long, _
         If Not referentiel.Exists(codeRef) Then anomalies.Add Array(i, "Code inconnu", codeRef)
     Next i
     Set ControlerCles = anomalies
-Sortie:
-    Set vus = Nothing
-    Exit Function
-GestionErreur:
-    Debug.Print "ControlerCles : " & Err.Description
-    Set ControlerCles = Nothing
-    Resume Sortie
 End Function
 ```
 
-Trois points comptent. Le référentiel doit être chargé avec des clés passées par la même fonction `NormaliserCle`, sinon « ab12 » et « AB12 » seront jugés différents. Les numéros de ligne renvoyés sont relatifs au tableau : ajoutez le décalage de l'en-tête pour pointer la bonne ligne de la feuille. Enfin, l'appelant doit tester `Is Nothing` avant d'exploiter le résultat.
+Trois points comptent. Le référentiel doit être chargé avec des clés passées par la même fonction `NormaliserCle`, sinon « ab12 » et « AB12 » seront jugés différents. Les numéros de ligne renvoyés sont relatifs au tableau : ajoutez le décalage de l'en-tête pour pointer la bonne ligne de la feuille. Enfin, ces fonctions ne masquent pas les erreurs : celles-ci remontent jusqu'à la macro qui les appelle, et c'est elle qui affiche le message.
 
 ## Comment rapprocher deux sources de données sans faux écarts ?
 
@@ -95,14 +87,17 @@ Le rapprochement multi-sources est le contrôle le plus délicat. Les deux sourc
 Ce second bloc se place dans le même module et réutilise `NormaliserCle` :
 
 ```vba
-' Totalise les montants par clé normalisée (plusieurs lignes possibles par clé)
-Private Function AgregerParCle(ByVal donnees As Variant) As Object
+' Totalise les montants par clé normalisée (plusieurs lignes possibles par clé).
+' Un montant illisible arrête le rapprochement : l'ignorer fausserait le total.
+Private Function AgregerParCle(ByVal donnees As Variant, ByVal nomSource As String) As Object
     Dim totaux As Object, i As Long, cle As String
     Set totaux = CreateObject("Scripting.Dictionary")
     For i = LBound(donnees, 1) To UBound(donnees, 1)
         cle = NormaliserCle(donnees(i, 1))
-        If Len(cle) > 0 And VarType(donnees(i, 2)) = vbDouble Then
+        If VarType(donnees(i, 2)) = vbDouble Then
             totaux(cle) = totaux(cle) + donnees(i, 2)
+        ElseIf Len(cle) > 0 Or Not IsEmpty(donnees(i, 2)) Then
+            Err.Raise vbObjectError + 2, , nomSource & ", ligne " & i & " du tableau : montant illisible."
         End If
     Next i
     Set AgregerParCle = totaux
@@ -112,10 +107,9 @@ End Function
 Public Function Rapprocher(ByVal srcA As Variant, ByVal srcB As Variant, _
         ByVal tolerance As Double) As Collection
     Dim ecarts As Collection, totA As Object, totB As Object, cle As Variant
-    On Error GoTo GestionErreur
     Set ecarts = New Collection
-    Set totA = AgregerParCle(srcA)
-    Set totB = AgregerParCle(srcB)
+    Set totA = AgregerParCle(srcA, "Source A")
+    Set totB = AgregerParCle(srcB, "Source B")
     For Each cle In totA.Keys
         If Not totB.Exists(cle) Then
             ecarts.Add Array(cle, "Absent de B", totA(cle))
@@ -127,17 +121,10 @@ Public Function Rapprocher(ByVal srcA As Variant, ByVal srcB As Variant, _
         If Not totA.Exists(cle) Then ecarts.Add Array(cle, "Absent de A", totB(cle))
     Next cle
     Set Rapprocher = ecarts
-Sortie:
-    Set totA = Nothing: Set totB = Nothing
-    Exit Function
-GestionErreur:
-    Debug.Print "Rapprocher : " & Err.Description
-    Set Rapprocher = Nothing
-    Resume Sortie
 End Function
 ```
 
-L'algorithme vérifie dans les deux sens : une clé présente seulement dans B est une anomalie aussi grave qu'un écart de montant. Notez qu'`AgregerParCle` ignore les montants saisis en texte. Ces lignes doivent être signalées par un contrôle de format exécuté avant le rapprochement, sinon l'écart existe sans être expliqué. Lisez les plages avec `.Value2` : un montant au format monétaire est alors bien reconnu comme un nombre.
+L'algorithme vérifie dans les deux sens : une clé présente seulement dans B est une anomalie aussi grave qu'un écart de montant. Un montant saisi en texte, ou une cellule en erreur, arrête le rapprochement en donnant la source et la ligne : l'ignorer fausserait le total sans que personne ne le voie. Un montant sans clé est totalisé à part, sous une clé vide, et apparaît donc dans les écarts s'il n'a pas d'équivalent en face. Lisez les plages avec `.Value2` : un montant au format monétaire est alors bien reconnu comme un nombre.
 
 ## Comment écrire le journal des anomalies ?
 
@@ -168,7 +155,6 @@ Public Sub LancerControles()
     Set anomalies = ControlerCles(commandes.DataBodyRange.Value2, _
                                   commandes.ListColumns("Numéro").Index, _
                                   commandes.ListColumns("Code").Index, referentiel)
-    If anomalies Is Nothing Then Err.Raise vbObjectError + 1, , "Contrôle interrompu."
 
     journal.Range("A2:D" & journal.Rows.Count).ClearContents
     For i = 1 To anomalies.Count
