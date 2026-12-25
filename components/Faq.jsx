@@ -24,7 +24,7 @@ const QUESTIONS = [
   },
   {
     q: 'Travaillez-vous sur site ou à distance ?',
-    r: <>Les deux. Basé à Martigues, j&apos;interviens sur site à Marseille, Aix-en-Provence, Fos-sur-Mer, Vitrolles, Istres et dans toute la région PACA, ou en full remote partout en France, selon vos contraintes.</>,
+    r: <>Les deux. Basé à Martigues, j&apos;interviens sur site à Marseille, Aix-en-Provence, Fos-sur-Mer, Vitrolles, Istres et dans toute la région PACA, ou en full remote partout en France, selon vos contraintes. Le détail est sur la page <Lien href="/consultant-vba-excel-marseille">zone d&apos;intervention</Lien>.</>,
   },
   {
     q: 'Quelle durée de mission ?',

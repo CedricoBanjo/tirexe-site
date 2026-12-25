@@ -5,6 +5,7 @@ import Lien from '../../../components/Lien'
 import TexteRiche from '../../../components/TexteRiche'
 import CarteArticle from '../../../components/CarteArticle'
 import CodeRepliable from '../../../components/CodeRepliable'
+import GrilleExpertises from '../../../components/GrilleExpertises'
 import { ILLUSTRATIONS } from '../../../components/Illustrations'
 import Fleche from '../../../components/Fleche'
 import { typo } from '../../../lib/typo'
@@ -190,8 +191,9 @@ export default async function PageService({ params }) {
                 <h3 className="service-h3">Où j&apos;interviens</h3>
                 <p className="service-texte">
                   Basé à Martigues, j&apos;interviens sur site à Marseille, Aix-en-Provence, Fos-sur-Mer, Vitrolles, Istres
-                  et dans toute la région PACA, ou à distance partout en France. Tarif, durée, organisation&nbsp;: les réponses
-                  sont dans les <Lien href="/#faq" className="lien-txt">questions fréquentes</Lien>.
+                  et dans toute la région PACA, ou à distance partout en France. L&apos;organisation est détaillée sur la
+                  page <Lien href="/consultant-vba-excel-marseille" className="lien-txt">zone d&apos;intervention</Lien>, le tarif et
+                  la durée dans les <Lien href="/#faq" className="lien-txt">questions fréquentes</Lien>.
                 </p>
               </div>
               {service.secteurs && (
@@ -246,17 +248,7 @@ export default async function PageService({ params }) {
               <p className="ey">Expertises</p>
               <h2 className="sec-h" id="autres-expertises">Mes autres expertises</h2>
             </header>
-            <ul className="autres-grille">
-              {autres.map((s, i) => (
-                <li key={s.slug} className="revele" style={{ '--d': i }}>
-                  <Lien href={`/services/${s.slug}`} className="autre-carte lumiere">
-                    <span className="autre-etiquette">{s.etiquette}</span>
-                    <span className="autre-titre">{s.titreCarte}</span>
-                    <span className="autre-plus">Découvrir <Fleche /></span>
-                  </Lien>
-                </li>
-              ))}
-            </ul>
+            <GrilleExpertises services={autres} />
           </div>
         </section>
 

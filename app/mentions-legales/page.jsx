@@ -5,7 +5,7 @@ import { metadonneesPage } from '../../lib/seo'
 
 export const metadata = metadonneesPage({
   titre: 'Mentions légales · Tirexe',
-  description: 'Mentions légales du site tirexe.com — Cédric Femminino, consultant VBA Excel senior.',
+  description: 'Éditeur, hébergement, données personnelles et cookies du site tirexe.com, tenu par Cédric Femminino, consultant VBA Excel senior à Martigues.',
   chemin: '/mentions-legales',
 })
 
@@ -53,6 +53,7 @@ export default function MentionsLegales() {
             <section className="legal-carte" aria-labelledby="propriete">
               <h2 id="propriete">Propriété intellectuelle</h2>
               <p>L&apos;ensemble du contenu de ce site — textes, structure, logo, visuels — est la propriété exclusive de Cédric Femminino. Toute reproduction, représentation ou diffusion, totale ou partielle, sans autorisation écrite préalable est interdite et constitue une contrefaçon sanctionnée par le Code de la propriété intellectuelle.</p>
+              <p>La carte de la zone d&apos;intervention est dessinée d&apos;après les contours administratifs de l&apos;IGN (Licence Ouverte).</p>
             </section>
 
             <section id="donnees-personnelles" className="legal-carte" aria-labelledby="rgpd">

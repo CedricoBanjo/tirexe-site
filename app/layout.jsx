@@ -48,7 +48,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={manrope.variable} data-scroll-behavior="smooth">
       <head>
-        <link rel="icon" href="/favicon.ico" />
+        {/* anciens navigateurs et Google ; les autres prennent app/icon.svg et app/apple-icon.jsx */}
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(DONNEES_SITE)} />
       </head>
       <body>
