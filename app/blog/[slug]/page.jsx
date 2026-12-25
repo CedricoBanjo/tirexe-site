@@ -11,7 +11,8 @@ import Fleche from '../../../components/Fleche'
 import { LINKEDIN_URL } from '../../../lib/site'
 import { SITE_URL, ID_CEDRIC, ID_TIREXE, jsonLd } from '../../../lib/seo'
 import { serviceDeLArticle } from '../../../lib/services'
-import { articlesProches, tempsDeLecture } from '../../../lib/maillage'
+import { articlesProches, tempsDeLecture, nombreDeMots } from '../../../lib/maillage'
+import { themeDeLArticle } from '../../../lib/themes'
 import { formatDate } from '../../../lib/dates'
 import { colorerVBA, colorerFormule } from '../../../lib/coloration'
 import { typo, typoEnfants } from '../../../lib/typo'
@@ -67,9 +68,10 @@ function texteDe(noeud) {
   return (noeud.children || []).map(texteDe).join('')
 }
 
-// Étiquette d'un bloc de code : VBA (```vba ou code VBA reconnu), formules Excel, sinon « Code »
+// Étiquette d'un bloc de code : VBA (```vba ou code VBA reconnu), Power Query, formules Excel, sinon « Code »
 function etiquetteCode(texte, langage) {
-  if (langage === 'vba' || langage === 'vb' || /^\s*(Option Explicit|Sub |Function |Private |Public |Dim )/m.test(texte)) return 'VBA'
+  if (langage === 'vba' || langage === 'vb' || /^\s*(Option Explicit|Sub |Function |Private |Public |Dim |Application\.)/m.test(texte)) return 'VBA'
+  if (langage === 'm' || langage === 'powerquery' || /^\s*let\s*$|\bTable\.\w+\(|= null then\b/m.test(texte)) return 'Power Query'
   if (/=\s*[A-Z][A-Z.]*\(/.test(texte)) return 'Formules Excel'
   return langage ? langage.toUpperCase() : 'Code'
 }
@@ -111,6 +113,7 @@ export default async function ArticlePage({ params }) {
   // Le service lié à l'article et 3 articles proches, pour aller plus loin
   const service = serviceDeLArticle(article)
   const proches = articlesProches(article)
+  const theme = themeDeLArticle(article)
   const sommaire = intertitres(corps)
   const ancreSuivante = fabriqueAncres()
 
@@ -126,6 +129,9 @@ export default async function ArticlePage({ params }) {
         datePublished: article.date,
         dateModified: article.updated || article.date,
         inLanguage: 'fr-FR',
+        articleSection: theme.titre,
+        wordCount: nombreDeMots(corps),
+        isPartOf: { '@type': 'Blog', '@id': `${SITE_URL}/blog#blog`, name: 'Blog VBA Excel de Tirexe', url: `${SITE_URL}/blog` },
         url,
         mainEntityOfPage: url,
         image: `${url}/opengraph-image`,
@@ -159,7 +165,7 @@ export default async function ArticlePage({ params }) {
         <header className="page-tete">
           <div className="wrap">
             <nav className="ariane" aria-label="Fil d'Ariane">
-              <Link href="/">Accueil</Link><span aria-hidden="true">/</span><Link href="/blog">Blog</Link>
+              <Link href="/">Accueil</Link><span aria-hidden="true">/</span><Link href="/blog">Blog</Link><span aria-hidden="true">/</span><Link href={`/blog#${theme.id}`}>{theme.titre}</Link>
             </nav>
             <p className="article-meta">
               <time dateTime={article.date}>{formatDate(article.date)}</time>
@@ -200,7 +206,7 @@ export default async function ArticlePage({ params }) {
                     if (!texte.includes('\n')) {
                       return (
                         <div className="code-ligne">
-                          <pre tabIndex={0}><code>{colorer(texte, texte.trim().startsWith('=') ? 'Formules Excel' : etiquette)}</code></pre>
+                          <pre><code>{colorer(texte, texte.trim().startsWith('=') ? 'Formules Excel' : etiquette)}</code></pre>
                           <CopyButton code={texte} />
                         </div>
                       )
@@ -220,7 +226,7 @@ export default async function ArticlePage({ params }) {
                     return <code className="inline-code" {...props}>{children}</code>
                   },
                   // Un tableau large défile dans son cadre au lieu d'élargir la page sur téléphone
-                  table: ({ children }) => <div className="table-defile"><table>{children}</table></div>,
+                  table: ({ children }) => <div className="table-defile" role="region" aria-label="Tableau" tabIndex={0}><table>{children}</table></div>,
                   h1: intertitre,
                   h2: intertitre,
                   h3: ({ children }) => <h3>{typoEnfants(children)}</h3>,

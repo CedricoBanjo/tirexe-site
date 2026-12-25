@@ -78,7 +78,8 @@ Développez les colonnes de la seconde table, puis ajoutez une colonne personnal
 ```
 if [Référence] = null then "Absent du stock"
 else if [Inventaire.Référence] = null then "Absent de l'inventaire"
-else if Number.Abs([Quantité] - [Inventaire.Quantité]) > 0.01 then "Écart"
+else if Number.Abs([Quantité] - [Inventaire.Quantité]) > 0.01
+    then "Écart"
 else "OK"
 ```
 

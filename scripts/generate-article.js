@@ -18,12 +18,13 @@ const BLOG_DIR = path.join(__dirname, '..', 'content', 'blog')
 
 // Le robot prend le premier sujet de la liste qui n'a pas encore d'article.
 // Quand la liste est épuisée, Claude propose un nouveau sujet (le robot ne s'arrête jamais).
-// Chaque sujet est rattaché à l'un des 4 services de lib/services.js : l'article fait
+// Chaque sujet est rattaché à l'un des 5 services de lib/services.js : l'article fait
 // un lien vers sa page, et la fin de l'article (encadré auteur, bouton contact) y renvoie.
 const CONTROLE = 'controle-donnees-excel-vba'
 const APPLICATION = 'application-excel-sur-mesure'
 const REPORTING = 'automatisation-reporting-excel'
 const ACCESS = 'access-sql-excel-vba'
+const REPRISE = 'reprise-macros-vba'
 
 const PROCHAINS_SUJETS = [
   // [sujet, service, requête Google visée]. Dans l'ordre. Les services alternent, et les
@@ -32,49 +33,48 @@ const PROCHAINS_SUJETS = [
   // formule Excel seul : ces recherches sont tenues par Microsoft et les grands sites, et
   // leurs lecteurs cherchent une formule, pas un consultant.
   // La requête, ce sont les mots que le lecteur tape dans Google : elle donne l'adresse de
-  // l'article (/blog/<requête>) et le début de son titre.
+  // l'article (/blog/<requête>), le début de son titre et son thème sur la page du blog
+  // (mots reconnus par lib/themes.js, à compléter si un nouveau sujet n'y correspond à rien).
   // Pas de sujet sur la facturation : Cédric n'en fait plus (réforme de la facturation
   // électronique : les factures entre entreprises passent par une plateforme agréée, depuis
   // septembre 2026 pour les grandes entreprises et les ETI, en septembre 2027 pour les PME).
-  ["Creer un UserForm Excel professionnel : bonnes pratiques", APPLICATION, "userform excel vba"],
-  ["Controle de coherence des donnees en VBA : les algorithmes utiles", CONTROLE, "controle de coherence des donnees excel"],
-  ["Envoyer un mail Outlook depuis Excel en VBA", REPORTING, "envoyer un mail outlook depuis excel vba"],
-  ["Excel ou Access : quand passer a une vraie base de donnees", ACCESS, "excel ou access"],
-  ["Ce qui fait le cout d'un developpement VBA Excel sur mesure", APPLICATION, "cout developpement vba excel"],
-  ["Comparer deux fichiers Excel et lister les ecarts", CONTROLE, "comparer deux fichiers excel"],
   ["Generer un document Word depuis Excel en VBA", REPORTING, "generer un document word depuis excel vba"],
-  ["Faire evoluer une ancienne base Access sans tout casser", ACCESS, "faire evoluer une base access"],
-  ["Macros VBA et Office 64 bits : corriger l'erreur PtrSafe", APPLICATION, "vba 64 bits ptrsafe"],
-  ["Macro Excel qui plante : diagnostiquer avant de tout reecrire", CONTROLE, "macro excel qui plante"],
-  ["Consolider plusieurs fichiers Excel en un seul avec VBA", REPORTING, "consolider plusieurs fichiers excel vba"],
+  ["Macros Excel bloquees en entreprise : signature, emplacements approuves et bonnes regles", REPRISE, "macros excel bloquees"],
   ["Fichier Excel partage par plusieurs utilisateurs : les solutions", ACCESS, "fichier excel partage plusieurs utilisateurs"],
-  ["Creer un outil de tarification fournisseurs sous Excel", APPLICATION, "outil de tarification excel"],
-  ["Migrer des donnees entre logiciels metier avec Excel et Access", ACCESS, "migration de donnees excel access"],
-  ["Documenter un outil Excel VBA pour qu'il survive a son auteur", APPLICATION, "documenter une macro vba"],
-  ["Generer une presentation PowerPoint depuis Excel en VBA", REPORTING, "generer un powerpoint depuis excel vba"],
-  ["Power Query ou VBA : lequel choisir", REPORTING, "power query ou vba"],
   ["Cahier des charges d'un outil Excel VBA : la check-list", APPLICATION, "cahier des charges outil excel"],
-  ["Traiter de gros volumes de donnees en VBA sans ralentir", ACCESS, "macro vba lente gros volume"],
-  ["Outil de suivi de chantier BTP sur Excel en VBA", APPLICATION, "suivi de chantier excel"],
-  ["Tableau de bord financier automatise sous Excel", REPORTING, "tableau de bord financier excel"],
+  ["Macros VBA et Office 64 bits : corriger l'erreur PtrSafe", REPRISE, "vba 64 bits ptrsafe"],
+  ["Exporter des feuilles Excel en PDF avec VBA : un fichier par site ou par client", REPORTING, "exporter une feuille excel en pdf vba"],
+  ["Savoir qui a modifie un fichier Excel : historique, journal et limites", CONTROLE, "savoir qui a modifie un fichier excel"],
+  ["Comment choisir un developpeur VBA : questions a poser et signaux d'alerte", APPLICATION, "choisir un developpeur vba"],
+  ["Consolider plusieurs fichiers Excel en un seul avec VBA", REPORTING, "consolider plusieurs fichiers excel vba"],
+  ["Faire evoluer une ancienne base Access sans tout casser", ACCESS, "faire evoluer une base access"],
+  ["Maintenance d'une application Excel VBA : qui s'en occupe, et comment", REPRISE, "maintenance application excel vba"],
+  ["Exploiter un export SAP dans Excel : dates, montants negatifs et lignes parasites", CONTROLE, "export sap excel"],
+  ["Lancer une macro Excel automatiquement : les options et leurs limites", REPORTING, "lancer une macro excel automatiquement"],
+  ["Fichier Excel trop lourd ou trop lent : trouver la cause et alleger", APPLICATION, "fichier excel trop lourd"],
+  ["Connecter Excel a SQL Server : methodes, droits et securite", ACCESS, "connecter excel a sql server"],
+  ["Documenter un outil Excel VBA pour qu'il survive a son auteur", REPRISE, "documenter une macro vba"],
+  ["Generer une presentation PowerPoint depuis Excel en VBA", REPORTING, "generer un powerpoint depuis excel vba"],
+  ["VBScript disparait de Windows : verifier et adapter ses macros VBA", REPRISE, "vbscript vba"],
+  ["Migrer des donnees entre logiciels metier avec Excel et Access", ACCESS, "migration de donnees excel access"],
+  ["Creer un complement Excel pour partager ses macros dans une equipe", APPLICATION, "creer un complement excel vba"],
+  ["Power Query ou VBA : lequel choisir", REPORTING, "power query ou vba"],
+  ["Macro VBA lente : mesurer, trouver la cause, accelerer", REPRISE, "macro vba lente"],
   ["Suivi des echeances (contrats, controles, habilitations) sous Excel avec alertes Outlook", REPORTING, "suivi des echeances excel alerte"],
-  ["Gestion de stock sous Excel avec alertes automatiques", APPLICATION, "gestion de stock excel vba"],
+  ["Convertir d'anciens fichiers .xls sans perdre les macros", REPRISE, "convertir xls en xlsm"],
+  ["Outil de suivi de chantier BTP sur Excel en VBA", APPLICATION, "suivi de chantier excel"],
+  ["Office Scripts ou VBA : que choisir pour automatiser Excel", REPRISE, "office scripts ou vba"],
+  ["Creer un outil de tarification fournisseurs sous Excel", APPLICATION, "outil de tarification excel"],
   ["Power BI ou Excel : que choisir pour vos tableaux de bord", REPORTING, "power bi ou excel"],
-  ["Tableau de bord de suivi de projet sous Excel", APPLICATION, "tableau de bord suivi de projet excel"],
+  ["Gestion de stock sous Excel avec alertes automatiques", APPLICATION, "gestion de stock excel vba"],
+  ["Tableau de bord financier automatise sous Excel", REPORTING, "tableau de bord financier excel"],
 ]
 
-// Retiré le 1er décembre 2026 (deuxième passe) : « Creer un outil de facturation sur mesure
-// sous Excel avec VBA » (Cédric ne fait plus de facturation).
-// Sujets retirés de la liste le 1er décembre 2026, pour mémoire : doublons d'un autre sujet
-// ou d'un article publié (« SQL dans Excel VBA : requetes sur bases Access », « VBA Excel :
-// gestion des erreurs et debogage avance », « VBA Excel : travailler avec les tableaux
-// structures ListObjects », « Controle de coherence de donnees en VBA pour l'industrie »,
-// « VBA Excel : optimiser les performances de vos macros », « Remplacer les copier-coller
-// manuels par un processus automatisé », « Calculer des indicateurs financiers KPI sous
-// Excel », « Modele de suivi budgetaire Excel pour chef de projet »), tutoriel de formule
-// (« Gestion des erreurs dans les formules Excel : SIERREUR ESTNA »), recherche de modèle
-// gratuit ou hors des secteurs de Cédric (« Creer un planning Gantt automatique dans
-// Excel », « Tableau de bord RH Excel », « Tableau de bord commercial Excel »).
+// Sujets écartés, pour ne pas y revenir : facturation (Cédric n'en fait plus) ; tutoriels de
+// formule seuls ; modèles gratuits ou hors des secteurs de Cédric (planning Gantt, tableaux de
+// bord RH, commercial ou de suivi de projet, KPI financiers, suivi budgétaire) ; doublons
+// d'articles publiés (SQL sur base Access, gestion des erreurs VBA, ListObjects, contrôle de
+// cohérence dans l'industrie, optimisation générale des macros, remplacer les copier-coller).
 // Les articles déjà publiés ne sont plus listés : le robot les lit dans content/blog/.
 
 function slugify(str) {
@@ -132,7 +132,7 @@ function simplifier(texte) {
   return slugify(texte).replace(/-/g, ' ')
 }
 
-// Les 4 services du site (lib/services.js, écrit en module ES : chargé par import)
+// Les services du site (lib/services.js, écrit en module ES : chargé par import)
 async function chargerServices() {
   return import(pathToFileURL(path.join(__dirname, '..', 'lib', 'services.js')).href)
 }
@@ -329,7 +329,13 @@ async function main() {
     'Regles sur le code :',
     '- Tout code VBA doit etre parfaitement fonctionnel, teste mentalement ligne par ligne',
     '- Utilise Option Explicit en tete de module, typage fort de toutes les variables',
-    '- Gestion erreurs avec On Error GoTo et label de sortie propre, liberation des objets Set obj = Nothing',
+    '- Gestion erreurs avec On Error GoTo et label de sortie propre, qui remet ScreenUpdating, EnableEvents et le mode de calcul dans leur etat d avant ; connexions et applications externes fermees dans tous les cas',
+    '- Jamais On Error Resume Next sur tout un bloc : au plus sur une ligne, suivie de On Error GoTo 0. Une erreur est montree a l utilisateur, jamais avalee',
+    '- Une ligne de donnees illisible n est jamais ignoree en silence : elle est comptee, et signalee a la fin avec son numero. Un total ne peut pas etre faux sans que l utilisateur le sache',
+    '- Pieges a eviter : Value2 d une seule cellule n est pas un tableau ; une liste vide (derniere ligne avant 2) ; IsError a tester avant CStr, CDbl ou une comparaison ; codes avec zeros en tete a ecrire dans une cellule au format texte ; appel d une procedure sans parentheses autour de plusieurs arguments ; compteurs de lignes en Long, jamais Integer',
+    '- Chaque plage est rattachee a son classeur et a sa feuille (ThisWorkbook.Worksheets(...)) : jamais de Select, ni de dependance a la feuille active',
+    '- Apres une actualisation Power Query, attendre la fin avant de lire : QueryTable.Refresh BackgroundQuery:=False, pas RefreshAll seul',
+    '- Un traitement par lot (envoi de mails, creation de fichiers) ecrit son statut ligne par ligne, au fur et a mesure, pour pouvoir reprendre sans doublon apres une panne',
     '- Privilegier les tableaux en memoire plutot que les boucles cellule par cellule pour la performance',
     '- Utiliser les dictionnaires Scripting.Dictionary pour les recherches et dedoublonnages',
     '- Ecrire des fonctions Function As Type plutot que tout mettre dans des Sub',
@@ -337,7 +343,9 @@ async function main() {
     '- Ne genere du code que si tu es certain qu il est correct',
     '- Pour les articles sur les formules Excel ou les tips, pas de code VBA — explications claires avec exemples de formules en texte',
     '- Les fonctions Excel s ecrivent comme dans un Excel en francais (SI, SI.CONDITIONS, SI.MULTIPLE, RECHERCHEX, NB, NBVAL, JOINDRE.TEXTE...), avec le point-virgule entre les arguments et la virgule decimale ; le nom anglais peut suivre entre parentheses a la premiere mention',
-    '- Maximum 2 blocs de code par article, chacun 20-40 lignes max',
+    '- Les noms de menus, de commandes et de touches sont ceux d un Excel en francais sous Windows (Ctrl+L pour un tableau, Ctrl+B pour recopier vers le bas) ; indique a partir de quelle version une fonction recente existe, et si elle manque sur Mac ou dans Excel pour le web quand c est utile',
+    '- Refais a la main le calcul de chaque exemple de formule : le resultat annonce doit etre exact avec les donnees montrees',
+    '- Maximum 2 blocs de code par article, chacun 20-40 lignes max. Les blocs VBA commencent par ```vba',
     '',
     'Regles sur le contenu :',
     '- Ton expert et direct, sans formules creuses ni tournures marketing',
@@ -350,6 +358,8 @@ async function main() {
     '- Traite le sujet tel que le titre le promet : si l article montre surtout du VBA, le titre le dit',
     '- N invente rien sur Cedric : ne raconte jamais ce qu il aurait fait, vu, mesure ou constate en mission ou sur un projet (pas de « j ai vu », « dans mes missions », « sur un projet que j ai mene », « j ai mesure »), aucun client, aucune anecdote vecue',
     '- Aucun chiffre invente : pas de pourcentage, de gain de temps, de duree ou de volume presente comme mesure. Decris les situations de facon generale (par exemple : un reporting mensuel refait a la main chaque mois)',
+    '- Dates de fin de support, annonces de Microsoft, numeros de version, limites chiffrees : seulement si tu en es certain. Sinon, dis au lecteur de le verifier sur le site de Microsoft, sans donner de date',
+    '- Un tableau Markdown quand tu compares des options ou des cas : 2 ou 3 colonnes, des cellules courtes',
     '- Aucun tarif, aucune fourchette de prix (les missions de Cedric sont sur devis)',
     '- Ne presente jamais Excel comme un outil pour emettre ou envoyer des factures, et ne propose aucun outil de facturation : depuis la reforme de la facturation electronique, les factures entre entreprises passent progressivement par une plateforme agreee, et Cedric ne fait plus de facturation',
     '- Conclusion courte et naturelle ; sa derniere phrase dit sobrement, sans lien, dans quel cas il vaut mieux se faire accompagner',

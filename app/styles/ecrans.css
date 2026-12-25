@@ -67,6 +67,9 @@
   .citation { padding: 80px 0 32px; }
   .articles-grille { grid-template-columns: 1fr 1fr; }
   .articles-grille > li:nth-child(3):last-child { grid-column: 1 / -1; }
+  .theme { grid-template-columns: minmax(0, 1fr); margin-top: 72px; }
+  .theme-tete { position: static; }
+  .theme-services { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; }
   .faq-grille { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .faq-tete { position: static; }
   .faq-item summary { font-size: 17px; padding: 16px 18px; }
@@ -136,6 +139,18 @@
   .outil + .outil { border-top: 1px solid var(--trait); }
   .articles-grille { grid-template-columns: minmax(0, 1fr); }
   .carte-article, .carte-article-une { padding: 24px 22px; }
+  /* page du blog : le titre et la durée suffisent, pour une page plus courte */
+  .theme { margin-top: 60px; }
+  .ligne-article { gap: 4px 16px; padding: 16px 0; }
+  .ligne-titre { font-size: 17px; }
+  .ligne-desc { display: none; }
+  .ligne-duree { grid-column: 1; grid-row: 2; }
+  .ligne-duree .fleche { display: none; }
+  /* formule : toute la largeur pour le texte, sans le repère « fx » */
+  .code-ligne::before { display: none; }
+  .article-corps .code-ligne code { font-size: 13.5px; }
+  /* tableaux des articles : des colonnes assez larges pour se lire, le tableau défile dans son cadre */
+  .article-corps th:nth-child(n+2):not(:nth-child(2):last-child), .article-corps td:nth-child(n+2):not(:nth-child(2):last-child) { min-width: 150px; }
   .choix-grille { grid-template-columns: minmax(0, 1fr); }
   .champs-2 { grid-template-columns: minmax(0, 1fr); }
   .choix-carte { min-height: 56px; }
