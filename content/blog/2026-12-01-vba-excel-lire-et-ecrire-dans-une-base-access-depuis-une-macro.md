@@ -28,7 +28,7 @@ Si vous hésitez encore entre les deux, lisez d'abord [Excel ou Access](/blog/ex
 - **Le fournisseur de données.** L'erreur « Le fournisseur n'est pas inscrit sur l'ordinateur local » signifie que le pilote ACE manque, ou que sa version (32 ou 64 bits) ne correspond pas à celle d'Office.
 - **Les droits.** Chaque utilisateur doit pouvoir **modifier et créer** des fichiers dans le dossier de la base, car Access y crée un fichier de verrou `.laccdb`.
 - **L'emplacement.** Un partage réseau local convient. Un dossier OneDrive ou SharePoint synchronisé, non : la base est copiée sur chaque poste et les versions se contredisent. Évitez aussi le Wi-Fi instable et le VPN, une coupure pendant une écriture peut abîmer le fichier.
-- **Les limites.** [Une base Access](https://support.microsoft.com/en-us/office/access-specifications-0cf3c66f-9cf2-4e32-9568-98c1025bb47c) est limitée à 2 Go et à 255 utilisateurs simultanés sur le papier. En pratique, on passe à SQL Server bien avant, dès que quelques dizaines de personnes écrivent en même temps.
+- **Les limites.** [Une base Access](https://support.microsoft.com/fr-fr/access/access-specifications) est limitée à 2 Go et à 255 utilisateurs simultanés sur le papier. En pratique, on passe à SQL Server bien avant, dès que quelques dizaines de personnes écrivent en même temps.
 
 ## Lire une table ou une requête
 

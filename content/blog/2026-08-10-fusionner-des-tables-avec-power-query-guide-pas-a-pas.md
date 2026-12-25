@@ -3,7 +3,7 @@ title: "Fusionner des tables avec Power Query : guide pas à pas"
 date: "2026-08-10"
 updated: "2026-12-26"
 slug: "fusionner-des-tables-avec-power-query-guide-pas-a-pas"
-description: "Fusionner deux tables avec Power Query : quelle jointure choisir, comment lister les écarts, éviter les lignes en double et les clés qui ne se trouvent pas."
+description: "Fusionner deux tables avec Power Query : quelle jointure choisir, lister les écarts, éviter les lignes en double et les clés qui ne se trouvent pas."
 service: "automatisation-reporting-excel"
 ---
 
