@@ -19,7 +19,7 @@ Tu es un designer UX/UI senior et directeur artistique, habitué aux sites de co
 - Accueil : haut centré avec les textes du premier site (titre qui arrive mot à mot, bouton « Discutons de votre projet » visible sans défiler), puis le logo qui s'écrit au trait en moins de 2 secondes ; 6 secteurs visibles d'un coup ; expertises en grille « bento » illustrée ; méthode en 3 étapes avec un dessin au trait vert par étape (SVG et CSS, sans carte graphique) ; pourquoi Tirexe avec un exemple de code VBA (cas type, jamais une mission) ; la phrase de Cédric qui s'encre au défilement ; formulaire en 3 étapes ; barre d'appel en bas sur téléphone. Toutes les autres pages suivent le même style.
 - Goûts de Cédric : il veut un site qui convertit vite et le fait percevoir comme une référence du VBA, sans l'écrire. Il n'aime pas les fonds noirs, les grains épais, les pages chargées, le sable (retiré le 30 novembre 2026). Il préfère ses textes d'origine (étapes « Premier échange / Proposition de mission / Intégration & livraison », raisons « Pourquoi Tirexe ») : ne les réécris pas sans lui demander.
 - Le logo : `public/logo-tirexe.svg` (vectoriel, à utiliser partout) ; `public/logo.png` en est le rendu net (données Google, images de partage) ; `components/logoMorceaux.js` en reprend les tracés pour le logo qui s'écrit. Ne reviens pas à l'ancien fichier pixelisé.
-- Reste à faire : les images de partage (`lib/image-partage.jsx`, `public/og-image.png`) à aligner sur ce style.
+- Images de partage : `lib/image-partage.jsx`, au même style (dessin de l'expertise, sinon l'étoile du logo au trait).
 
 ## 3. L'audit UX et visuel
 

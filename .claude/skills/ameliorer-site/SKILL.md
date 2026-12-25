@@ -95,5 +95,5 @@ Pour chaque lot : une branche, des commits clairs, `npm run build`, des captures
 ## 7. Où en est le site (19 décembre 2026)
 
 - Fait : lots 1 à 5 (refonte « Clair »), logo au trait à la place du sable, fluidité ; Lighthouse mobile local de 95 à 99 en vitesse, 100 ailleurs ; robot du blog sur Opus 5.5 (choix de Cédric), un appel par article, rattrapage le mardi, ticket en cas d'échec. Plafond de dépense Anthropic atteint le 30 novembre 2026 : à surveiller.
-- Reste à faire : les images de partage au style « Clair » (`lib/image-partage.jsx`, `public/og-image.png`). Hors du site, avec Cédric : Google Search Console (plan du site), redirection www vers tirexe.com dans Vercel, profils LinkedIn et Malt qui pointent vers le site, Bing Webmaster Tools, fiche Google Business Profile (zone d'intervention sans adresse affichée).
+- Reste à faire, hors du site, avec Cédric : Google Search Console (plan du site), redirection www vers tirexe.com dans Vercel, profils LinkedIn et Malt qui pointent vers le site, Bing Webmaster Tools, fiche Google Business Profile (zone d'intervention sans adresse affichée).
 - Il manque, de la part de Cédric : une photo professionnelle.
