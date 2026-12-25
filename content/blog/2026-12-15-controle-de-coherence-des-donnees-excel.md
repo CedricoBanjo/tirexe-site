@@ -1,8 +1,9 @@
 ---
 title: "Contrôle de cohérence des données Excel : algorithmes VBA"
 date: "2026-12-15"
+updated: "2026-12-26"
 slug: "controle-de-coherence-des-donnees-excel"
-description: "Contrôle de cohérence des données Excel en VBA : doublons, référentiels, rapprochement multi-sources, code commenté et pièges à éviter."
+description: "Contrôler la cohérence de données Excel en VBA : doublons, codes inconnus, rapprochement de deux sources, avec le code complet et un journal d'anomalies."
 service: "controle-donnees-excel-vba"
 ---
 
@@ -49,7 +50,8 @@ Public Function NormaliserCle(ByVal valeur As Variant) As String
     If IsError(valeur) Then
         NormaliserCle = "#ERREUR"
     Else
-        NormaliserCle = UCase$(Trim$(CStr(valeur)))
+        ' Chr$(160) : espace insécable, que Trim$ ne retire pas
+        NormaliserCle = UCase$(Trim$(Replace(CStr(valeur), Chr$(160), " ")))
     End If
 End Function
 
@@ -88,7 +90,7 @@ Trois points comptent. Le référentiel doit être chargé avec des clés passé
 
 ## Comment rapprocher deux sources de données sans faux écarts ?
 
-Le rapprochement multi-sources est le contrôle le plus délicat. Les deux sources n'ont pas la même granularité : une ligne par facture d'un côté, une ligne par écriture de l'autre. Comparer ligne à ligne produit donc une avalanche de faux écarts. La bonne approche consiste à agréger par clé, puis à comparer les totaux avec une tolérance, car l'arithmétique en virgule flottante et les arrondis comptables ne donnent jamais une égalité stricte.
+Le rapprochement multi-sources est le contrôle le plus délicat. Les deux sources n'ont pas la même granularité : une ligne par commande d'un côté, une ligne par livraison de l'autre. Comparer ligne à ligne produit donc une avalanche de faux écarts. La bonne approche consiste à agréger par clé, puis à comparer les totaux avec une tolérance, car l'arithmétique en virgule flottante et les arrondis comptables ne donnent jamais une égalité stricte.
 
 Ce second bloc se place dans le même module et réutilise `NormaliserCle` :
 
@@ -99,8 +101,8 @@ Private Function AgregerParCle(ByVal donnees As Variant) As Object
     Set totaux = CreateObject("Scripting.Dictionary")
     For i = LBound(donnees, 1) To UBound(donnees, 1)
         cle = NormaliserCle(donnees(i, 1))
-        If Len(cle) > 0 And IsNumeric(donnees(i, 2)) Then
-            totaux(cle) = totaux(cle) + CDbl(donnees(i, 2))
+        If Len(cle) > 0 And VarType(donnees(i, 2)) = vbDouble Then
+            totaux(cle) = totaux(cle) + donnees(i, 2)
         End If
     Next i
     Set AgregerParCle = totaux
@@ -135,18 +137,66 @@ GestionErreur:
 End Function
 ```
 
-L'algorithme vérifie dans les deux sens : une clé présente seulement dans B est une anomalie aussi grave qu'un écart de montant. Notez qu'`AgregerParCle` ignore les montants non numériques. C'est voulu pour ne pas planter, mais ces lignes doivent donc être signalées par un contrôle de format exécuté avant le rapprochement. Sinon, l'écart disparaît du journal alors qu'il existe bien.
+L'algorithme vérifie dans les deux sens : une clé présente seulement dans B est une anomalie aussi grave qu'un écart de montant. Notez qu'`AgregerParCle` ignore les montants saisis en texte. Ces lignes doivent être signalées par un contrôle de format exécuté avant le rapprochement, sinon l'écart existe sans être expliqué. Lisez les plages avec `.Value2` : un montant au format monétaire est alors bien reconnu comme un nombre.
+
+## Comment écrire le journal des anomalies ?
+
+Les fonctions précédentes renvoient des collections. Il reste à les lancer et à écrire le résultat dans une feuille que l'on peut filtrer. Cette macro contrôle le tableau `tblCommandes` à partir des codes de `tblArticles` :
+
+```vba
+Public Sub LancerControles()
+    Dim commandes As ListObject
+    Dim codes As ListObject
+    Dim journal As Worksheet
+    Dim referentiel As Object
+    Dim anomalies As Collection
+    Dim cellule As Range
+    Dim i As Long
+
+    On Error GoTo GestionErreur
+    Set commandes = ThisWorkbook.Worksheets("Commandes").ListObjects("tblCommandes")
+    Set codes = ThisWorkbook.Worksheets("Articles").ListObjects("tblArticles")
+    Set journal = ThisWorkbook.Worksheets("Journal")
+    If commandes.DataBodyRange Is Nothing Then Exit Sub
+
+    ' Le référentiel passe par la même normalisation que les données
+    Set referentiel = CreateObject("Scripting.Dictionary")
+    For Each cellule In codes.ListColumns("Code").DataBodyRange.Cells
+        referentiel(NormaliserCle(cellule.Value2)) = True
+    Next cellule
+
+    Set anomalies = ControlerCles(commandes.DataBodyRange.Value2, _
+                                  commandes.ListColumns("Numéro").Index, _
+                                  commandes.ListColumns("Code").Index, referentiel)
+    If anomalies Is Nothing Then Err.Raise vbObjectError + 1, , "Contrôle interrompu."
+
+    journal.Range("A2:D" & journal.Rows.Count).ClearContents
+    For i = 1 To anomalies.Count
+        journal.Cells(i + 1, 1).Value = Now
+        journal.Cells(i + 1, 2).Value = anomalies(i)(0) + commandes.HeaderRowRange.Row
+        journal.Cells(i + 1, 3).Value = anomalies(i)(1)
+        journal.Cells(i + 1, 4).Value = anomalies(i)(2)
+    Next i
+    MsgBox anomalies.Count & " anomalie(s) dans le journal.", vbInformation
+    Exit Sub
+
+GestionErreur:
+    MsgBox "Contrôle impossible : " & Err.Description, vbCritical
+End Sub
+```
+
+Le numéro de ligne du tableau est converti en numéro de ligne de la feuille grâce à la position de l'en-tête. Le lecteur du journal va ainsi directement au bon endroit. Un bouton suffit pour relancer le contrôle après correction.
 
 ## Quels pièges éviter avant de se lancer ?
 
 - **Corriger au lieu de signaler** : une macro qui « répare » les données masque le problème à la source. Journalisez, puis laissez un humain trancher, ou documentez chaque correction automatique.
 - **Des règles implicites** : avant d'écrire du code, faites valider chaque règle par le métier, par écrit. Un algorithme ne peut pas être plus juste que la règle qu'il applique.
 - **Les types mélangés** : un code « 0123 » stocké en texte dans un fichier et en nombre dans l'autre devient « 123 ». La normalisation des clés doit traiter ce cas explicitement.
-- **Les plages d'une seule ligne** : `Range.Value` sur une cellule unique ne renvoie pas un tableau. Testez `IsArray` avant d'appeler les fonctions.
+- **Les plages d'une seule cellule** : `Range.Value` sur une cellule unique ne renvoie pas un tableau. Le cas se présente avec une table d'une seule ligne et d'une seule colonne. Testez `IsArray` avant d'appeler les fonctions.
 - **L'absence de traçabilité** : datez le journal, conservez les versions des sources contrôlées et la valeur de tolérance utilisée. Un contrôle qu'on ne peut pas rejouer n'a pas de valeur en audit.
 - **Le choix de l'outil** : si le besoin se limite à nettoyer et fusionner des extractions, Power Query peut suffire. Le VBA prend l'avantage quand les règles sont nombreuses, conditionnelles ou doivent produire un journal exploitable.
 
-Sur des projets à enjeux, la conception de ces règles relève d'un travail d'architecture plus que de programmation. C'est l'objet des [algorithmes de contrôle et de vérification de données](/services/controle-donnees-excel-vba) proposés sur ce site.
+Sur des données importantes, définir ces règles demande plus de temps que les programmer. C'est l'objet du service de [contrôle et vérification de données](/services/controle-donnees-excel-vba). Pour comparer simplement deux fichiers sans macro, voyez d'abord [comparer deux fichiers Excel](/blog/comparer-deux-fichiers-excel).
 
 ## Conclusion
 

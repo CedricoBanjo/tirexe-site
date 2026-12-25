@@ -1,61 +1,82 @@
 ---
 title: "Fusionner des tables avec Power Query : guide pas à pas"
 date: "2026-08-10"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "fusionner-des-tables-avec-power-query-guide-pas-a-pas"
-description: "Fusionner des tables Excel avec Power Query : types de jointure, étapes pas à pas et pièges à éviter pour fiabiliser vos consolidations de données."
+description: "Fusionner deux tables avec Power Query : quelle jointure choisir, comment lister les écarts, éviter les lignes en double et les clés qui ne se trouvent pas."
+service: "automatisation-reporting-excel"
 ---
 
 # Fusionner des tables avec Power Query : guide pas à pas
 
-Power Query s'impose comme l'outil de référence pour fusionner des données dans Excel, dépassant largement [RECHERCHEV ou INDEX/EQUIV](/blog/recherchev-vs-index-equiv-lequel-choisir-et-pourquoi) en termes de performance et de maintenabilité. Sur des projets industriels impliquant des dizaines de milliers de lignes et de multiples sources, Power Query réduit nettement les temps de traitement, tout en gardant la trace de chaque transformation.
+Fusionner deux tables, c'est ajouter à la première les colonnes de la seconde quand une clé commune correspond. C'est l'équivalent d'une RECHERCHEV sur toute la table, avec deux possibilités en plus : lister ce qui manque d'un côté ou de l'autre, et travailler sur plusieurs colonnes clés. Le point à surveiller est le nombre de lignes avant et après.
 
-La vraie valeur de Power Query réside dans sa capacité à créer des flux reproductibles : une fois le processus de fusion configuré, il suffit d'actualiser pour intégrer les nouvelles données. C'est particulièrement pertinent quand vos chefs de projet vous demandent des [rapports mensuels consolidés](/services/automatisation-reporting-excel) à partir de fichiers dispersés.
+## Fusionner ou ajouter : quelle différence ?
 
-## Comprendre les types de jointures avant de cliquer
+- **Fusionner** ajoute des colonnes. On complète des commandes avec le nom du client.
+- **Ajouter** empile des lignes. On met bout à bout les commandes de janvier et de février.
 
-Avant de manipuler l'interface, il faut maîtriser la logique des jointures. Power Query propose six types principaux, mais trois dominent en contexte professionnel :
+Si vos deux tables ont les mêmes colonnes, c'est « Ajouter des requêtes » qu'il vous faut, pas une fusion.
 
-**Left Outer** : conserve toutes les lignes de la table principale et ajoute les correspondances de la seconde. C'est votre choix par défaut quand vous enrichissez une base clients avec des données commerciales sans perdre aucun client.
+## Quelle jointure choisir ?
 
-**Inner** : ne garde que les lignes ayant une correspondance dans les deux tables. Utilisé pour croiser des commandes avec un catalogue produit et exclure les références obsolètes.
+Prenons une table Commandes (clients A, B, D) et une table Clients (A, B, C) :
 
-**Full Outer** : conserve tout de toutes les tables. Rare en production, mais utile pour identifier les écarts entre deux systèmes d'information.
+| Type de jointure | Lignes obtenues | Usage |
+|---|---|---|
+| Externe gauche | A, B, D | Compléter une liste sans rien perdre. Le choix par défaut |
+| Externe droite | A, B, C | La même chose, depuis la seconde table |
+| Externe entière | A, B, C, D | Voir tout, des deux côtés |
+| Interne | A, B | Garder seulement ce qui existe des deux côtés |
+| Anti gauche | D | Lister les commandes sans client connu |
+| Anti droite | C | Lister les clients sans commande |
 
-Le piège classique ? Choisir Inner par habitude et perdre une partie de vos données sans vous en rendre compte. Toujours valider le nombre de lignes avant et après fusion.
+Les deux dernières sont les plus sous-utilisées, alors que ce sont elles qui trouvent les écarts. L'interne est la plus risquée : la commande D disparaît sans message.
 
-## Le processus de fusion étape par étape
+## La fusion étape par étape
 
-**Étape 1 : Charger vos tables dans Power Query**
+1. **Chargez les deux tables.** Cliquez dans la première, puis Données > À partir de Tableau/Plage. Faites de même pour la seconde. Donnez un nom clair à chaque requête : `Commandes`, `Clients`.
+2. **Préparez la clé des deux côtés.** Même type (texte, le plus souvent), sans espaces : Transformer > Format > Supprimer les espaces, puis MAJUSCULES.
+3. **Lancez la fusion.** Depuis la requête Commandes : Accueil > Fusionner des requêtes. Choisissez la seconde table, puis cliquez sur la colonne clé dans chaque aperçu.
+4. **Lisez la ligne du bas** avant de valider. Elle indique combien de lignes ont trouvé une correspondance, par exemple « 482 des 500 lignes ». Les 18 autres méritent une explication.
+5. **Développez la nouvelle colonne** avec l'icône à double flèche. Cochez seulement les colonnes utiles.
 
-Depuis l'onglet Données, utilisez "Obtenir des données" pour importer vos sources. Nommez systématiquement vos requêtes de façon explicite : "Commandes_2024" plutôt que "Tableau1". Sur des projets complexes avec quinze sources, cette rigueur évite des heures de débogage.
+Pour une clé sur plusieurs colonnes, comme article et dépôt, cliquez sur les colonnes avec Ctrl, **dans le même ordre** des deux côtés. Un petit numéro s'affiche dans l'en-tête pour le vérifier.
 
-**Étape 2 : Identifier les colonnes de jointure**
+## Pourquoi Power Query ne trouve-t-il pas de correspondance ?
 
-Vérifiez que vos clés de jointure ont le même format. Une erreur fréquente : joindre un texte "001" avec un nombre 1. Power Query ne trouvera aucune correspondance. Utilisez l'onglet Transformer pour harmoniser les types avant la fusion.
+Contrairement à RECHERCHEV, Power Query distingue les majuscules : `ref-12` et `REF-12` sont deux clés différentes. Les causes, dans l'ordre à vérifier :
 
-**Étape 3 : Lancer la fusion**
+- **la casse et les espaces**, réglés par l'étape 2 ;
+- **les types** : le texte « 001 » n'est pas le nombre 1 ;
+- **l'espace insécable** des données copiées depuis le web, que « Supprimer les espaces » ne retire pas partout. Remplacez-le avec Transformer > Remplacer les valeurs > Options avancées > caractère spécial ;
+- **des libellés vraiment différents**, comme « SARL Dupont » et « Dupont ».
 
-Dans votre requête principale, onglet Accueil > "Fusionner des requêtes". Sélectionnez la table secondaire et cliquez sur les colonnes de jointure dans les deux aperçus. Power Query les surligne en vert. Choisissez ensuite votre type de jointure dans la liste déroulante.
+Dans le dernier cas, la case « Utiliser la correspondance approximative » peut aider. Elle rapproche des textes ressemblants selon un seuil, 0,8 par défaut. C'est une aide à la recherche, pas une preuve : relisez chaque rapprochement et construisez ensuite une vraie table de correspondance.
 
-L'interface affiche le nombre de correspondances trouvées. Si vous voyez "0 sur 5000", c'est que vos clés ne matchent pas : revenez à l'étape précédente.
+## Pourquoi ai-je plus de lignes après la fusion ?
 
-**Étape 4 : Développer les colonnes fusionnées**
+Parce que la clé n'est pas unique dans la seconde table. Si le client A y figure deux fois, chaque commande de A apparaît deux fois après le développement, et tous les totaux sont faux. C'est l'erreur la plus coûteuse, car le tableau semble normal.
 
-Power Query crée une colonne contenant des enregistrements structurés. Cliquez sur l'icône de double flèche dans l'en-tête, décochez "Utiliser le nom de la colonne d'origine comme préfixe" si vos noms sont déjà explicites, et sélectionnez uniquement les colonnes nécessaires. Ne jamais tout développer par réflexe : vous alourdissez le modèle inutilement.
+Le contrôle est rapide. Dans la seconde table, sélectionnez la clé, puis Accueil > Conserver les lignes > Conserver les doublons. S'il reste des lignes, réglez le problème avant de fusionner, en choisissant la bonne ligne ou en regroupant. [Supprimer les doublons](/blog/power-query-supprimer-les-doublons-et-nettoyer-les-donnees) sans regarder revient à en choisir une au hasard.
 
-## Gérer les fusions multiples sans perdre la performance
+## Contrôler les écarts entre deux fichiers
 
-Sur les projets industriels, vous fusionnez rarement deux tables seulement. Voici les règles qui préservent la performance :
+Les jointures « anti » donnent un contrôle complet en trois requêtes :
 
-**Fusionnez dans l'ordre logique** : commencez par la table principale, ajoutez les références stables (catalogues produits), puis les données transactionnelles (commandes, stocks). Chaque fusion successive travaille sur un dataset déjà enrichi.
+1. Commandes **anti gauche** Clients : les commandes dont le client est inconnu.
+2. Commandes **anti droite** Clients : les clients sans aucune commande.
+3. Commandes **interne** Clients, avec une colonne personnalisée qui compare les montants : les lignes présentes des deux côtés mais différentes.
 
-**Filtrez avant de fusionner** : si vous ne traitez que 2024, éliminez les autres années avant la jointure. Power Query applique le filtre en amont, réduisant la volumétrie des opérations suivantes.
+Chargez chaque résultat dans sa propre feuille. Une feuille vide veut dire que tout va bien. C'est le principe d'un [contrôle de données](/services/controle-donnees-excel-vba) automatisé.
 
-**Évitez les fusions sur des requêtes avec des calculs lourds** : créez une requête intermédiaire simplifiée contenant uniquement la clé de jointure et les colonnes nécessaires. Le rafraîchissement du reporting s'en trouve nettement accéléré.
+## Et sur de gros volumes ?
 
-**Attention aux relations Many-to-Many** : si votre clé de jointure n'est pas unique dans la seconde table, Power Query crée des doublons. Vérifiez l'unicité avec "Supprimer les doublons" dans une étape de test, puis supprimez cette étape si elle ne change rien.
+- **Filtrez et retirez les colonnes inutiles avant** la fusion, pas après.
+- **Désactivez le chargement des requêtes intermédiaires** : clic droit sur la requête > Charger dans… > Ne créer que la connexion. Sinon chaque étape est écrite dans une feuille.
+- **Si la source est une base de données**, commencez par les filtres et la fusion : Power Query peut souvent les faire exécuter par le serveur.
+- **Si le résultat dépasse 1 048 576 lignes**, une feuille ne peut pas le contenir. Chargez-le dans le modèle de données, ou passez à [Access ou SQL](/services/access-sql-excel-vba).
 
-## Conclusion
+## En résumé
 
-Power Query transforme la fusion de tables d'une corvée mensuelle en processus automatisé fiable. La courbe d'apprentissage est raide les deux premières heures, mais le retour sur investissement apparaît dès le premier rafraîchissement mensuel. Privilégiez toujours la clarté du processus sur la complexité technique : vos successeurs vous remercieront.
+Externe gauche pour compléter, anti gauche pour trouver ce qui manque, et un comptage de lignes avant et après : cette discipline évite la plupart des consolidations fausses. Quand la fusion porte sur des clés de mauvaise qualité ou des dizaines de sources, faites valider les règles de rapprochement avec un spécialiste avant d'automatiser le [reporting](/services/automatisation-reporting-excel).

@@ -1,148 +1,143 @@
 ---
 title: "Mise en forme conditionnelle en VBA : exemples avancés"
 date: "2026-10-05"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "mise-en-forme-conditionnelle-excel-exemples-avances"
-description: "Mise en forme conditionnelle pilotée en VBA : déployer des règles complexes par code, et formater directement les gros tableaux sans ralentir Excel."
+description: "Mise en forme conditionnelle Excel par formule et en VBA : ligne entière, priorité des règles, seuils modifiables, règles dupliquées et lenteurs."
+service: "application-excel-sur-mesure"
 ---
 
 # Mise en forme conditionnelle en VBA : exemples avancés
 
-La mise en forme conditionnelle (MFC) native d'Excel atteint vite ses limites sur des projets industriels : règles multiples qui se chevauchent, performances dégradées sur de gros volumes, maintenance cauchemardesque. Pourtant, piloter la MFC en VBA ouvre des possibilités considérables : règles dynamiques basées sur des calculs complexes, application conditionnelle selon le contexte métier, gestion centralisée.
+La mise en forme conditionnelle colore une cellule selon une règle : seuil dépassé, échéance passée, doublon. Pour aller au-delà des règles toutes faites, on utilise une formule. VBA devient utile quand les règles se dégradent à force de copier-coller, ou quand il faut les appliquer à l'identique dans plusieurs classeurs. Voici les formules à connaître, puis le code, avec le piège de l'ordre des règles.
 
-Cet article présente deux approches avancées : la création de règles de mise en forme conditionnelle par VBA pour automatiser leur déploiement, et le formatage direct par code quand la MFC native devient un frein.
+## Colorer une ligne entière selon une cellule
 
-## Pourquoi piloter la mise en forme conditionnelle en VBA
+Sélectionnez toutes les lignes de données, par exemple A2:F500, puis Accueil > Mise en forme conditionnelle > Nouvelle règle > Utiliser une formule :
 
-Sur un tableau de plusieurs dizaines de milliers de lignes, de nombreuses règles de MFC peuvent ralentir Excel : elles sont réévaluées à chaque modification. Une solution consiste alors à supprimer ces règles et à formater directement les cellules en VBA, à la demande.
+```
+=$D2="En retard"
+```
 
-Autre cas, fréquent dans un [outil Excel sur mesure](/services/application-excel-sur-mesure) : des couleurs qui dépendent de l'utilisateur connecté. La MFC native ne sait pas le faire simplement ; en VBA, il suffit de lire ses droits puis d'appliquer les règles correspondantes.
+Le `$` devant D fige la colonne : toutes les cellules de la ligne regardent D. L'absence de `$` devant 2 laisse la règle descendre ligne après ligne. La formule s'écrit toujours pour la **première ligne** de la sélection. Un décalage d'une ligne vient presque toujours de là.
 
-Le pilotage VBA permet aussi de versionner les règles de formatage dans le code source, de les documenter proprement, et de les déployer automatiquement sur de nouveaux classeurs via des modèles. La même logique s'applique à la [validation des saisies](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs).
+D'autres formules prêtes à l'emploi, pour une sélection qui commence en ligne 2 :
 
-## Créer des règles de MFC dynamiques par code
+| Besoin | Formule |
+|---|---|
+| Échéance dépassée et non soldée | `=ET($C2<>"";$C2<AUJOURDHUI();$D2<>"Terminé")` |
+| Échéance dans les 7 jours | `=ET($C2>=AUJOURDHUI();$C2<=AUJOURDHUI()+7)` |
+| Valeur en double | `=NB.SI($A$2:$A$500;$A2)>1` |
+| Nombre saisi en texte | `=ET(ESTTEXTE($E2);ESTNUM($E2*1))` |
+| Séparer les groupes par un trait | `=$B2<>$B1` (bordure du haut) |
 
-Cette première approche utilise l'objet `FormatConditions` pour créer des règles programmatiquement. Avantage : les règles restent visibles dans l'interface Excel et modifiables manuellement si besoin.
+La première contient `$C2<>""` : sans ce test, une date vide compte comme zéro et la ligne s'affiche en retard.
+
+## Dans quel ordre les règles s'appliquent-elles ?
+
+La règle placée en haut de la liste l'emporte. Si une première règle colore en orange à partir de 80 % et une deuxième en rouge à partir de 95 %, une valeur de 97 % remplit les deux conditions et s'affiche **en orange**. La règle la plus stricte doit être au-dessus.
+
+En VBA, chaque règle ajoutée se place **sous** les précédentes. Il faut donc ajouter la plus stricte en premier.
+
+## Le code : des règles propres et des seuils modifiables
+
+Les seuils sont dans deux cellules nommées, `Seuil_Critique` et `Seuil_Alerte`. On peut les changer sans toucher au code.
 
 ```vba
 Option Explicit
 
-Public Sub AppliquerMFCProduction(ByVal ws As Worksheet, _
-                                   ByVal plageDebut As String, _
-                                   ByVal plageFin As String)
-    On Error GoTo ErrorHandler
-    
+' Remplace toutes les règles de la colonne « Taux » du tableau tblMachines.
+Public Sub AppliquerReglesTaux()
     Dim plage As Range
-    Dim fc As FormatCondition
-    Dim seuilAlerte As Double
-    Dim seuilCritique As Double
-    
-    ' Récupération des seuils depuis paramètres
-    seuilAlerte = 0.8
-    seuilCritique = 0.95
-    
-    Set plage = ws.Range(plageDebut & ":" & plageFin)
-    
-    ' Suppression des règles existantes
+
+    Set plage = ThisWorkbook.Worksheets("Suivi") _
+                .ListObjects("tblMachines").ListColumns("Taux").DataBodyRange
+    If plage Is Nothing Then Exit Sub
+
     plage.FormatConditions.Delete
-    
-    ' Règle 1 : Alerte orange si >= 80%
-    Set fc = plage.FormatConditions.Add(Type:=xlCellValue, _
-                                        Operator:=xlGreaterEqual, _
-                                        Formula1:="=" & seuilAlerte)
-    With fc.Interior
-        .Color = RGB(255, 200, 100)
-        .TintAndShade = 0
+
+    ' La plus stricte d'abord : la première ajoutée est prioritaire
+    AjouterSeuil plage, "=Seuil_Critique", RGB(248, 203, 173), True
+    AjouterSeuil plage, "=Seuil_Alerte", RGB(255, 230, 153), False
+End Sub
+
+Private Sub AjouterSeuil(ByVal plage As Range, ByVal seuil As String, _
+                         ByVal couleur As Long, ByVal enGras As Boolean)
+    With plage.FormatConditions.Add(Type:=xlCellValue, _
+                                    Operator:=xlGreaterEqual, Formula1:=seuil)
+        .Interior.Color = couleur
+        .Font.Bold = enGras
+        .StopIfTrue = True
     End With
-    
-    ' Règle 2 : Critique rouge si >= 95%
-    Set fc = plage.FormatConditions.Add(Type:=xlCellValue, _
-                                        Operator:=xlGreaterEqual, _
-                                        Formula1:="=" & seuilCritique)
-    With fc.Interior
-        .Color = RGB(255, 100, 100)
-        .TintAndShade = 0
-    End With
-    fc.Font.Bold = True
-    
-ExitProc:
-    Set plage = Nothing
-    Set fc = Nothing
-    Exit Sub
-    
-ErrorHandler:
-    MsgBox "Erreur application MFC : " & Err.Description, vbCritical
-    Resume ExitProc
 End Sub
 ```
 
-Cette méthode convient pour déployer rapidement des règles standardisées sur plusieurs feuilles ou classeurs. Attention toutefois : la multiplication des règles impacte les performances.
+Un point à connaître : pour Excel, un texte est plus grand que n'importe quel nombre. Une cellule « n.c. » serait donc colorée comme critique. Si la colonne peut contenir du texte, utilisez une règle par formule avec `ESTNUM`.
 
-## Formatage direct sans MFC pour les gros volumes
+## Pourquoi ma formule échoue-t-elle en VBA ?
 
-Sur des tableaux volumineux, le formatage direct est bien plus performant. On lit les données en mémoire, on applique la logique métier, on écrit le format. Pas de recalcul automatique, contrôle total.
+Pour écrire dans une cellule, `.Formula` attend toujours de l'anglais. Pour une mise en forme conditionnelle, c'est l'inverse : `FormatConditions.Add` attend une formule **dans la langue de l'Excel installé**. `=AND(...)` échoue sur un poste français, `=ET(...)` échoue sur un poste anglais.
+
+Pour un classeur utilisé dans les deux langues, on laisse Excel traduire, au moyen d'une cellule vide :
 
 ```vba
 Option Explicit
 
-Public Sub FormaterTableauProduction(ByVal ws As Worksheet)
-    On Error GoTo ErrorHandler
-    
-    Dim donnees As Variant
-    Dim plage As Range
-    Dim i As Long
-    Dim seuilAlerte As Double
-    Dim seuilCritique As Double
-    Dim valeur As Double
+' Traduit une formule anglaise dans la langue du poste.
+Private Function FormuleLocale(ByVal formuleAnglaise As String, _
+                               ByVal celluleVide As Range) As String
+    celluleVide.Formula = formuleAnglaise
+    FormuleLocale = celluleVide.FormulaLocal
+    celluleVide.ClearContents
+End Function
+```
+
+Autre surprise : une référence relative comme `$D2` est interprétée par rapport à la **cellule active**, et non par rapport à la plage. Activez la feuille et sélectionnez la première cellule de la plage avant d'ajouter la règle.
+
+## Pourquoi les règles se multiplient-elles toutes seules ?
+
+Chaque copier-coller de ligne emporte ses règles et découpe la plage d'origine. Après quelques mois, une règle devient quarante règles sur des morceaux de plage. Le fichier ralentit et personne n'ose y toucher.
+
+Pour le voir : Mise en forme conditionnelle > Gérer les règles > « Cette feuille de calcul ». Pour l'éviter, collez en valeurs (Ctrl+Maj+V). Pour le réparer, une macro comme `AppliquerReglesTaux`, qui supprime puis recrée, remet tout au propre en une seconde. C'est le meilleur argument en faveur de VBA ici.
+
+## Quand colorer directement plutôt que par règle ?
+
+La mise en forme conditionnelle se recalcule en permanence. Sur des dizaines de milliers de lignes avec des formules comme NB.SI, elle peut rendre le défilement saccadé. Si les données ne changent qu'à l'import, colorez une fois pour toutes :
+
+```vba
+Option Explicit
+
+Public Sub ColorerDepassements(ByVal plage As Range, ByVal seuil As Double)
     Dim cellule As Range
-    
-    seuilAlerte = 0.8
-    seuilCritique = 0.95
-    
-    ' Chargement en mémoire (colonne E, lignes 2 à dernière)
-    Set plage = ws.Range("E2:E" & ws.Cells(ws.Rows.Count, "E").End(xlUp).Row)
-    donnees = plage.Value
-    
-    ' Désactivation temporaire calculs et affichage
-    Application.ScreenUpdating = False
-    Application.Calculation = xlCalculationManual
-    
-    ' Parcours et formatage
-    For i = 1 To UBound(donnees, 1)
-        If IsNumeric(donnees(i, 1)) Then
-            valeur = CDbl(donnees(i, 1))
-            Set cellule = plage.Cells(i, 1)
-            
-            If valeur >= seuilCritique Then
-                cellule.Interior.Color = RGB(255, 100, 100)
-                cellule.Font.Bold = True
-            ElseIf valeur >= seuilAlerte Then
-                cellule.Interior.Color = RGB(255, 200, 100)
-                cellule.Font.Bold = False
-            Else
-                cellule.Interior.ColorIndex = xlNone
-                cellule.Font.Bold = False
+    Dim aColorer As Range
+
+    For Each cellule In plage.Cells
+        If VarType(cellule.Value2) = vbDouble Then
+            If cellule.Value2 >= seuil Then
+                If aColorer Is Nothing Then
+                    Set aColorer = cellule
+                Else
+                    Set aColorer = Union(aColorer, cellule)
+                End If
             End If
         End If
-    Next i
-    
-ExitProc:
-    Application.ScreenUpdating = True
-    Application.Calculation = xlCalculationAutomatic
-    Set plage = Nothing
-    Set cellule = Nothing
-    Exit Sub
-    
-ErrorHandler:
-    MsgBox "Erreur formatage : " & Err.Description, vbCritical
-    Resume ExitProc
+    Next cellule
+
+    plage.Interior.ColorIndex = xlNone
+    If Not aColorer Is Nothing Then aColorer.Interior.Color = RGB(248, 203, 173)
 End Sub
 ```
 
-Cette approche est bien plus rapide sur de gros volumes. Inconvénient : le format n'est pas dynamique, il faut relancer la macro après modification des données.
+La couleur est appliquée en une fois à toutes les cellules réunies, ce qui est bien plus rapide que cellule par cellule. En contrepartie, elle ne bougera plus si une valeur change : relancez la macro après chaque import.
 
-## Choisir la bonne approche
+Cette approche laisse aussi une trace impossible à exploiter. On ne compte pas des cellules rouges avec une formule. Si l'information compte, ajoutez une colonne « Alerte » avec un texte, que l'on pourra filtrer et dénombrer.
 
-Utilisez la MFC pilotée par VBA pour des règles métier complexes à déployer sur des plages de taille modérée. Privilégiez le formatage direct pour les tableaux volumineux avec rafraîchissement manuel, ou quand la logique métier implique des calculs impossibles en formule Excel.
+## Rester lisible
 
-Dans les deux cas, documentez clairement la logique de coloration dans le code. Les règles de formatage portent souvent de la connaissance métier critique qu'il serait dommage de perdre.
+- Trois couleurs au maximum, avec toujours la même signification dans le classeur.
+- Jamais la couleur seule : une partie des lecteurs, surtout des hommes, distingue mal le rouge et le vert. Ajoutez le gras, un symbole ou un mot.
+- Une légende près du titre.
+
+## En résumé
+
+Une formule bien ancrée, la règle la plus stricte en premier, des seuils dans des cellules nommées et une macro pour remettre les règles au propre : votre suivi reste lisible et rapide. Quand les alertes doivent aussi être tracées, transmises ou expliquées, il est temps de passer d'une couleur à un vrai [outil de suivi Excel](/services/application-excel-sur-mesure), avec l'aide d'un développeur. Pour compter les cas plutôt que les colorer, voyez [NB.SI et SOMME.SI](/blog/nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle).

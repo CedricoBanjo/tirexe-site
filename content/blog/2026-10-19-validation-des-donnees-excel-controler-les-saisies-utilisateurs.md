@@ -1,150 +1,119 @@
 ---
 title: "Validation des données Excel : contrôler les saisies"
 date: "2026-10-19"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "validation-des-donnees-excel-controler-les-saisies-utilisateurs"
-description: "Maîtrisez la validation des données Excel : techniques natives et VBA pour contrôler les saisies et éliminer les erreurs dans vos projets pro."
+description: "Validation des données Excel : règles prêtes à copier (dates, codes, doublons), collage qui contourne le contrôle, et code VBA pour le rattraper."
+service: "controle-donnees-excel-vba"
 ---
 
 # Validation des données Excel : contrôler les saisies
 
-La validation des données Excel est souvent mal exploitée. Pourtant, c'est votre première ligne de défense contre les erreurs de saisie qui pollueront vos tableaux de bord et vos analyses. Dans beaucoup de fichiers, les utilisateurs saisissent "O" au lieu de "Oui", "Non applicable" au lieu de "N/A", ou pire : des dates au format texte. Le résultat ? Des heures perdues à nettoyer les données.
+La validation des données (Données > Validation des données) refuse une valeur au moment où on la tape : une date hors période, un code inconnu, un montant négatif. C'est le contrôle le plus simple et le moins cher d'Excel. Il a une faille importante : un copier-coller passe à travers. Voici les règles utiles, puis la façon de combler cette faille.
 
-Cet article vous montre comment implémenter une validation robuste, premier niveau d'un [contrôle automatique des données](/services/controle-donnees-excel-vba), en combinant les fonctionnalités natives d'Excel et du VBA lorsque c'est nécessaire.
+## Les règles les plus utiles
 
-## Pourquoi investir du temps dans la validation
+Sélectionnez les cellules, par exemple B2:B500, puis Données > Validation des données. Les types « Liste », « Date » et « Nombre entier » se règlent sans formule. Pour le reste, choisissez **Personnalisé**, avec une formule écrite pour la première cellule :
 
-La validation des données n'est pas un luxe, c'est une nécessité sur tout projet dépassant quelques utilisateurs. Sans elle, vous allez :
+| Règle | Formule |
+|---|---|
+| Pas de doublon | `=NB.SI($A$2:$A$500;A2)=1` |
+| Code de 6 caractères | `=NBCAR(A2)=6` |
+| Code « AB-1234 » | `=ET(NBCAR(A2)=7;STXT(A2;3;1)="-";ESTNUM(DROITE(A2;4)*1))` |
+| Pas d'espace avant ou après | `=A2=SUPPRESPACE(A2)` |
+| Date de fin après le début | `=C2>=B2` |
+| Jour ouvré | `=JOURSEM(B2;2)<=5` |
+| Total qui ne dépasse pas 100 % | `=SOMME($D$2:$D$10)<=1` |
 
-- Multiplier les erreurs dans vos calculs et agrégations
-- Perdre du temps en nettoyage et correction a posteriori
-- Créer de la frustration chez les utilisateurs qui ne comprennent pas pourquoi leurs données "ne marchent pas"
-- Compromettre la fiabilité de vos reporting et KPI
+Pour une date, fixez deux bornes réalistes plutôt que « après le 01/01/2000 » : `=AUJOURDHUI()-365` et `=AUJOURDHUI()+365` rattrapent les fautes de frappe sur l'année.
 
-L'objectif : contraindre intelligemment les saisies pour garantir la cohérence des données, tout en gardant une interface utilisateur fluide.
+Attention à la case **Ignorer si vide**, cochée par défaut : si une cellule citée dans la formule est vide, Excel accepte n'importe quelle valeur. Pour exiger une date de début avant la date de fin, décochez-la et écrivez `=ET(B2<>"";C2>=B2)`.
 
-## Les validations natives : votre base de travail
+## Un message qui aide vraiment
 
-Excel propose déjà des outils de validation puissants via Données > Validation des données. Utilisez-les en priorité :
+L'onglet « Alerte d'erreur » est trop souvent laissé vide. Le message par défaut ne dit pas quoi corriger. Écrivez la règle et un exemple : « Code article sur 6 caractères, par exemple A10245 ».
 
-**Listes déroulantes** : Pour les champs à choix multiples (statuts, catégories, départements). Définissez vos listes sur une feuille dédiée et nommez les plages. Cela facilite la maintenance. Pour qu'elles suivent les ajouts, voyez comment [créer un menu déroulant dynamique](/blog/creer-un-menu-deroulant-dynamique-dans-excel).
+Trois styles existent :
 
-**Nombres et dates** : Contraignez les plages (quantités positives, dates futures uniquement, pourcentages entre 0 et 100). Personnalisez les messages d'erreur pour guider l'utilisateur.
+- **Arrêt** : la valeur est refusée. À garder pour ce qui casserait un calcul.
+- **Avertissement** : l'utilisateur peut confirmer. Adapté aux valeurs rares mais possibles.
+- **Informations** : simple rappel.
 
-**Longueur de texte** : Limitez les caractères pour les codes article, matricules ou identifiants.
+Trop de blocages poussent à contourner l'outil. Bloquez ce qui est faux, avertissez sur ce qui est étonnant.
 
-**Formules personnalisées** : La vraie puissance. Vous pouvez valider qu'une référence existe dans un autre tableau, qu'une date de fin est postérieure à une date de début, ou qu'un montant ne dépasse pas un budget.
+## Pourquoi des valeurs interdites passent-elles quand même ?
 
-Exemple de formule de validation : `=NB.SI(Référentiel!$A:$A;A2)>0` pour vérifier qu'une valeur saisie existe dans un référentiel.
+La validation n'agit que sur la **frappe au clavier**. Elle ne réagit pas :
 
-## Validation VBA : quand les limites natives sont atteintes
+- à un copier-coller, qui en plus **efface la règle** de la cellule de destination ;
+- à une valeur écrite par une macro ;
+- au résultat d'une formule qui change ;
+- aux données présentes avant la création de la règle.
 
-Les validations natives montrent leurs limites dans trois cas : validations complexes multi-critères, logs d'audit des modifications, et interactions entre plusieurs feuilles. C'est là qu'intervient VBA.
+Pour retrouver les valeurs fautives : Données > flèche à côté de Validation des données > **Entourer les données non valides**. Excel les entoure en rouge. L'outil ne trouve cependant rien dans une cellule dont la règle a été effacée par un collage.
 
-Voici un exemple de validation événementielle qui contrôle plusieurs règles métier simultanément :
+## Contrôler aussi les collages, avec VBA
+
+L'événement `Worksheet_Change` réagit à la frappe comme au collage. Le code suivant se place dans le module de la feuille (clic droit sur l'onglet > Visualiser le code). Il vérifie que chaque code saisi en colonne B existe dans le tableau `tblArticles`, et colore ceux qui sont inconnus.
 
 ```vba
 Option Explicit
 
 Private Sub Worksheet_Change(ByVal Target As Range)
-    Dim rngValidation As Range
-    Dim strValeur As String
-    Dim dblMontant As Double
-    Dim blnValide As Boolean
-    
-    On Error GoTo GestionErreur
-    
-    ' Désactiver les événements pour éviter les boucles
-    Application.EnableEvents = False
-    
-    ' Zone de saisie concernée (colonne C, lignes 2 à 1000)
-    Set rngValidation = Me.Range("C2:C1000")
-    
-    If Not Intersect(Target, rngValidation) Is Nothing Then
-        If Target.Cells.Count = 1 Then
-            strValeur = Trim(Target.Value)
-            blnValide = ValidationPersonnalisee(Target.Row, strValeur)
-            
-            If Not blnValide Then
-                Target.Value = ""
-                MsgBox "Saisie invalide : vérifiez les règles de gestion.", _
-                       vbExclamation, "Validation"
-                Target.Select
-            Else
-                ' Saisie valide : c'est ici qu'on peut la journaliser
-                ' (date, utilisateur, valeur) dans un onglet dédié
-            End If
+    Dim zone As Range
+    Dim cellule As Range
+    Dim nbInconnus As Long
+
+    ' Seulement les cellules modifiées qui sont dans la zone contrôlée
+    Set zone = Intersect(Target, Me.Range("B2:B5000"))
+    If zone Is Nothing Then Exit Sub
+
+    For Each cellule In zone.Cells
+        If CodeAccepte(cellule.Value) Then
+            cellule.Interior.ColorIndex = xlNone
+        Else
+            cellule.Interior.Color = RGB(248, 203, 173)
+            nbInconnus = nbInconnus + 1
         End If
+    Next cellule
+
+    If nbInconnus > 0 Then
+        MsgBox nbInconnus & " code(s) inconnu(s), signalé(s) en couleur.", _
+               vbExclamation
     End If
-    
-Sortie:
-    Application.EnableEvents = True
-    Set rngValidation = Nothing
-    Exit Sub
-    
-GestionErreur:
-    MsgBox "Erreur validation : " & Err.Description
-    Resume Sortie
 End Sub
-```
 
-Cette approche événementielle intercepte chaque modification et applique vos règles métier. L'essentiel est de désactiver temporairement les événements pour éviter les déclenchements en cascade.
+Private Function CodeAccepte(ByVal valeur As Variant) As Boolean
+    Dim codes As Range
 
-Pour des validations complexes impliquant plusieurs critères, isolez la logique dans une fonction dédiée :
+    If IsError(valeur) Then Exit Function
+    If Len(Trim$(CStr(valeur))) = 0 Then
+        CodeAccepte = True          ' une cellule effacée n'est pas une erreur
+        Exit Function
+    End If
 
-```vba
-Option Explicit
+    Set codes = ThisWorkbook.Worksheets("Articles") _
+                .ListObjects("tblArticles").ListColumns("Code").DataBodyRange
+    If codes Is Nothing Then Exit Function
 
-Private Function ValidationPersonnalisee(ByVal lngLigne As Long, _
-                                        ByVal strValeur As String) As Boolean
-    Dim wsRef As Worksheet
-    Dim dblBudget As Double
-    Dim dblTotal As Double
-    Dim blnExiste As Boolean
-    
-    On Error GoTo GestionErreur
-    
-    ValidationPersonnalisee = False
-    
-    ' Règle 1 : La valeur ne doit pas être vide
-    If Len(strValeur) = 0 Then Exit Function
-    
-    ' Règle 2 : Vérifier l'existence dans le référentiel
-    Set wsRef = ThisWorkbook.Worksheets("Référentiel")
-    blnExiste = Application.WorksheetFunction.CountIf( _
-        wsRef.Range("A:A"), strValeur) > 0
-    If Not blnExiste Then Exit Function
-    
-    ' Règle 3 : Contrôle budgétaire
-    dblBudget = Me.Cells(lngLigne, 5).Value
-    dblTotal = Application.WorksheetFunction.Sum( _
-        Me.Range("F" & lngLigne & ":J" & lngLigne))
-    If dblTotal > dblBudget Then Exit Function
-    
-    ValidationPersonnalisee = True
-    
-Sortie:
-    Set wsRef = Nothing
-    Exit Function
-    
-GestionErreur:
-    ValidationPersonnalisee = False
-    Resume Sortie
+    CodeAccepte = Not IsError(Application.Match(valeur, codes, 0))
 End Function
 ```
 
-## Bonnes pratiques de mise en œuvre
+Trois choix méritent une explication :
 
-**Privilégiez le natif** : Ne codez en VBA que ce qui ne peut pas être fait avec les validations Excel standard. C'est plus maintenable et plus performant.
+- **chaque cellule modifiée est examinée**, pas seulement la première. Un collage de 200 lignes est contrôlé en entier ;
+- **la valeur n'est pas effacée.** Supprimer ce que l'utilisateur vient de coller fait perdre du travail, et Ctrl+Z ne fonctionne plus après une macro. On signale, on laisse corriger ;
+- **le code ne modifie aucune valeur**, il ne se relance donc pas lui-même. Si vous ajoutez une correction automatique, encadrez-la avec `Application.EnableEvents = False` puis `True`, y compris en cas d'erreur.
 
-**Messages d'erreur explicites** : Indiquez précisément ce qui ne va pas et comment corriger. "Erreur" n'aide personne.
+## Et si les données viennent d'un fichier ?
 
-**Testez avec de vraies données** : Les utilisateurs trouveront toujours des cas limites auxquels vous n'avez pas pensé. Prévoyez des tests utilisateurs avant déploiement.
+Un import ne passe pas par la saisie. Il faut alors un contrôle après coup, qui lit toute la table et produit une liste d'anomalies : ligne, valeur, règle non respectée. Le principe et le code sont décrits dans [contrôle de cohérence des données](/blog/controle-de-coherence-des-donnees-excel).
 
-**Documentez vos règles** : Créez une feuille "Aide" listant toutes les validations actives. Les utilisateurs et vos successeurs vous remercieront.
+## Où placer les listes de référence ?
 
-**Performance** : Sur de gros volumes, désactivez calculs et rafraîchissement écran pendant les validations batch avec `Application.Calculation` et `Application.ScreenUpdating`.
+Dans une feuille dédiée, sous forme de [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement), jamais tapées directement dans la boîte de dialogue. Une liste écrite « Oui;Non;En cours » dans la règle doit être modifiée cellule par cellule le jour où un statut s'ajoute. La méthode complète se trouve dans [créer un menu déroulant dynamique](/blog/creer-un-menu-deroulant-dynamique-dans-excel).
 
-## Conclusion
+## En résumé
 
-Une validation bien pensée transforme un fichier Excel fragile en outil fiable. Investissez ce temps en amont, vous le récupérerez largement en évitant les corrections et les erreurs d'analyse. Commencez simple avec les outils natifs, et n'ajoutez du VBA que lorsque la complexité métier le justifie vraiment.
+La validation native bloque les fautes de frappe, une macro rattrape les collages, un contrôle global vérifie les imports. Ces trois niveaux se complètent. Si votre fichier alimente la paie, la production ou un reporting, faites construire ces règles avec un spécialiste du [contrôle des données](/services/controle-donnees-excel-vba) : la difficulté est moins dans le code que dans la définition de ce qui est acceptable.
