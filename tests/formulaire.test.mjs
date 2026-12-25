@@ -167,7 +167,7 @@ describe('formulaire de contact', { concurrency: 4 }, () => {
     await fermer()
   })
 
-  test('si les scripts arrivent très tard, un formulaire déjà commencé reste affiché en entier et part', async () => {
+  test('si les scripts arrivent très tard, le formulaire reste affiché en entier et part', async () => {
     let liberer
     const attente = new Promise(ok => { liberer = ok })
     const { page, envois, fermer } = await ouvrir('/#contact', { avant: page => page.route('**/_next/static/**/*.js', async route => { await attente; await route.continue() }) })
@@ -177,6 +177,8 @@ describe('formulaire de contact', { concurrency: 4 }, () => {
     liberer()
     await pret(page)
     assert.equal(await page.locator('#contact-nom').isVisible(), true)
+    await choisir(page, 'Je me renseigne')
+    await page.waitForTimeout(500)
     await page.locator('#contact-email').fill(CLIENT.email)
     await envoyer(page)
     await page.getByText('Merci, votre demande est bien partie.').waitFor()
@@ -222,6 +224,39 @@ describe('formulaire de contact', { concurrency: 4 }, () => {
     await page.getByText('Merci, votre demande est bien partie.').waitFor()
     assert.equal(await page.evaluate(() => window.memePage), true, 'la page a été rechargée')
     assert.equal(champ(envois[0].corps, 'besoin'), 'Autre besoin')
+    await fermer()
+  })
+
+  test('sur téléphone, chaque nouvelle question est visible, sous le menu', async () => {
+    const iphone = { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
+    const { page, fermer } = await ouvrir('/#contact', { options: iphone })
+    await pret(page)
+    const visible = async (question) => {
+      await page.waitForTimeout(500)
+      const haut = await page.getByText(question).evaluate(e => e.getBoundingClientRect().top)
+      assert.ok(haut >= 65 && haut < 400, `« ${question} » à ${Math.round(haut)} px du haut de l'écran`)
+    }
+    await page.locator('label.choix', { hasText: 'Autre besoin' }).tap()
+    await visible('Quand souhaitez-vous démarrer ?')
+    await page.locator('label.choix', { hasText: 'Je me renseigne' }).tap()
+    await visible('Comment vous joindre ?')
+    await page.getByRole('button', { name: 'Modifier' }).tap()
+    await visible('De quoi avez-vous besoin ?')
+    await fermer()
+  })
+
+  test('si Formspree ne répond jamais, le visiteur n\'attend pas indéfiniment', async () => {
+    const { page, fermer } = await ouvrir('/?besoin=controle-donnees-excel-vba#contact', { avant: page => page.clock.install() })
+    await page.unroute(FORMSPREE)
+    await page.route(FORMSPREE, () => {})
+    await choisir(page, 'Je me renseigne')
+    await page.clock.runFor(1000)
+    await etape(page, 3)
+    await remplir(page)
+    await envoyer(page)
+    await page.getByRole('button', { name: 'Envoi en cours…' }).waitFor()
+    await page.clock.runFor(21000)
+    await page.getByRole('link', { name: /envoyez-le par e-mail/ }).waitFor()
     await fermer()
   })
 

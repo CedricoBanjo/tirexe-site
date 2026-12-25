@@ -59,14 +59,9 @@ export default function Contact() {
     const coche = (nom) => form.querySelector(`input[name="${nom}"]:checked`)?.value || ''
     const dejaBesoin = coche('besoin'), dejaDelai = coche('delai')
     setBesoin(dejaBesoin); setDelai(dejaDelai)
-    const secours = document.getElementById('form-en-bloc')
-    if (secours) {
-      // affiché d'un bloc entre-temps : on n'y touche plus si le visiteur a commencé à le remplir
-      enBloc.current = Boolean(dejaBesoin || dejaDelai || ['nom', 'societe', 'email', 'message'].some(nom => form.elements[nom].value))
-      if (!enBloc.current) secours.remove()
-    } else if (dejaBesoin) {
-      setEtape(1)
-    }
+    // affiché d'un bloc entre-temps : il le reste, pour ne rien déplacer sous les yeux du visiteur
+    enBloc.current = Boolean(document.getElementById('form-en-bloc'))
+    if (dejaBesoin) setEtape(1)
   }, [])
 
   // préremplissage : ?besoin=<service> dans l'adresse, ou un clic sur un lien data-besoin de la page
@@ -85,9 +80,14 @@ export default function Contact() {
     return () => document.removeEventListener('click', surClic)
   }, [])
 
-  // à chaque changement d'étape voulu par le visiteur, la question suivante prend le focus (lecteurs d'écran)
+  // à chaque changement d'étape voulu par le visiteur, la question suivante prend le focus (lecteurs d'écran).
+  // Sur téléphone, elle peut se trouver au-dessus de l'écran ou sous le menu : on remonte alors en haut du formulaire.
   useEffect(() => {
-    if (aBouge.current) questions.current[etape]?.focus({ preventScroll: true })
+    if (!aBouge.current) return
+    const question = questions.current[etape]
+    question.focus({ preventScroll: true })
+    const menu = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    if (question.getBoundingClientRect().top < menu) formulaire.current.scrollIntoView({ block: 'start' })
   }, [etape])
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function Contact() {
   const aller = (n) => { aBouge.current = true; setEtape(n) }
   // un choix fait à la souris ou au doigt (même déjà coché) fait avancer tout seul ; au clavier (flèches), on reste sur place
   const avancerAuDoigt = (suivante) => {
-    if (viaPointeur.current) { viaPointeur.current = false; setTimeout(() => aller(suivante), 260) }
+    if (viaPointeur.current && !enBloc.current) { viaPointeur.current = false; setTimeout(() => aller(suivante), 260) }
   }
 
   const envoyer = async (e) => {

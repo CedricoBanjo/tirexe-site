@@ -83,8 +83,9 @@ function slugify(str) {
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
-    .replace(/\s+/g, '-')
+    .replace(/[\s-]+/g, '-')
     .slice(0, 80)
+    .replace(/^-|-$/g, '')
 }
 
 function getTodayISO() {
