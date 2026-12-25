@@ -1,3 +1,4 @@
+import Lien from './Lien'
 import { EMAIL } from '../lib/site'
 import { SERVICES } from '../lib/services'
 import { typo } from '../lib/typo'
@@ -11,7 +12,7 @@ const [controle, applications, automatisation, donnees] = SERVICES
 const QUESTIONS = [
   {
     q: 'Quels types de projets prenez-vous en charge ?',
-    r: <>Quatre familles de besoins, chacune détaillée sur sa page&nbsp;: le <a href={`/services/${controle.slug}`}>contrôle et la vérification de données</a>, les <a href={`/services/${applications.slug}`}>applications Excel sur mesure</a>, l&apos;<a href={`/services/${automatisation.slug}`}>automatisation du reporting</a> et les <a href={`/services/${donnees.slug}`}>bases Access et SQL</a> reliées à Excel.</>,
+    r: <>Quatre familles de besoins, chacune détaillée sur sa page&nbsp;: le <Lien href={`/services/${controle.slug}`}>contrôle et la vérification de données</Lien>, les <Lien href={`/services/${applications.slug}`}>applications Excel sur mesure</Lien>, l&apos;<Lien href={`/services/${automatisation.slug}`}>automatisation du reporting</Lien> et les <Lien href={`/services/${donnees.slug}`}>bases Access et SQL</Lien> reliées à Excel.</>,
   },
   {
     q: 'Comment se passe une mission en régie ?',
@@ -31,7 +32,7 @@ const QUESTIONS = [
   },
   {
     q: 'Avec quels outils travaillez-vous ?',
-    r: <>VBA Excel, Excel avancé, Power Query, Word et PowerPoint, Outlook VBA, Access et SQL. Je choisis la technologie adaptée à chaque besoin, et je sais les combiner. Le détail est dans la partie <a href="#outils">Outils &amp; technologies</a>.</>,
+    r: <>VBA Excel, Excel avancé, Power Query, Word et PowerPoint, Outlook VBA, Access et SQL. Je choisis la technologie adaptée à chaque besoin, et je sais les combiner. Le détail est plus haut, dans <a href="#outils">Maîtrise complète de l&apos;écosystème Office</a>.</>,
   },
   {
     q: 'Dans quels secteurs intervenez-vous ?',

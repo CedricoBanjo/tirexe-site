@@ -1,3 +1,4 @@
+import Lien from './Lien'
 import { getAllArticles } from '../lib/blog'
 import CarteArticle from './CarteArticle'
 import Fleche from './Fleche'
@@ -16,7 +17,7 @@ export default function RecentArticles() {
             <h2 className="sec-h">Derniers articles</h2>
             <p className="sec-sub">Tutoriels VBA Excel, bonnes pratiques et conseils pour vos projets.</p>
           </div>
-          <a href="/blog" className="btn btn-second">Tous les articles <Fleche /></a>
+          <Lien href="/blog" className="btn btn-second">Tous les articles <Fleche /></Lien>
         </header>
         <ul className="articles-grille">
           {articles.map((article, i) => (

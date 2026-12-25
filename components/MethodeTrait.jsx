@@ -1,10 +1,12 @@
 'use client'
 // Méthode : à chaque étape, un dessin au trait fin se trace à côté du texte (même style que le logo du haut).
+// Sur ordinateur, une grande scène collée à l'écran change de dessin à chaque étape (MethodeTrait, par défaut) ;
+// sur tablette et téléphone, chaque étape porte son propre petit dessin (DessinEtape), tracé quand elle arrive à l'écran.
 // 1 deux bulles de discussion ; 2 le devis (une feuille, des lignes, une signature d'or) ;
 // 3 la case cochée avec l'étoile d'or du logo. Trois points en bas montrent où l'on en est.
 // .boucle : les petites animations en boucle s'arrêtent quand le dessin n'est pas à l'écran (components/Effets.jsx).
 import { useRef } from 'react'
-import { useEtape } from './useEtape'
+import { useEtape, useVu } from './useEtape'
 
 const ETOILE = 'M0 -34 C3 -12 12 -3 34 0 C12 3 3 12 0 34 C-3 12 -12 3 -34 0 C-12 -3 -3 -12 0 -34 Z'
 
@@ -40,6 +42,17 @@ const DESSINS = [
     <g transform="translate(318 168) scale(.36)"><path d={ETOILE} className="mt-etoile" style={{ '--n': 4 }} /></g>
   </>,
 ]
+
+// le petit dessin d'une étape (tablette et téléphone ; masqué sur ordinateur, voir .methode-mini)
+export function DessinEtape({ n }) {
+  const ref = useRef(null)
+  const vu = useVu(ref, 0.5)
+  return (
+    <span ref={ref} className="methode-mini" aria-hidden="true">
+      <svg viewBox="50 50 300 300" focusable="false"><g className={`mt-dessin${vu ? ' est-active' : ''}`}>{DESSINS[n]}</g></svg>
+    </span>
+  )
+}
 
 export default function MethodeTrait() {
   const ref = useRef(null)

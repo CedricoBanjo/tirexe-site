@@ -3,6 +3,7 @@
 // de l'accueil (ou après un premier défilement sur les autres pages). Elle s'efface quand le formulaire de
 // contact ou le pied de page arrivent à l'écran. Masquée sur ordinateur (voir .cta-mobile dans globals.css).
 import { useEffect, useState } from 'react'
+import Lien from './Lien'
 import Fleche from './Fleche'
 
 export default function CtaMobile() {
@@ -35,7 +36,7 @@ export default function CtaMobile() {
 
   return (
     <div className="cta-mobile" data-visible={visible ? 'oui' : 'non'} inert={!visible}>
-      <a href="/#contact" className="btn btn-principal btn-grand">Discutons de votre projet <Fleche /></a>
+      <Lien href="/#contact" className="btn btn-principal btn-grand">Discutons de votre projet <Fleche /></Lien>
     </div>
   )
 }
