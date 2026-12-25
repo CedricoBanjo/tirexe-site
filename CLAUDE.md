@@ -18,7 +18,8 @@ Commence ta première réponse par ce rappel, en deux lignes :
 - Cédric ne raconte pas ses missions : pas de cas concrets, et aucun texte (articles du robot compris) ne dit ce qu'il aurait fait, vu ou mesuré en mission. Il fait généralement des missions longues ; son tarif est sur devis.
 - Cédric ne fait plus de facturation (réforme de la facturation électronique) : aucune offre ni aucun article sur des outils de facturation.
 - Outils gratuits. Aucun secret affiché ni écrit : la clé Anthropic du robot est dans les secrets GitHub. Le dépôt est public : rien de personnel ni de sensible dans les fichiers.
-- Vérifie avant de dire que c'est fait : `npm run build`, captures ordinateur et téléphone (Playwright), Lighthouse.
+- Vérifie avant de dire que c'est fait : `npm run build` puis `npm test` (ici avec `CHROME=/opt/pw-browsers/chromium`), captures ordinateur et téléphone (Playwright), Lighthouse. GitHub refait ces tests sur chaque PR (`verifications.yml`).
+- Le navigateur bloque tout ce qui vient d'un autre site (politique de contenu dans `next.config.js`) : un nouveau service extérieur s'y ajoute, et se déclare dans la page légale.
 - Fluidité : on n'anime que l'opacité et le déplacement, jamais de flou ni la taille d'un bloc. Une animation en boucle va dans un bloc `.boucle` (en pause hors écran) ; dans un dessin SVG, elle s'arrête après quelques tours. Pas de `scroll-behavior: smooth` fixe sur `html` : `Effets.jsx` l'active après le chargement (sinon une arrivée sur `/#contact` déroule toute la page). Le formulaire de contact s'affiche pas à pas dès le premier affichage (sans JavaScript : style `SANS_JS`).
 
 ## Économiser les jetons
@@ -30,5 +31,6 @@ Commence ta première réponse par ce rappel, en deux lignes :
 - Styles (CSS pur) : `app/globals.css` est le sommaire ordonné des morceaux de `app/styles/` (jetons dans `base.css`, téléphone dans `ecrans.css`) ; n'ouvre que le morceau utile.
 - Services : textes dans `lib/services.js`, page `app/services/[slug]/page.jsx` ; FAQ de l'accueil : `components/Faq.jsx`.
 - Blog : `app/blog/`, `lib/blog.js`, articles dans `content/blog/` (champs facultatifs `updated` : date de mise à jour ; `service` : le service lié, sinon déduit de l'adresse) ; liens entre articles et services : `lib/maillage.js`. Sujets du robot : liste `PROCHAINS_SUJETS` de `scripts/generate-article.js`, chacun rattaché à un service et à une requête Google visée (elle donne l'adresse de l'article et le début de son titre) ; pas de tutoriel de formule seul. Chaque article fait un lien vers son service et vers 1 ou 2 articles proches (le robot retire tout autre lien), et écrit les fonctions Excel en français (SI, NBVAL, JOINDRE.TEXTE…).
-- Contact (Formspree, formulaire en 3 étapes ; `?besoin=<service>` dans l'adresse préremplit le besoin) : `components/Contact.jsx` ; page légale : `app/mentions-legales/page.jsx` ; plan du site : `app/sitemap.js`.
+- Contact (Formspree, formulaire en 3 étapes ; `?besoin=<service>` dans l'adresse préremplit le besoin) : `components/Contact.jsx`, envoi et erreurs dans `lib/formulaire.js` ; page légale : `app/mentions-legales/page.jsx` ; plan du site : `app/sitemap.js`.
+- Tests : `tests/`. Surveillance du site en ligne chaque matin (`surveillance.yml`, `scripts/verifier-site.mjs`) et tickets d'alerte (`scripts/alerte.sh`).
 - Code coloré (VBA, formules) des articles et de l'accueil : `lib/coloration.jsx` ; sommaire des articles : `app/blog/[slug]/page.jsx`.

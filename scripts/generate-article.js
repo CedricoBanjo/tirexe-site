@@ -185,8 +185,9 @@ function sansGuillemets(texte) {
 }
 
 // La clé est lue dans ANTHROPIC_API_KEY (secret GitHub). En cas de surcharge passagère
-// de l'API, le SDK officiel réessaie tout seul.
-const client = new Anthropic({ maxRetries: 4 })
+// de l'API, le SDK officiel réessaie tout seul. Un article s'écrit en une minute environ :
+// au bout de 4 minutes sans réponse, on abandonne l'essai (le workflow coupe tout à 20 minutes).
+const client = new Anthropic({ maxRetries: 3, timeout: 4 * 60 * 1000 })
 
 async function demanderClaude(prompt, { maxTokens = 16000, effort = 'medium' } = {}) {
   const reponse = await client.beta.messages.create({
@@ -410,6 +411,8 @@ async function main() {
   ].join('\n')
 
   fs.writeFileSync(outputPath, markdown, 'utf8')
+  // Pour les étapes suivantes : contrôle de l'article, puis vérification qu'il est bien en ligne
+  noterSortie(`slug=${slug}`)
   console.log(`Article genere : ${outputPath} (${nbMots} mots)`)
   avertissements.forEach(a => console.log(`Attention : ${a}`))
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -435,4 +438,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { lundiDeLaSemaine, articleDeLaSemaine, causeEnClair, garderLiensAutorises, main, client }
+module.exports = { PROCHAINS_SUJETS, slugify, dejaTraite, lundiDeLaSemaine, articleDeLaSemaine, causeEnClair, garderLiensAutorises, main, client }

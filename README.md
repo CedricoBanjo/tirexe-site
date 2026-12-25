@@ -19,7 +19,9 @@ Claude fait un bilan, puis propose les améliorations par étapes, chacune avec 
 ### 1. Préparer le formulaire de contact
 1. Créer un compte gratuit sur [formspree.io](https://formspree.io)
 2. Créer un nouveau formulaire → copier l'ID
-3. Dans `components/Contact.jsx`, remplacer `VOTRE_ID_FORMSPREE` par ton ID
+3. Dans `lib/formulaire.js`, mettre cet ID à la fin de `FORMSPREE_URL`
+
+La version gratuite de Formspree accepte 50 messages par mois et prévient par e-mail quand on s'en approche.
 
 ### 2. Ajouter le logo
 - Copier `logo.png` (fond transparent) dans le dossier `public/`
@@ -56,17 +58,24 @@ npm run dev
 # → http://localhost:3000
 ```
 
+## Contrôles automatiques
+- **À chaque changement** (`.github/workflows/verifications.yml`) : le site est construit puis testé (`npm run build`, `npm test`). Les tests couvrent le formulaire de contact dans un vrai navigateur, les liens de toutes les pages, les articles et le robot du blog. Rien n'est envoyé ni dépensé : Formspree et Anthropic sont simulés.
+- **Chaque matin** (`.github/workflows/surveillance.yml`) : les pages de tirexe.com répondent, le formulaire est ouvert chez Formspree, le robot publie, aucune faille grave n'est connue. En cas de problème, un ticket GitHub t'est assigné (donc un e-mail), une seule fois ; il se ferme tout seul quand c'est réglé.
+- Pour lancer les tests ailleurs que sur GitHub : `CHROME=/chemin/vers/chrome npm test`.
+
 ## Blog automatisé
 
 ### Configuration
 1. Dans GitHub → Settings → Secrets → Actions, ajouter :
    - `ANTHROPIC_API_KEY` : ta clé API Anthropic
 
-2. Le workflow `.github/workflows/generate-blog.yml` tourne automatiquement chaque lundi à 7h (Paris), et repasse le mardi à la même heure pour rattraper un lundi raté (s'il trouve l'article de la semaine, il ne fait rien). Il écrit l'article avec Claude Opus 5.5 (`scripts/generate-article.js`).
+2. Le workflow `.github/workflows/generate-blog.yml` tourne automatiquement chaque lundi (prévu vers 6h20 l'hiver, mais GitHub le lance souvent avec plusieurs heures de retard), et repasse le mardi pour rattraper un lundi raté (s'il trouve l'article de la semaine, il ne fait rien). Il écrit l'article avec Claude Opus 5.5 (`scripts/generate-article.js`).
 
 3. Pour tester manuellement : GitHub → Actions → "Générer article blog" → Run workflow (lancé à la main, il publie toujours un article)
 
-4. Si le robot échoue ou ne publie rien, il ouvre un ticket GitHub qui t'est assigné : tu reçois un e-mail qui donne la cause en clair (plafond de dépense Anthropic atteint, clé refusée, service surchargé…). Le ticket se ferme tout seul au prochain article publié.
+4. Avant de publier, il contrôle l'article et construit le site avec ; après, il vérifie que l'article est bien en ligne. Un article écrit mais refusé est gardé 90 jours dans GitHub (page du passage, fichier « article-non-publie »).
+
+5. Si le robot échoue ou ne publie rien, il ouvre un ticket GitHub qui t'est assigné : tu reçois un e-mail qui donne la cause en clair (plafond de dépense Anthropic atteint, clé refusée, service surchargé…). Le ticket se ferme tout seul au prochain article publié.
 
 ### Ajouter des sujets
 Dans `scripts/generate-article.js`, ajoute tes sujets dans le tableau `PROCHAINS_SUJETS` : le sujet, le service lié et la recherche Google visée. Le robot prend le premier sujet de la liste qui n'a pas encore d'article ; quand la liste est épuisée, Claude propose lui-même un nouveau sujet. Les consignes d'écriture lui interdisent d'inventer des chiffres ou de raconter des missions.
