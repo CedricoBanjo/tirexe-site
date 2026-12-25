@@ -1,4 +1,4 @@
-// Petites illustrations des 4 expertises (SVG légers, décoratifs). Elles s'animent une fois quand la carte
+// Petites illustrations des expertises (accueil et pages services) (SVG légers, décoratifs). Elles s'animent une fois quand la carte
 // apparaît, puis au survol (voir « ILLUSTRATIONS » dans globals.css). « Réduire les animations » : immobiles.
 
 // Contrôle de données : un tableau parcouru ligne à ligne ; chaque ligne reçoit son verdict
@@ -105,9 +105,40 @@ function Donnees() {
   )
 }
 
+// Reprise de macros : dans le code, la ligne qui pose problème est repérée, puis remplacée par une ligne saine
+function Reprise() {
+  return (
+    <svg className="illus illus-reprise" viewBox="0 0 360 180" aria-hidden="true" focusable="false">
+      <rect className="i-carte" x="56" y="14" width="248" height="152" rx="12" />
+      <path className="i-doux" d="M57 26a11 11 0 0 1 11-11h224a11 11 0 0 1 11 11v9H57z" />
+      {[71, 83, 95].map(x => <circle key={x} className="i-texte-fonce" cx={x} cy="25" r="3.5" />)}
+      <rect className="i-texte-fonce" x="152" y="22" width="56" height="6" rx="3" />
+      <path className="i-ligne" d="M84 35v130" />
+      {[49, 70, 91, 112, 133, 152].map(y => <rect key={y} className="i-texte" x="67" y={y - 2.5} width="9" height="5" rx="2.5" />)}
+      <rect className="i-texte-fonce" x="96" y="46" width="72" height="6" rx="3" />
+      <rect className="i-texte" x="110" y="67" width="96" height="6" rx="3" />
+      <g className="i-verdict" style={{ '--k': 0 }}>
+        <rect className="i-or-pale" x="90" y="81" width="204" height="20" rx="6" />
+        <rect className="i-or" x="110" y="88" width="112" height="6" rx="3" />
+        <path className="i-or" d="M279 84.5l8 14h-16z" />
+        <path className="i-trait-encre" d="M279 89.5v3.600M279 95.8v.2" />
+      </g>
+      <g className="i-verdict" style={{ '--k': 2 }}>
+        <rect className="i-doux" x="90" y="103" width="204" height="20" rx="6" />
+        <circle className="i-vert" cx="279" cy="113" r="7.5" />
+        <path className="i-trait-encre" d="M275.8 113.300l2.2 2.2 4.3-4.5" />
+      </g>
+      <rect className="i-vert i-saisie-verte" style={{ '--k': 2 }} x="110" y="110" width="84" height="6" rx="3" />
+      <rect className="i-texte" x="110" y="130" width="78" height="6" rx="3" />
+      <rect className="i-texte-fonce" x="96" y="149" width="52" height="6" rx="3" />
+    </svg>
+  )
+}
+
 export const ILLUSTRATIONS = {
   'controle-donnees-excel-vba': Controle,
   'application-excel-sur-mesure': Application,
   'automatisation-reporting-excel': Reporting,
   'access-sql-excel-vba': Donnees,
+  'reprise-macros-vba': Reprise,
 }
