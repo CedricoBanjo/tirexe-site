@@ -3,13 +3,13 @@
    ========================================================================== */
 .methode-grille { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: 'etapes scene'; gap: 56px; align-items: start; }
 .methode-scene {
-  grid-area: scene; position: sticky; top: calc(50vh - 230px); height: 460px; overflow: hidden;
+  grid-area: scene; position: sticky; top: calc(50vh - 190px); height: 440px; overflow: hidden;
   border: 1px solid var(--trait); border-radius: var(--r-xl);
   background: radial-gradient(70% 70% at 50% 45%, #fff 0%, #F8FAF4 60%, var(--fond-2) 100%);
 }
-.methode-etapes { grid-area: etapes; list-style: none; display: flex; flex-direction: column; gap: 14px; padding: 10vh 0 4vh; }
+.methode-etapes { grid-area: etapes; list-style: none; display: flex; flex-direction: column; gap: 14px; }
 .methode-etape {
-  display: flex; flex-direction: column; justify-content: center; min-height: 38vh; padding: 34px 34px 36px;
+  display: flex; flex-direction: column; justify-content: center; min-height: clamp(230px, 32vh, 320px); padding: 30px 34px 32px;
   border: 1px solid transparent; border-radius: var(--r-l);
   transition: background var(--moyen), border-color var(--moyen), box-shadow var(--moyen);
 }
@@ -20,6 +20,8 @@
 .methode-etape.est-active .methode-titre { color: var(--encre); }
 .methode-texte { margin-top: 12px; max-width: 460px; font-size: 18px; line-height: 1.65; color: var(--gris); }
 .methode-fin { margin-top: 48px; text-align: center; }
+/* le petit dessin de chaque étape : tablette et téléphone seulement (app/styles/ecrans.css) */
+.methode-mini { display: none; }
 /* à côté des étapes, un dessin au trait fin par étape (components/MethodeTrait.jsx) ; décoratif */
 .methode-trait { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
 .mt-svg { position: relative; width: min(80%, 380px); height: auto; overflow: visible; }
@@ -65,6 +67,8 @@
 .fenetre-code-etat { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--vert-pale); color: var(--vert-texte); font-weight: 700; }
 .fenetre-code-pre { margin: 0; padding: 20px 22px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.75; color: var(--encre); tab-size: 4; }
 .fenetre-code-pre:focus-visible { outline-offset: -3px; }
+.code-repli { position: relative; }
+.code-repli-bouton { display: none; }
 .fenetre-code-legende { padding: 14px 22px 18px; border-top: 1px solid var(--trait); font-size: 14.5px; line-height: 1.6; color: var(--gris); }
 .outils { margin-top: 80px; }
 .outils-titre { font-size: clamp(24px, 2.4vw, 32px); font-weight: 780; line-height: 1.15; letter-spacing: -.03em; color: var(--encre); }
@@ -88,7 +92,7 @@
 /* ============================================================================
    LE MOT DE CÉDRIC : les mots s'encrent un à un au défilement
    ========================================================================== */
-.citation { padding: 136px 0; }
+.citation { padding: 112px 0 64px; }
 .citation-figure { max-width: 1060px; margin: 0 auto; }
 .citation-texte p { font-size: clamp(30px, 4.3vw, 58px); font-weight: 760; line-height: 1.12; letter-spacing: -.04em; color: var(--encre); text-wrap: balance; }
 .citation-texte p::before { content: '“'; display: block; height: .62em; margin-bottom: .1em; font-size: 1.6em; line-height: 1; color: var(--or); }

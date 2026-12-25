@@ -1,3 +1,4 @@
+import Lien from './Lien'
 import { SERVICES } from '../lib/services'
 import { ILLUSTRATIONS } from './Illustrations'
 import Fleche from './Fleche'
@@ -22,7 +23,7 @@ export default function Expertise() {
                 <div className="carte-corps">
                   <p className="carte-num">0{i + 1} · {s.etiquette}</p>
                   {/* le lien du titre couvre toute la carte (voir .carte-lien dans globals.css) */}
-                  <h3 className="carte-titre"><a href={`/services/${s.slug}`} className="carte-lien">{s.titreCarte}</a></h3>
+                  <h3 className="carte-titre"><Lien href={`/services/${s.slug}`} className="carte-lien">{s.titreCarte}</Lien></h3>
                   <p className="carte-texte">{s.resumeCarte}</p>
                   <p className="carte-mots">{s.tags.join(' · ')}</p>
                   <span className="carte-plus" aria-hidden="true">Découvrir <Fleche /></span>

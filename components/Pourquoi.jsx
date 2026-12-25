@@ -1,6 +1,7 @@
 // Pourquoi Tirexe : les quatre raisons du premier site, un exemple de code VBA écrit
 // comme Cédric l'écrit, et les outils maîtrisés. L'exemple est un cas type, pas une mission réelle.
 import { colorerVBA } from '../lib/coloration'
+import CodeRepliable from './CodeRepliable'
 
 const RAISONS = [
   ["Vous m'avez en direct", "De la première discussion à la livraison finale — c'est moi, sans relai ni intermédiaire.",
@@ -79,7 +80,7 @@ export default function Pourquoi() {
               <span className="fenetre-code-nom">Controles.bas</span>
               <span className="fenetre-code-etat">VBA</span>
             </div>
-            <pre className="fenetre-code-pre" tabIndex={0} aria-label="Exemple de code VBA : lister les doublons d'une colonne"><code>{colorerVBA(EXEMPLE)}</code></pre>
+            <CodeRepliable etiquette="Exemple de code VBA : lister les doublons d'une colonne">{colorerVBA(EXEMPLE)}</CodeRepliable>
             <figcaption className="fenetre-code-legende">
               Exemple type&nbsp;: une seule lecture de la feuille, un dictionnaire, et les cellules en erreur écartées.
               Rapide sur de gros volumes.

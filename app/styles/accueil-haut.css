@@ -20,7 +20,7 @@
 .point-vivant { position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--vert); }
 .point-vivant::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--vert); opacity: 0; animation: pulsation 2.4s ease-out infinite; }
 @keyframes pulsation { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
-.hero-titre { margin-top: 26px; font-size: clamp(38px, 6vw, 84px); font-weight: 780; line-height: 1.1; letter-spacing: -.045em; color: var(--encre); text-wrap: balance; }
+.hero-titre { margin-top: 26px; word-spacing: .04em; font-size: clamp(38px, 6vw, 84px); font-weight: 780; line-height: 1.1; letter-spacing: -.045em; color: var(--encre); text-wrap: balance; }
 .hero-ligne { display: block; }
 .mot { display: inline-block; }
 .hero-accent { position: relative; z-index: 0; font-style: normal; color: var(--vert-grand); }
@@ -98,9 +98,9 @@
 /* ============================================================================
    EXPERTISES : grille « bento » de 4 cartes illustrées
    ========================================================================== */
-.bento { list-style: none; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-.bento-1 { grid-column: span 7; } .bento-2 { grid-column: span 5; }
-.bento-3 { grid-column: span 5; } .bento-4 { grid-column: span 7; }
+.bento { list-style: none; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 16px; }
+.bento-1, .bento-4 { grid-column: span 13; }
+.bento-2, .bento-3 { grid-column: span 11; }
 .carte {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   background: var(--fond-2); border: 1px solid var(--trait); border-radius: var(--r-l);
@@ -121,7 +121,7 @@
 .carte-lien:focus-visible { outline: none; }
 .carte-lien:focus-visible::after { outline: 3px solid var(--vert-texte); outline-offset: -3px; }
 .carte-texte { flex: 1; font-size: 16px; line-height: 1.65; color: var(--gris); }
-.carte-mots { margin-top: 16px; font-size: 13.5px; font-weight: 650; line-height: 1.6; color: var(--vert-texte); }
+.carte-mots { margin-top: 16px; text-wrap: balance; font-size: 13.5px; font-weight: 650; line-height: 1.6; color: var(--vert-texte); }
 .carte-plus { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 800; color: var(--encre); }
 .carte:hover .carte-plus .fleche { transform: translateX(4px); }
 .carte-plus .fleche { transition: transform var(--moyen) var(--doux); }

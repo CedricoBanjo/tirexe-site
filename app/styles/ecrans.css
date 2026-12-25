@@ -2,7 +2,8 @@
    TABLETTE ET TÉLÉPHONE
    ========================================================================== */
 @media (max-width: 1100px) {
-  .bento-1, .bento-2, .bento-3, .bento-4 { grid-column: span 6; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento-1, .bento-2, .bento-3, .bento-4 { grid-column: auto; }
   .pied-haut { grid-template-columns: 1fr 1fr; }
   .outils-liste { grid-template-columns: 1fr 1fr; }
   .pourquoi-grille { gap: 48px; }
@@ -16,12 +17,14 @@
   .nav-liens { display: none; }
   .nav-burger { display: inline-flex; }
   .nav-mobile:not([hidden]) { display: block; max-height: calc(100vh - 64px); overflow-y: auto; background: var(--fond); border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
-  .nav-mobile ul { list-style: none; padding: 6px 20px 14px; }
+  .nav-mobile ul { list-style: none; padding: 6px 20px 10px; }
   .nav-mobile a { display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid var(--trait); font-size: 18px; font-weight: 750; color: var(--encre); text-decoration: none; }
   .nav-mobile li:last-child a { border-bottom: none; }
+  .nav-mobile a[aria-current] { color: var(--vert-texte); }
+  .nav-mobile .btn { width: calc(100% - 40px); margin: 0 20px 20px; border-bottom: none; font-size: 17px; }
   .wrap { padding: 0 20px; }
-  .section { padding: 88px 0; }
-  .sec-tete { margin-bottom: 40px; }
+  .section { padding: 76px 0; }
+  .sec-tete { margin-bottom: 32px; }
   .sec-tete-ligne { flex-direction: column; align-items: flex-start; }
   .sec-sub { font-size: 17.5px; }
   .hero { margin-top: 4px; }
@@ -33,9 +36,9 @@
   .hero-reperes { gap: 8px; margin-top: 22px; }
   .hero-reperes li { padding: 8px 14px; gap: 10px; font-size: 13.5px; }
   .hero-reperes strong { font-size: 15.5px; }
-  .hero-scene { height: 170px; margin-top: 8px; }
+  .hero-scene { height: clamp(150px, 34vw, 250px); margin-top: 8px; }
   .hero-scene::before { background-size: 26px 26px; }
-  .logo-trait { width: 88%; }
+  .logo-trait { width: min(88%, 600px); }
   .secteurs { padding: 52px 0 8px; }
   .secteurs-titre { font-size: 13px; }
   .secteurs-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
@@ -43,23 +46,30 @@
   .secteur-ico { width: 38px; height: 38px; border-radius: 12px; }
   .secteur-ico svg { width: 19px; height: 19px; }
   .secteur-nom { font-size: 15px; }
-  .methode-grille { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'scene' 'etapes'; gap: 0; }
-  .methode-scene { top: 72px; z-index: 2; height: 34vh; min-height: 220px; max-height: 320px; border-radius: var(--r-l); box-shadow: 0 10px 24px -14px rgba(15,19,14,.25); }
-  .methode-etapes { gap: 10px; padding: 24px 0 8vh; }
-  .methode-etape { min-height: 46vh; padding: 26px 22px; }
-  .methode-texte { font-size: 17px; }
-  .mt-svg { position: absolute; inset: 6px 0 30px; margin: auto; width: auto; height: calc(100% - 36px); max-width: 100%; }
-  .mt-reperes { bottom: 10px; }
+  /* la méthode : trois cartes courtes, chacune avec son petit dessin (pas de scène collée à l'écran) */
+  .methode-grille { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'etapes'; }
+  .methode-scene { display: none; }
+  .methode-etapes { gap: 12px; }
+  .methode-etape, .methode-etape.est-active { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 18px; min-height: 0; padding: 22px; background: var(--fond); border-color: var(--trait); box-shadow: none; }
+  .methode-num, .methode-etape.est-active .methode-num { width: 38px; height: 38px; font-size: 14px; background: var(--vert); border-color: var(--vert); color: var(--encre); }
+  .methode-titre { margin-top: 12px; color: var(--encre); }
+  .methode-texte { grid-column: 1 / -1; margin-top: 12px; max-width: none; font-size: 17px; line-height: 1.6; }
+  .methode-mini { display: block; grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 104px; height: 104px; border-radius: var(--r-m); background: var(--fond-2); }
+  .methode-mini svg { width: 100%; height: 100%; padding: 6px; }
+  .methode-mini .mt-trait { stroke-width: 8; }
+  .methode-mini .mt-trait.mt-epais { stroke-width: 12; }
+  /* la barre d'appel du bas porte déjà ce bouton */
+  .methode-fin { display: none; }
   .pourquoi-grille { grid-template-columns: minmax(0, 1fr); }
   .outils { margin-top: 56px; }
-  .citation { padding: 96px 0; }
+  .citation { padding: 80px 0 32px; }
   .articles-grille { grid-template-columns: 1fr 1fr; }
   .articles-grille > li:nth-child(3):last-child { grid-column: 1 / -1; }
   .faq-grille { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .faq-tete { position: static; }
   .faq-item summary { font-size: 17px; padding: 16px 18px; }
   .faq-reponse { padding: 0 18px 20px; }
-  .contact { padding: 88px 0; }
+  .contact { padding: 76px 0; }
   .contact-grille { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .form-boite { padding: 26px 20px; border-radius: var(--r-l); }
   .form-question { font-size: 23px; }
@@ -94,34 +104,62 @@
   .cta-mobile[data-visible="non"] { transform: translateY(150%); opacity: 0; pointer-events: none; }
   .cta-mobile .btn { width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 18px 36px -12px rgba(15,19,14,.45); }
 }
+@media (min-width: 641px) and (max-width: 900px) {
+  /* tablette : les 3 étapes côte à côte, le dessin au-dessus du texte */
+  .methode-etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .methode-etape, .methode-etape.est-active { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .methode-mini { grid-column: 1; grid-row: 1; width: 100%; height: 150px; margin-bottom: 18px; }
+  .methode-titre { font-size: 22px; }
+  .methode-texte { font-size: 16px; }
+}
 @media (max-width: 640px) {
   .btn { white-space: normal; text-align: center; }
-  .methode-fin .btn { width: 100%; }
-  .bento-1, .bento-2, .bento-3, .bento-4 { grid-column: 1 / -1; }
+  .bento { grid-template-columns: minmax(0, 1fr); }
   .carte-illus { height: 170px; }
   .carte-corps { padding: 24px 22px 26px; }
   .carte-titre { font-size: 22px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .btn-second { min-height: 52px; }
-  .outils-liste { grid-template-columns: minmax(0, 1fr); }
+  /* les outils : une seule carte, une ligne par outil (deux fois moins long à faire défiler) */
+  .outils-liste { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-m); }
+  .outil { gap: 3px 12px; padding: 15px 18px; background: none; border: none; border-radius: 0; }
+  .outil + .outil { border-top: 1px solid var(--trait); }
   .articles-grille { grid-template-columns: minmax(0, 1fr); }
   .carte-article, .carte-article-une { padding: 24px 22px; }
   .choix-grille { grid-template-columns: minmax(0, 1fr); }
   .champs-2 { grid-template-columns: minmax(0, 1fr); }
   .choix-carte { min-height: 56px; }
   .form-boutons .btn-principal { flex: 1; }
-  .pied-haut { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pied-haut { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 20px; }
+  .pied-marque, .pied-colonne:last-child { grid-column: 1 / -1; }
+  .pied-colonne a { min-height: 40px; line-height: 1.3; }
   .pied-bas { flex-direction: column; align-items: flex-start; }
   .fenetre-code-pre { padding: 16px; font-size: 12.5px; }
+  .code-repli:not(.est-entier) .fenetre-code-pre { max-height: 300px; overflow-y: hidden; }
+  .code-repli:not(.est-entier)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 52px; height: 90px; background: linear-gradient(rgba(255,255,255,0), var(--fond)); pointer-events: none; }
+  .code-repli-bouton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; background: none; border: none; border-top: 1px solid var(--trait); font-family: var(--police); font-size: 15px; font-weight: 750; color: var(--encre); cursor: pointer; }
+  .code-repli-bouton:focus-visible { outline-offset: -3px; }
   .raison { gap: 14px; }
   .article-corps .auteur { flex-direction: column; gap: 14px; padding: 22px; }
   .legal-carte { padding: 24px 20px; }
   .service-etapes li { padding: 74px 20px 20px; }
 }
+@media (max-width: 560px) {
+  /* les 3 repères du haut de page : une seule carte à 3 colonnes, au lieu de 3 pilules empilées */
+  .hero-reperes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; background: rgba(255,255,255,.85); border: 1px solid var(--trait-2); border-radius: var(--r-m); box-shadow: var(--ombre-1); }
+  .hero-reperes li { flex-direction: column; justify-content: center; gap: 3px; padding: 12px 4px; background: none; border: none; border-radius: 0; box-shadow: none; font-size: 12px; line-height: 1.3; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+  .hero-reperes li + li { border-left: 1px solid var(--trait-2); }
+  .hero-reperes li:first-child, .hero-reperes li:last-child { padding-left: 10px; padding-right: 10px; }
+  .hero-reperes strong { font-size: 15px; line-height: 1.2; white-space: nowrap; }
+  .hero-repere-sep { display: none; }
+}
 @media (max-width: 420px) {
   /* petits téléphones : pictogramme au-dessus du nom, pour que les mots longs tiennent */
   .secteur { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
   .secteur-nom { font-size: 14.5px; overflow-wrap: anywhere; }
+}
+@media (max-width: 350px) {
+  .hero-pastille { white-space: normal; }
 }
 @media (max-width: 380px) {
   .nav-actions .btn-petit { display: none; }

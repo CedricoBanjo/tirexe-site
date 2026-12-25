@@ -1,5 +1,8 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Lien from './Lien'
+import { usePathname } from 'next/navigation'
+import Fleche from './Fleche'
 
 // Menu court : 5 liens, et le bouton de contact toujours visible
 const LIENS = [
@@ -10,10 +13,32 @@ const LIENS = [
   ['/#faq', 'Questions'],
 ]
 
+// Sur l'accueil, la section qui traverse le milieu de l'écran (« /#methode », par exemple) ; sinon null.
+// Le menu la souligne d'un trait vert : le visiteur sait où il en est.
+function useSectionEnVue(surAccueil) {
+  const [section, setSection] = useState(null)
+  useEffect(() => {
+    setSection(null)
+    if (!surAccueil || !('IntersectionObserver' in window)) return
+    const enVue = new Set()
+    const io = new IntersectionObserver(entrees => {
+      for (const e of entrees) e.isIntersecting ? enVue.add(e.target) : enVue.delete(e.target)
+      const id = [...enVue].at(-1)?.id
+      setSection(!id ? null : id === 'blog' ? '/blog' : `/#${id}`)
+    }, { rootMargin: '-45% 0px -54% 0px' })
+    document.querySelectorAll('main > section').forEach(s => io.observe(s))
+    return () => io.disconnect()
+  }, [surAccueil])
+  return section
+}
+
 export default function Nav() {
+  const chemin = usePathname()
+  const barre = useRef(null)
   const [ouvert, setOuvert] = useState(false)
   // en haut de page, la barre est transparente ; dès qu'on descend, elle prend un fond et un filet
   const [defile, setDefile] = useState(false)
+  const section = useSectionEnVue(chemin === '/')
 
   useEffect(() => {
     const surDefilement = () => setDefile(window.scrollY > 8)
@@ -22,25 +47,39 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', surDefilement)
   }, [])
 
-  // Échap referme le menu du téléphone
+  // le menu du téléphone se ferme avec Échap (le bouton reprend le focus) ou en touchant la page à côté
   useEffect(() => {
     if (!ouvert) return
-    const surTouche = (e) => { if (e.key === 'Escape') setOuvert(false) }
+    const surTouche = (e) => {
+      if (e.key !== 'Escape') return
+      setOuvert(false)
+      barre.current?.querySelector('.nav-burger')?.focus()
+    }
+    const surAppui = (e) => { if (!barre.current?.contains(e.target)) setOuvert(false) }
     window.addEventListener('keydown', surTouche)
-    return () => window.removeEventListener('keydown', surTouche)
+    document.addEventListener('pointerdown', surAppui)
+    return () => { window.removeEventListener('keydown', surTouche); document.removeEventListener('pointerdown', surAppui) }
   }, [ouvert])
 
+  // la rubrique de la page affichée : le blog et ses articles, les pages services, ou la section de l'accueil
+  const actuel = (href) => {
+    if (href === '/blog' && chemin === '/blog') return 'page'
+    if (href === '/blog' && chemin.startsWith('/blog/')) return 'true'
+    if (href === '/#expertises' && chemin.startsWith('/services/')) return 'true'
+    return section === href ? 'location' : undefined
+  }
+
   return (
-    <nav aria-label="Navigation principale" className={`nav${defile || ouvert ? ' est-defile' : ''}`}>
+    <nav ref={barre} aria-label="Navigation principale" className={`nav${defile || ouvert ? ' est-defile' : ''}`}>
       <div className="nav-c">
-        <a href="/" className="nav-logo">
+        <Lien href="/" className="nav-logo">
           <img src="/logo-tirexe.svg" alt="Tirexe, retour à l'accueil" width="131" height="34" />
-        </a>
+        </Lien>
         <ul className="nav-liens">
-          {LIENS.map(([href, texte]) => <li key={href}><a href={href}>{texte}</a></li>)}
+          {LIENS.map(([href, texte]) => <li key={href}><Lien href={href} aria-current={actuel(href)}>{texte}</Lien></li>)}
         </ul>
         <div className="nav-actions">
-          <a href="/#contact" className="btn btn-principal btn-petit">Me contacter</a>
+          <Lien href="/#contact" className="btn btn-principal btn-petit">Me contacter</Lien>
           <button
             type="button"
             className="nav-burger"
@@ -58,10 +97,10 @@ export default function Nav() {
       <div id="menu-telephone" className="nav-mobile" hidden={!ouvert}>
         <ul>
           {LIENS.map(([href, texte]) => (
-            <li key={href}><a href={href} onClick={() => setOuvert(false)}>{texte}</a></li>
+            <li key={href}><Lien href={href} aria-current={actuel(href)} onClick={() => setOuvert(false)}>{texte}</Lien></li>
           ))}
-          <li><a href="/#contact" onClick={() => setOuvert(false)}>Contact</a></li>
         </ul>
+        <Lien href="/#contact" className="btn btn-principal btn-grand" onClick={() => setOuvert(false)}>Discutons de votre projet <Fleche /></Lien>
       </div>
     </nav>
   )
