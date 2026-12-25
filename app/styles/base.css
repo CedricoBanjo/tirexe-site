@@ -75,7 +75,7 @@ img, svg { display: block; max-width: 100%; }
    MISE EN PAGE ET TITRES DE SECTION
    ========================================================================== */
 .wrap { max-width: var(--largeur); margin: 0 auto; padding: 0 32px; }
-.section { padding: 128px 0; }
+.section { padding: clamp(96px, 8vw, 116px) 0; }
 /* section douce : une grande carte arrondie, presque bord à bord */
 .section-douce { margin: 0 var(--gouttiere); border-radius: var(--r-xl); background: var(--fond-2); }
 .sec-tete { max-width: 780px; margin-bottom: 56px; }
@@ -128,6 +128,9 @@ img, svg { display: block; max-width: 100%; }
 .nav-liens { display: flex; gap: 4px; list-style: none; }
 .nav-liens a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 650; color: var(--texte); text-decoration: none; transition: background var(--vite), color var(--vite); }
 .nav-liens a:hover { background: var(--fond-2); color: var(--encre); }
+/* la rubrique où l'on se trouve : un petit trait vert sous le mot */
+.nav-liens a[aria-current] { position: relative; color: var(--encre); }
+.nav-liens a[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 3px; background: var(--vert); }
 .nav-actions { display: flex; align-items: center; gap: 10px; }
 .nav-burger { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fond); color: var(--encre); border: 1px solid var(--trait-2); cursor: pointer; }
 .nav-mobile { display: none; }

@@ -1,8 +1,10 @@
+import Lien from './Lien'
 import { SERVICES } from '../lib/services'
 import { ILLUSTRATIONS } from './Illustrations'
 import Fleche from './Fleche'
 
-// Les 4 expertises, en grille « bento » : deux grandes cartes et deux plus étroites, en quinconce.
+// Les expertises, en grille « bento » : quatre cartes en quinconce (deux larges, deux plus étroites),
+// puis la reprise de macros existantes sur toute la largeur.
 // Chaque carte a son illustration animée et mène à la page du service (textes dans lib/services.js).
 export default function Expertise() {
   return (
@@ -22,9 +24,9 @@ export default function Expertise() {
                 <div className="carte-corps">
                   <p className="carte-num">0{i + 1} · {s.etiquette}</p>
                   {/* le lien du titre couvre toute la carte (voir .carte-lien dans globals.css) */}
-                  <h3 className="carte-titre"><a href={`/services/${s.slug}`} className="carte-lien">{s.titreCarte}</a></h3>
+                  <h3 className="carte-titre"><Lien href={`/services/${s.slug}`} className="carte-lien">{s.titreCarte}</Lien></h3>
                   <p className="carte-texte">{s.resumeCarte}</p>
-                  <p className="carte-mots">{s.tags.join(' · ')}</p>
+                  <p className="carte-mots">{s.tags.map(t => t.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</p>
                   <span className="carte-plus" aria-hidden="true">Découvrir <Fleche /></span>
                 </div>
               </li>

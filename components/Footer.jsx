@@ -1,3 +1,4 @@
+import Lien from './Lien'
 import { EMAIL, LINKEDIN_URL } from '../lib/site'
 import { SERVICES } from '../lib/services'
 import CtaMobile from './CtaMobile'
@@ -11,6 +12,9 @@ const PAGES = [
   ['/#contact', 'Contact'],
 ]
 
+// L'année se met à jour toute seule à chaque mise en ligne (au moins une par semaine, avec l'article du lundi)
+const ANNEE = new Date().getFullYear()
+
 export default function Footer() {
   return (
     <footer className="pied">
@@ -19,15 +23,15 @@ export default function Footer() {
           <div className="pied-marque">
             <img src="/logo-tirexe.svg" alt="Tirexe" width="131" height="34" loading="lazy" />
             <p>Consultant et développeur VBA Excel senior. Basé à Martigues, en régie dans toute la région PACA ou à distance partout en France.</p>
-            <a href="/#contact" className="btn btn-principal">Discutons de votre projet <Fleche /></a>
+            <Lien href="/#contact" className="btn btn-principal">Discutons de votre projet <Fleche /></Lien>
           </div>
           <nav className="pied-colonne" aria-label="Expertises">
             <p className="pied-titre">Expertises</p>
-            <ul>{SERVICES.map(s => <li key={s.slug}><a href={`/services/${s.slug}`}>{s.titreCourt}</a></li>)}</ul>
+            <ul>{SERVICES.map(s => <li key={s.slug}><Lien href={`/services/${s.slug}`}>{s.titreCourt}</Lien></li>)}</ul>
           </nav>
           <nav className="pied-colonne" aria-label="Le site">
             <p className="pied-titre">Le site</p>
-            <ul>{PAGES.map(([href, texte]) => <li key={href}><a href={href}>{texte}</a></li>)}</ul>
+            <ul>{PAGES.map(([href, texte]) => <li key={href}><Lien href={href}>{texte}</Lien></li>)}</ul>
           </nav>
           <div className="pied-colonne">
             <p className="pied-titre">Me joindre</p>
@@ -38,8 +42,8 @@ export default function Footer() {
           </div>
         </div>
         <div className="pied-bas">
-          <p>© 2026 Tirexe · Cédric Femminino · SIREN 883 193 054</p>
-          <a href="/mentions-legales">Mentions légales</a>
+          <p>© {ANNEE} Tirexe · Cédric Femminino · <span className="insecable">SIREN 883 193 054</span></p>
+          <Lien href="/mentions-legales">Mentions légales</Lien>
         </div>
       </div>
       <div className="pied-geant" aria-hidden="true">
