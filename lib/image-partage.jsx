@@ -9,17 +9,14 @@ import { ETOILE, GRIFFES } from '../components/logoMorceaux'
 
 export const TAILLE = { width: 1200, height: 630 }
 
-// Police Manrope (celle du site), en TTF, téléchargée une fois par construction.
-// Si le téléchargement échoue, l'image utilise la police par défaut au lieu de bloquer le site.
+// Police Manrope (celle du site), rangée dans lib/polices : la construction du site ne dépend d'aucun autre site
 let polices
 function chargerPolices() {
   if (!polices) {
-    polices = Promise.all([600, 800].map(async weight => {
-      const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Manrope:wght@${weight}`, { headers: { 'User-Agent': 'Mozilla/4.0' } })).text()
-      const url = css.match(/src: url\((.+?)\) format\('(?:truetype|opentype)'\)/)?.[1]
-      if (!url) throw new Error('police introuvable')
-      return { name: 'Manrope', data: await (await fetch(url)).arrayBuffer(), weight, style: 'normal' }
-    })).catch(() => [])
+    polices = [
+      { name: 'Manrope', weight: 600, data: fs.readFileSync(path.join(process.cwd(), 'lib/polices/Manrope-600.ttf')) },
+      { name: 'Manrope', weight: 800, data: fs.readFileSync(path.join(process.cwd(), 'lib/polices/Manrope-800.ttf')) },
+    ]
   }
   return polices
 }
@@ -28,7 +25,7 @@ const enImage = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString(
 
 let logo
 function chargerLogo() {
-  if (!logo) logo = enImage(fs.readFileSync(path.join(process.cwd(), 'public', 'logo-tirexe.svg'), 'utf8'))
+  if (!logo) logo = enImage(fs.readFileSync(path.join(process.cwd(), 'public/logo-tirexe.svg')))
   return logo
 }
 
@@ -122,6 +119,6 @@ export async function imagePartage({ titre, etiquette, service, sous }) {
         </div>
       </div>
     ),
-    { ...TAILLE, fonts: await chargerPolices() }
+    { ...TAILLE, fonts: chargerPolices() }
   )
 }
