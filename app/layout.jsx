@@ -1,12 +1,13 @@
 import './globals.css'
-import { Manrope } from 'next/font/google'
+import localFont from 'next/font/local'
 import Effets from '../components/Effets'
 import { SITE_URL, IMAGE_PARTAGE, DONNEES_SITE, jsonLd } from '../lib/seo'
 
-// Police servie par le site lui-même (téléchargée une fois à la construction) :
-// aucun appel à Google Fonts depuis le navigateur des visiteurs, et pas de blocage de l'affichage.
-const manrope = Manrope({
-  subsets: ['latin'],
+// Police Manrope, rangée dans lib/polices (licence libre OFL) et servie par le site lui-même : aucun appel à
+// Google Fonts, ni depuis le navigateur des visiteurs, ni pendant la construction du site.
+const manrope = localFont({
+  src: '../lib/polices/Manrope-latin.woff2',
+  weight: '200 800',
   display: 'swap',
   variable: '--font-manrope',
 })
@@ -48,7 +49,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={manrope.variable} data-scroll-behavior="smooth">
       <head>
-        <link rel="icon" href="/favicon.ico" />
+        {/* anciens navigateurs et Google ; les autres prennent app/icon.svg et app/apple-icon.jsx */}
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(DONNEES_SITE)} />
       </head>
       <body>

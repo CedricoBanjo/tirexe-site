@@ -42,7 +42,7 @@ L'absence de tests ou de documentation fait baisser le montant, puis se paie à 
 
 **Le forfait** fixe un résultat et un montant. Il convient quand le besoin est écrit, limité et stable. Toute demande nouvelle fait l'objet d'un avenant, ce qui est normal : c'est la contrepartie d'un prix ferme.
 
-**La régie** fixe un temps de présence. Elle convient quand le besoin évolue, quand il y a plusieurs outils à faire vivre, ou quand le consultant doit travailler au milieu des équipes. Le suivi se fait par priorités : on voit chaque semaine ce qui avance, et on réoriente.
+**La régie** fixe un temps de présence. Elle convient quand le besoin évolue, quand il y a plusieurs outils à faire vivre, ou quand le consultant doit travailler au milieu des équipes. Le suivi se fait par priorités : on voit chaque semaine ce qui avance, et on réoriente. Elle peut se faire sur site, à distance, ou en mélangeant les deux : ma [zone d'intervention](/consultant-vba-excel-marseille) détaille ces possibilités.
 
 Une question aide à trancher : pouvez-vous décrire aujourd'hui, par écrit, le résultat attendu ? Si oui, le forfait est possible. Sinon, une courte phase de cadrage, suivie d'une régie ou d'un forfait mieux défini, évite les mauvaises surprises.
 

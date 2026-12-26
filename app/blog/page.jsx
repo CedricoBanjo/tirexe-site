@@ -4,6 +4,7 @@ import Footer from '../../components/Footer'
 import CarteArticle from '../../components/CarteArticle'
 import LigneArticle from '../../components/LigneArticle'
 import Fleche from '../../components/Fleche'
+import Lien from '../../components/Lien'
 import { metadonneesPage, jsonLd, SITE_URL, ID_CEDRIC, ID_TIREXE } from '../../lib/seo'
 import { getService } from '../../lib/services'
 import { articlesParTheme } from '../../lib/themes'
@@ -79,7 +80,7 @@ export default function BlogPage() {
                   <p className="theme-texte">{theme.texte}</p>
                   <ul className="theme-services" aria-label="Expertises liées">
                     {theme.services.map(getService).filter(Boolean).map(s => (
-                      <li key={s.slug}><a href={`/services/${s.slug}`}>{s.titreCourt} <Fleche /></a></li>
+                      <li key={s.slug}><Lien href={`/services/${s.slug}`}>{s.titreCourt} <Fleche /></Lien></li>
                     ))}
                   </ul>
                 </header>

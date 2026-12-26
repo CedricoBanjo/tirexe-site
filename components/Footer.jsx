@@ -7,6 +7,7 @@ import Fleche from './Fleche'
 const PAGES = [
   ['/#methode', 'Méthode'],
   ['/#pourquoi', 'Pourquoi moi'],
+  ['/consultant-vba-excel-marseille', 'Zone d’intervention'],
   ['/blog', 'Blog'],
   ['/#faq', 'Questions fréquentes'],
   ['/#contact', 'Contact'],

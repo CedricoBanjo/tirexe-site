@@ -1,13 +1,13 @@
 import { getAllArticles, getArticleBySlug } from '../../../lib/blog'
 import Nav from '../../../components/Nav'
 import Footer from '../../../components/Footer'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import CopyButton from '../../../components/CopyButton'
 import CarteArticle from '../../../components/CarteArticle'
 import Fleche from '../../../components/Fleche'
+import Lien from '../../../components/Lien'
 import { LINKEDIN_URL } from '../../../lib/site'
 import { SITE_URL, ID_CEDRIC, ID_TIREXE, jsonLd } from '../../../lib/seo'
 import { serviceDeLArticle } from '../../../lib/services'
@@ -165,7 +165,7 @@ export default async function ArticlePage({ params }) {
         <header className="page-tete">
           <div className="wrap">
             <nav className="ariane" aria-label="Fil d'Ariane">
-              <Link href="/">Accueil</Link><span aria-hidden="true">/</span><Link href="/blog">Blog</Link><span aria-hidden="true">/</span><Link href={`/blog#${theme.id}`}>{theme.titre}</Link>
+              <Lien href="/">Accueil</Lien><span aria-hidden="true">/</span><Lien href="/blog">Blog</Lien><span aria-hidden="true">/</span><Lien href={`/blog#${theme.id}`}>{theme.titre}</Lien>
             </nav>
             <p className="article-meta">
               <time dateTime={article.date}>{formatDate(article.date)}</time>
@@ -230,6 +230,10 @@ export default async function ArticlePage({ params }) {
                   h1: intertitre,
                   h2: intertitre,
                   h3: ({ children }) => <h3>{typoEnfants(children)}</h3>,
+                  // Lien du texte : vers une page du site, sans recharger ; vers un autre site, tel quel
+                  a: ({ node, href = '', children, ...props }) => href.startsWith('/')
+                    ? <Lien href={href} {...props}>{children}</Lien>
+                    : <a href={href} {...props}>{children}</a>,
                   // espaces insécables avant « : ; ! ? » dans le texte des articles
                   p: ({ node, children, ...props }) => <p {...props}>{typoEnfants(children)}</p>,
                   li: ({ node, children, ...props }) => <li {...props}>{typoEnfants(children)}</li>,
@@ -249,7 +253,7 @@ export default async function ArticlePage({ params }) {
                     industriels et financiers. Missions en régie, en région PACA ou à distance.
                   </p>
                   <p className="auteur-liens">
-                    <a href={`/services/${service.slug}`}>Mon service&nbsp;: {service.titreCarte}</a>
+                    <Lien href={`/services/${service.slug}`}>Mon service&nbsp;: {service.titreCarte}</Lien>
                     <a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn</a>
                   </p>
                 </div>
@@ -266,7 +270,7 @@ export default async function ArticlePage({ params }) {
               <div className="cote-carte">
                 <p className="cote-titre">Besoin d&apos;un expert VBA&nbsp;?</p>
                 <p className="cote-texte">Je travaille en régie sur des missions longues — en PACA ou full remote.</p>
-                <a href={`/?besoin=${service.slug}#contact`} className="btn btn-principal">Me contacter <Fleche /></a>
+                <Lien href={`/?besoin=${service.slug}#contact`} className="btn btn-principal">Me contacter <Fleche /></Lien>
               </div>
             </aside>
           </div>
@@ -290,7 +294,7 @@ export default async function ArticlePage({ params }) {
           <div className="wrap">
             <h2 className="bande-cta-titre" id="appel-final">Un projet Excel à automatiser&nbsp;?</h2>
             <p className="bande-cta-texte">Décrivez votre besoin — je reviens vers vous.</p>
-            <a href={`/?besoin=${service.slug}#contact`} className="btn btn-principal btn-grand">Discutons de votre projet <Fleche /></a>
+            <Lien href={`/?besoin=${service.slug}#contact`} className="btn btn-principal btn-grand">Discutons de votre projet <Fleche /></Lien>
           </div>
         </section>
       </main>

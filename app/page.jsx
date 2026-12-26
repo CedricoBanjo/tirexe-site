@@ -14,7 +14,7 @@ export const metadata = {
   alternates: { canonical: '/' },
 }
 
-// L'accueil, de haut en bas : qui et quoi (avec le bouton d'action), les secteurs, les 4 expertises,
+// L'accueil, de haut en bas : qui et quoi (avec le bouton d'action), les secteurs, les expertises,
 // la méthode, pourquoi Tirexe, le mot de Cédric, le blog, les questions, puis le formulaire.
 export default function Home() {
   return (

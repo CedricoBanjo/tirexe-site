@@ -1,16 +1,24 @@
 /* ============================================================================
    TABLETTE ET TÉLÉPHONE
    ========================================================================== */
+@media (max-width: 1280px) {
+  /* le code tient dans sa fenêtre, sans défiler de côté */
+  .fenetre-code-pre { padding-left: 18px; padding-right: 14px; font-size: 12.5px; }
+}
 @media (max-width: 1100px) {
+  .pourquoi-grille, .service-exemple { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 36px; }
+  .fenetre-code-pre { font-size: 12px; letter-spacing: -.01em; }
+  .pied-haut { grid-template-columns: 1.3fr 1fr 1fr .9fr; gap: 28px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-1, .bento-2, .bento-3, .bento-4 { grid-column: auto; }
   .bento-5 { grid-column: 1 / -1; }
   .autres-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pied-haut { grid-template-columns: 1fr 1fr; }
+  .autres-5 > li, .autres-5 > li:nth-child(n+4) { grid-column: auto; }
+  .autres-5 > li:last-child { grid-column: 1 / -1; }
   .outils-liste { grid-template-columns: 1fr 1fr; }
-  .pourquoi-grille { gap: 48px; }
 }
 @media (max-width: 900px) {
+  .pied-haut { grid-template-columns: 1fr 1fr; }
   :root { --gouttiere: 8px; }
   html { scroll-padding-top: 76px; }
   #contenu { padding-top: 64px; }
@@ -90,7 +98,7 @@
   .service-dessin { padding: 18px 4px; border-radius: var(--r-l); }
   .service-dessin .illus { max-width: 380px; }
   .prestation, .prestations-4 .prestation, .prestations-5 .prestation:nth-child(n+4) { grid-column: span 3; }
-  .prestations-5 .prestation:last-child { grid-column: 1 / -1; }
+  .prestations-3 .prestation:last-child, .prestations-5 .prestation:last-child { grid-column: 1 / -1; }
   .service-intro, .service-texte { font-size: 17px; }
   .article-cote { position: static; }
   .article-cote .sommaire { display: none; }
@@ -174,6 +182,9 @@
   .articles-service > li:nth-child(n+4) { display: none; }
   .autres-grille { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--trait); border-radius: var(--r-m); overflow: hidden; }
   .autres-grille > li + li { border-top: 1px solid var(--trait); }
+  .autres-5 > li:last-child { grid-column: auto; }
+  .zone-ville { font-size: 25px; stroke-width: 6px; }
+  .zone-base { font-size: 30px; }
   .autre-carte { gap: 2px; padding: 16px 48px 16px 18px; border: none; border-radius: 0; }
   .autre-titre { font-size: 17.5px; }
   .autre-plus { position: absolute; right: 18px; top: 50%; margin: 0; font-size: 0; transform: translateY(-50%); }
