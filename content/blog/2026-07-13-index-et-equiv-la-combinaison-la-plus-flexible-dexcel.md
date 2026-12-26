@@ -1,87 +1,117 @@
 ---
 title: "INDEX et EQUIV : la combinaison la plus flexible d'Excel"
 date: "2026-07-13"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "index-et-equiv-la-combinaison-la-plus-flexible-dexcel"
-description: "INDEX et EQUIV : découvrez pourquoi cette combinaison remplace RECHERCHEV dans tous les projets Excel industriels. Flexibilité et performance garanties."
+description: "INDEX EQUIV pas à pas : recherche à gauche, tableau à double entrée, plusieurs critères, erreur #N/A. Des exemples à recopier, pour toutes les versions."
+service: "application-excel-sur-mesure"
 ---
 
 # INDEX et EQUIV : la combinaison la plus flexible d'Excel
 
-RECHERCHEV, c'est bien pour les débutants. Mais dès qu'on attaque des projets industriels sérieux, on se heurte vite à ses limites : recherche uniquement vers la droite, colonne de recherche figée par un index numérique, performances médiocres sur de gros volumes. La combinaison INDEX/EQUIV résout tous ces problèmes et offre une flexibilité que vous ne pourrez plus abandonner une fois maîtrisée.
+EQUIV trouve à quelle ligne se trouve une valeur, INDEX renvoie le contenu de cette ligne dans la colonne de votre choix. Ensemble, elles cherchent dans n'importe quel sens, avec un ou plusieurs critères, et fonctionnent dans toutes les versions d'Excel. Voici le mode d'emploi, du cas simple au tableau à double entrée.
 
-Je vais vous montrer pourquoi cette combinaison devrait devenir votre standard dans tous vos fichiers de pilotage industriel.
+## Comment fonctionnent INDEX et EQUIV ?
 
-## Le principe de fonctionnement
-
-INDEX renvoie une valeur à partir de sa position dans une plage. EQUIV trouve la position d'une valeur dans une plage. En les combinant, on crée un système de recherche bidimensionnel d'une puissance remarquable.
-
-La syntaxe de base :
-
-```
-=INDEX(plage_retour; EQUIV(valeur_cherchée; plage_recherche; 0))
-```
-
-Le troisième argument de EQUIV à 0 force la correspondance exacte. C'est ce que vous utiliserez dans la grande majorité des cas.
-
-Exemple concret : vous avez une liste de références produits en colonne A et des prix en colonne D. Pour trouver le prix de la référence "REF-2547" :
+| | A | B | C | D |
+|---|---|---|---|---|
+| **1** | Référence | Désignation | Dépôt | Stock |
+| **2** | P-100 | Pompe | Lyon | 12 |
+| **3** | P-200 | Vanne | Lyon | 40 |
+| **4** | P-100 | Pompe | Nantes | 7 |
+| **5** | P-300 | Capteur | Nantes | 55 |
 
 ```
-=INDEX(D:D; EQUIV("REF-2547"; A:A; 0))
+=EQUIV("P-200";A2:A5;0)
+=INDEX(B2:B5;2)
 ```
 
-Simple, lisible, et ça fonctionne dans les deux sens, contrairement à RECHERCHEV.
-
-## Les avantages décisifs sur RECHERCHEV
-
-**Recherche dans n'importe quelle direction.** Vos données de référence sont à droite de votre colonne de retour ? Aucun problème. Avec RECHERCHEV, vous devriez réorganiser vos colonnes ou créer des colonnes intermédiaires inutiles.
-
-**Indépendance vis-à-vis de la structure.** Avec RECHERCHEV, si vous insérez une colonne dans votre tableau source, tous vos index numériques deviennent faux. Avec INDEX/EQUIV, vous référencez directement les plages concernées. Ajoutez dix colonnes au milieu, vos formules fonctionneront toujours.
-
-**Moins de recalculs.** RECHERCHEV dépend de toute la plage : modifier n'importe laquelle de ses colonnes relance la formule. INDEX/EQUIV ne dépend que des colonnes qu'elle utilise. Sur un gros fichier, la différence se sent.
-
-**Messages d'erreur exploitables.** En enrobant EQUIV dans SIERREUR, vous pouvez facilement identifier si c'est la recherche qui a échoué ou autre chose. Avec RECHERCHEV, tout renvoie la même erreur #N/A sans nuance.
-
-## La recherche bidimensionnelle
-
-Là où INDEX/EQUIV devient vraiment indispensable, c'est pour les recherches croisées. Imaginez un tableau avec des références produits en lignes et des mois en colonnes. Vous voulez le chiffre d'affaires du produit X au mois Y.
+La première formule renvoie 2 : P-200 est la deuxième valeur de la liste. La seconde renvoie la deuxième désignation, « Vanne ». On imbrique les deux :
 
 ```
-=INDEX(B2:M50; EQUIV("REF-2547"; A2:A50; 0); EQUIV("Mars"; B1:M1; 0))
+=INDEX(B2:B5;EQUIV("P-200";A2:A5;0))
 ```
 
-Cette formule trouve la ligne du produit ET la colonne du mois, puis renvoie la valeur à leur intersection. Essayez de faire ça proprement avec RECHERCHEV, je vous attends.
+Deux règles suffisent pour ne pas se tromper :
 
-C'est cette capacité qui fait d'INDEX/EQUIV le choix naturel pour tous les tableaux de bord industriels où vous croisez des dimensions multiples : produits × périodes, machines × indicateurs, sites × références, etc. Sous Excel 365, [RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel) couvre aussi une bonne partie de ces cas.
+- les deux plages commencent et finissent sur les **mêmes lignes**, sinon le résultat est décalé sans erreur ;
+- le `0` final demande une correspondance exacte. Sans lui, EQUIV cherche une valeur approchée dans une liste supposée triée.
 
-## Gestion des erreurs en environnement industriel
+## Chercher vers la gauche
 
-Dans un contexte de pilotage où des données peuvent manquer temporairement, il faut gérer les erreurs proprement. Voici une formule robuste :
-
-```
-=SIERREUR(INDEX(plage_retour; EQUIV(valeur; plage_recherche; 0)); "Donnée manquante")
-```
-
-Vous pouvez aussi renvoyer 0, une cellule de référence, ou même une formule alternative. L'important est de ne jamais laisser un #N/A brut dans un tableau de bord qui part en réunion de direction.
-
-Pour identifier précisément d'où vient le problème, vous pouvez tester EQUIV séparément dans une colonne de contrôle pendant la phase de développement :
+RECHERCHEV ne renvoie que des colonnes situées à droite. Ici, l'ordre n'a pas d'importance :
 
 ```
-=SIERREUR(EQUIV(valeur; plage_recherche; 0); "Référence introuvable")
+=INDEX(A2:A5;EQUIV("Capteur";B2:B5;0))
 ```
 
-Si EQUIV renvoie un numéro, le problème vient d'INDEX. Si EQUIV renvoie l'erreur, votre valeur recherchée n'existe pas dans la plage source.
+Résultat : P-300.
 
-## Quand passer à VBA
+## Comment chercher dans un tableau à double entrée ?
 
-INDEX/EQUIV en formule reste la meilleure solution pour des tableaux de bord dynamiques où les utilisateurs doivent voir les formules et comprendre la logique.
+INDEX accepte deux positions, la ligne puis la colonne. Avec des transporteurs en A2:A5, des zones en B1:E1 et les délais dans B2:E5 :
 
-Mais au-delà de 10 000 lignes avec des recherches multiples, ou quand vous devez croiser plus de trois dimensions, il devient pertinent de basculer sur un [Dictionary en VBA](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) qui chargera les données en mémoire. Le gain de performance est net sur les fichiers lourds.
+```
+=INDEX(B2:E5;EQUIV(H1;A2:A5;0);EQUIV(H2;B1:E1;0))
+```
 
-De même, si vous devez gérer des recherches approximatives complexes ou des logiques conditionnelles imbriquées, VBA avec des algorithmes de recherche structurés sera plus maintenable qu'une formule matricielle incompréhensible : c'est le terrain des [applications Excel sur mesure](/services/application-excel-sur-mesure).
+H1 contient le transporteur, H2 la zone. La formule renvoie le délai au croisement. C'est la solution la plus propre pour une grille de tarifs, une matrice de compétences ou un tableau de temps de cycle.
 
-## Conclusion
+La même idée remplit un tableau entier quand les colonnes de la source ne sont pas dans le bon ordre : le second EQUIV cherche le titre de colonne au lieu de le compter.
 
-INDEX/EQUIV n'est pas une technique avancée réservée aux experts. C'est simplement la façon professionnelle de faire des recherches dans Excel. Elle s'apprend vite, et vous gagnez en fiabilité, en maintenabilité et en performance pour les dix prochaines années de vos projets.
+## INDEX EQUIV avec plusieurs critères
 
-Remplacez systématiquement vos RECHERCHEV par cette combinaison dans vos nouveaux développements. Vos successeurs vous remercieront.
+Dans l'exemple, P-100 existe dans deux dépôts. Une recherche simple s'arrête à la première ligne et renvoie 12, sans signaler l'autre. Pour obtenir le stock de P-100 à Nantes :
+
+```
+=INDEX(D2:D5;EQUIV(1;(A2:A5="P-100")*(C2:C5="Nantes");0))
+```
+
+Résultat : 7. Chaque condition donne des 1 et des 0, leur produit ne vaut 1 que sur la bonne ligne, et EQUIV cherche ce 1. Avec Excel 2019 ou une version antérieure, validez avec Ctrl+Maj+Entrée.
+
+L'autre solution, plus légère sur un gros fichier, est une colonne supplémentaire dans la source qui colle les deux critères : `=A2&"|"&C2`. On cherche ensuite `"P-100|Nantes"` normalement. Le séparateur `|` évite de confondre « AB » + « C » avec « A » + « BC ».
+
+Si le résultat attendu est un nombre et que la combinaison est unique, [SOMME.SI.ENS](/blog/nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle) donne la même réponse plus simplement.
+
+## Pourquoi EQUIV renvoie-t-il #N/A alors que la valeur existe ?
+
+Presque toujours pour une de ces raisons :
+
+- **Un nombre d'un côté, du texte de l'autre.** 1024 et « 1024 » sont différents. Testez avec `=ESTNUM(A2)` sur les deux cellules.
+- **Un espace invisible.** Comparez les longueurs avec `=NBCAR(A2)`. Le nettoyage est expliqué dans les [fonctions texte](/blog/les-fonctions-texte-excel-gauche-droite-stxt-concatener).
+- **Un joker dans la valeur.** Pour EQUIV, `*`, `?` et `~` ont un sens particulier. Une référence comme « VIS*8 » trouvera autre chose. Il faut écrire `~*` pour chercher une vraie étoile.
+- **Une date avec heure** d'un côté, sans heure de l'autre.
+
+Ensuite seulement, on habille l'erreur. Préférez `SI.NON.DISP` à `SIERREUR`, qui masquerait aussi une vraie erreur de formule :
+
+```
+=SI.NON.DISP(INDEX(B2:B5;EQUIV(F2;A2:A5;0));"Référence inconnue")
+```
+
+## Accélérer un tableau qui répète la recherche
+
+Si dix colonnes cherchent la même référence, Excel fait dix fois le même travail. Placez EQUIV une seule fois dans une colonne « Ligne », puis utilisez-la partout :
+
+```
+=INDEX(B$2:B$5;$E2)
+```
+
+Sur quelques dizaines de milliers de lignes, le gain est net. La comparaison de vitesse avec RECHERCHEV est détaillée dans [RECHERCHEV vs INDEX EQUIV](/blog/recherchev-vs-index-equiv-lequel-choisir-et-pourquoi).
+
+## INDEX EQUIV avec un tableau structuré
+
+Si vos données sont dans un [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) nommé `tblStock`, la formule se lit toute seule et s'étend avec les données :
+
+```
+=INDEX(tblStock[Désignation];EQUIV(F2;tblStock[Référence];0))
+```
+
+C'est l'écriture à privilégier dans un fichier destiné à durer : plus de plages à vérifier, donc plus de décalage possible.
+
+## Et RECHERCHEX ?
+
+[RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel) couvre la recherche à gauche et le message « introuvable » en une seule fonction, mais n'existe qu'à partir d'Excel 2021. INDEX EQUIV garde deux avantages : la compatibilité et la possibilité de réutiliser la position trouvée.
+
+## En résumé
+
+INDEX et EQUIV demandent dix minutes d'apprentissage et règlent la quasi-totalité des recherches, y compris à deux critères ou à double entrée. Quand un classeur en contient des milliers, sur des données importées qu'il faut nettoyer avant chaque usage, il vaut mieux étudier une [application Excel sur mesure](/services/application-excel-sur-mesure) avec un développeur que d'ajouter une formule de plus.

@@ -1,77 +1,95 @@
 ---
 title: "RECHERCHEV vs INDEX EQUIV : lequel choisir et pourquoi"
 date: "2026-05-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "recherchev-vs-index-equiv-lequel-choisir-et-pourquoi"
-description: "RECHERCHEV vs INDEX EQUIV : comparaison technique, critères de choix et impact performance sur vos fichiers Excel industriels complexes."
+description: "RECHERCHEV ou INDEX EQUIV ? Le même exemple traité avec les deux, un tableau de comparaison, ce que dit Microsoft sur la vitesse et une règle de choix."
+service: "application-excel-sur-mesure"
 ---
 
 # RECHERCHEV vs INDEX EQUIV : lequel choisir et pourquoi
 
-Beaucoup de fichiers Excel sont ralentis par des milliers de RECHERCHEV mal optimisées. La question n'est pas de savoir si INDEX EQUIV est "mieux" dans l'absolu, mais de comprendre quand utiliser l'un ou l'autre selon votre contexte technique.
+Choisissez RECHERCHEV pour une recherche simple vers la droite, dans un tableau dont les colonnes ne bougeront pas. Choisissez INDEX EQUIV dès que la valeur à renvoyer est à gauche, que des colonnes peuvent être ajoutées, ou que vous lisez plusieurs colonnes pour la même clé. Et si tous les postes ont Excel 2021 ou Microsoft 365, [RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel) remplace les deux.
 
-Voici ce qui compte vraiment pour faire le bon choix. Sous Excel 365 ou 2021, voyez aussi [RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel), qui lève la plupart de ces limites.
+## Le même besoin, avec les deux formules
 
-## Les limites structurelles de RECHERCHEV
+| | A | B | C | D |
+|---|---|---|---|---|
+| **1** | Référence | Désignation | Famille | Prix |
+| **2** | REF-101 | Vanne DN50 | Robinetterie | 84,50 |
+| **3** | REF-102 | Joint torique 40 mm | Étanchéité | 2,30 |
+| **4** | REF-103 | Capteur de pression | Instrumentation | 146,00 |
+| **5** | REF-104 | Bride PN16 | Tuyauterie | 37,90 |
 
-RECHERCHEV a une contrainte architecturale fondamentale : la colonne de recherche doit toujours être à gauche de la colonne de résultat. Cette limitation technique oblige souvent à restructurer les données ou à créer des colonnes intermédiaires inutiles.
+Pour trouver le prix de REF-103, les deux formules renvoient 146 :
 
-Autre défaut : RECHERCHEV dépend de toute la plage indiquée. Sur un tableau de 20 colonnes avec `index_col = 18`, modifier n'importe laquelle des 20 colonnes relance le calcul, même si la formule n'en utilise que deux.
+```
+=RECHERCHEV("REF-103";A2:D5;4;FAUX)
+=INDEX(D2:D5;EQUIV("REF-103";A2:A5;0))
+```
 
-La performance se dégrade rapidement avec :
-- Des plages de recherche larges (nombreuses colonnes)
-- Des fichiers contenant des milliers de formules
-- Des recalculs automatiques fréquents
+La différence est dans la façon de désigner la colonne du prix. RECHERCHEV compte : « la 4e colonne de la plage ». INDEX la montre : `D2:D5`.
 
-En recherche approximative (`VRAI` ou dernier argument omis), RECHERCHEV exige en plus des données triées, ce qui n'est pas toujours possible quand les données arrivent dans un ordre métier imposé. Oublier le `FAUX` final est d'ailleurs une cause classique de résultats faux sans message d'erreur.
+## RECHERCHEV ou INDEX EQUIV : le tableau de comparaison
 
-## Pourquoi INDEX EQUIV change la donne
+| Critère | RECHERCHEV | INDEX EQUIV |
+|---|---|---|
+| Recherche vers la gauche | Non | Oui |
+| Colonne insérée dans la plage | Le numéro devient faux | La formule suit |
+| Recherche ligne et colonne | Bricolage | Deux EQUIV suffisent |
+| Lisibilité pour un débutant | Bonne | Moyenne |
+| Oubli du dernier argument | Résultat faux possible | Résultat faux possible |
+| Vitesse sur une seule colonne | Un peu meilleure | Équivalente |
+| Vitesse sur plusieurs colonnes | Une recherche par colonne | Une seule recherche partagée |
 
-La combinaison [INDEX EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel) découple la recherche de l'extraction :
-- EQUIV localise la position de la valeur cherchée
-- INDEX extrait la valeur à cette position dans n'importe quelle colonne
+## Les deux erreurs qui coûtent cher avec RECHERCHEV
 
-Concrètement : `=INDEX(C:C;EQUIV(F2;A:A;0))`
+**Le numéro de colonne écrit en dur.** Quelqu'un insère une colonne « Fournisseur » entre B et C. Le `4` désigne alors la famille, et non plus le prix. Excel n'affiche aucune erreur : la formule renvoie simplement autre chose. On peut l'éviter en calculant le numéro, avec `EQUIV("Prix";A1:D1;0)` à la place du 4. Mais à ce stade, autant passer à INDEX EQUIV.
 
-Cette séparation offre trois avantages techniques majeurs :
+**Le `FAUX` oublié.** Sans lui, RECHERCHEV fait une recherche approchée, qui suppose une première colonne triée. Sur des données dans le désordre, elle peut renvoyer le prix d'un autre article. EQUIV a le même défaut : sans le `0` final, elle cherche aussi en approché.
 
-**Flexibilité directionnelle** : vous pouvez chercher dans la colonne A et extraire depuis la colonne Z, ou même depuis une colonne située à gauche. Aucune contrainte de positionnement.
+## INDEX EQUIV est-il plus rapide que RECHERCHEV ?
 
-**Moins de recalculs** : INDEX EQUIV ne dépend que de deux colonnes (celle de recherche et celle de résultat). Modifier une autre colonne ne relance pas la formule, ce qui se sent sur les gros fichiers.
+C'est une idée répandue, et elle est inexacte. [Microsoft indique](https://learn.microsoft.com/en-us/office/vba/excel/concepts/excel-performance/excel-tips-for-optimizing-performance-obstructions) que RECHERCHEV est même légèrement plus rapide, d'environ 5 %, sur une recherche isolée.
 
-**Recherches bidimensionnelles** : vous pouvez imbriquer deux EQUIV pour faire des recherches croisées ligne/colonne, bien plus lisibles qu'avec RECHERCHEV. Exemple : `=INDEX(B2:E10;EQUIV(H2;A2:A10;0);EQUIV(I2;B1:E1;0))` pour croiser un client et un mois.
+L'avantage d'INDEX EQUIV apparaît quand on lit plusieurs colonnes pour la même référence. On fait la recherche une seule fois, dans une colonne d'aide :
 
-## Les cas où RECHERCHEV reste pertinent
+```
+F2 : =EQUIV(E2;$A$2:$A$5;0)
+G2 : =INDEX($B$2:$B$5;F2)
+H2 : =INDEX($D$2:$D$5;F2)
+```
 
-Soyons honnêtes : RECHERCHEV n'est pas obsolète. Il reste valable dans trois situations :
+Excel ne cherche qu'une fois la position, puis lit directement chaque colonne. Avec RECHERCHEV, il faudrait autant de recherches que de colonnes.
 
-**Tableaux simples et stables** : sur une petite plage (5-10 colonnes, quelques centaines de lignes) avec recherche vers la droite, RECHERCHEV est plus lisible et suffisamment rapide. Pas besoin de sur-ingénierie.
+Depuis 2018, les versions Microsoft 365 gardent aussi en mémoire un index des plages déjà parcourues, ce qui réduit encore l'écart. Sur un fichier lent, la taille des plages et les fonctions volatiles comme [DECALER](/blog/la-fonction-decaler-excel-dynamiser-vos-plages-de-donnees) ou [INDIRECT](/blog/la-fonction-indirect-excel-utilisation-avancee-et-pieges) pèsent souvent plus que le choix entre ces deux formules.
 
-**Compatibilité et maintenance** : si vous intervenez sur un fichier existant avec des centaines de RECHERCHEV déjà en place et fonctionnelles, ne les remplacez pas par dogmatisme. Concentrez-vous sur les vrais goulets d'étranglement.
+## Faut-il convertir les RECHERCHEV existants ?
 
-**Utilisateurs non techniques** : pour des fichiers destinés à des opérationnels qui doivent modifier les formules, RECHERCHEV est plus intuitif. L'index de colonne explicite (`3` pour "3ème colonne") parle plus que deux fonctions imbriquées.
+Pas par principe. Une RECHERCHEV qui fonctionne, avec son `FAUX`, dans un tableau stable, n'a pas besoin d'être touchée. Convertissez en priorité :
 
-## La transition vers INDEX EQUIV en pratique
+- celles dont le tableau source change de structure, comme un export de logiciel ;
+- celles qui lisent dix colonnes pour la même clé, sur des milliers de lignes ;
+- celles qui se trouvent dans un fichier dont dépendent des décisions.
 
-Pour migrer efficacement, commencez par identifier les formules RECHERCHEV qui pèsent vraiment :
-- Celles dans des colonnes calculées sur plusieurs milliers de lignes
-- Celles qui référencent de très larges plages (15+ colonnes)
-- Celles qui génèrent des erreurs #N/A nécessitant un SIERREUR
+Pour vérifier une conversion, gardez l'ancienne et la nouvelle formule côte à côte et comptez les écarts : `=SOMMEPROD(--(H2:H5000<>I2:I5000))` doit renvoyer 0.
 
-Remplacez-les progressivement, testez les temps de recalcul avec `Application.Calculation = xlManual` activé puis chronométrez le recalcul manuel.
+## Comment gérer les valeurs introuvables ?
 
-Pour gérer les erreurs proprement, encapsulez avec SIERREUR : 
-`=SIERREUR(INDEX(C:C;EQUIV(F2;A:A;0));"Non trouvé")`
+Une référence absente donne `#N/A` dans les deux cas. Préférez `SI.NON.DISP` à `SIERREUR` :
 
-Sur les gros fichiers, envisagez de nommer vos plages (`Ctrl+F3`) pour améliorer la lisibilité :
-`=INDEX(plage_resultats;EQUIV(F2;plage_recherche;0))`
+```
+=SI.NON.DISP(INDEX(D2:D5;EQUIV(E2;A2:A5;0));"Référence inconnue")
+```
 
-## Le vrai critère de choix
+`SIERREUR` masque toutes les erreurs, y compris une faute dans la formule ou une colonne supprimée. `SI.NON.DISP` ne traite que l'absence de résultat, et laisse voir le reste.
 
-Au-delà des benchmarks théoriques, posez-vous la question : combien de temps gagne votre équipe sur un an ? Si votre fichier met 8 secondes à recalculer au lieu de 3, et que 5 personnes l'ouvrent 20 fois par jour, vous perdez collectivement près de 3 heures par mois.
+Si une référence visible à l'œil n'est pas trouvée, la cause est presque toujours un espace en trop, ou un nombre stocké en texte d'un côté et pas de l'autre.
 
-C'est ce calcul pragmatique qui doit guider vos choix techniques, pas une préférence esthétique pour telle ou telle formule. Et quand un classeur empile des milliers de recherches pour jouer le rôle d'une base de données, c'est souvent le signe qu'il faut passer à une [application Excel sur mesure](/services/application-excel-sur-mesure).
+## Quand aucune des deux ne suffit
 
-## Conclusion
+Des milliers de recherches entre plusieurs classeurs signalent souvent que le fichier joue le rôle d'une base de données. À ce stade, fusionner les tables dans [Power Query](/blog/fusionner-des-tables-avec-power-query-guide-pas-a-pas) ou construire une [application Excel sur mesure](/services/application-excel-sur-mesure) règle le problème plus durablement qu'une formule mieux choisie.
 
-Utilisez RECHERCHEV pour des besoins simples et ponctuels. Passez à INDEX EQUIV dès que vous gérez de gros volumes, des structures complexes ou que vous avez besoin de flexibilité directionnelle. Et n'oubliez pas : la meilleure formule reste celle qui répond à votre besoin métier avec la maintenance la plus simple.
+## En résumé
+
+RECHERCHEV pour le simple et le stable, INDEX EQUIV pour ce qui doit durer, RECHERCHEX quand toutes les versions le permettent. Pour aller plus loin, voyez les [recherches à deux critères et croisées avec INDEX EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel). Et si un fichier entier repose sur ces formules sans que personne n'ose y toucher, mieux vaut le faire auditer avant de le modifier.

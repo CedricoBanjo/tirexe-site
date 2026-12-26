@@ -1,17 +1,18 @@
 import { getAllArticles, getArticleBySlug } from '../../../lib/blog'
 import Nav from '../../../components/Nav'
 import Footer from '../../../components/Footer'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import CopyButton from '../../../components/CopyButton'
 import CarteArticle from '../../../components/CarteArticle'
 import Fleche from '../../../components/Fleche'
+import Lien from '../../../components/Lien'
 import { LINKEDIN_URL } from '../../../lib/site'
 import { SITE_URL, ID_CEDRIC, ID_TIREXE, jsonLd } from '../../../lib/seo'
 import { serviceDeLArticle } from '../../../lib/services'
-import { articlesProches, tempsDeLecture } from '../../../lib/maillage'
+import { articlesProches, tempsDeLecture, nombreDeMots } from '../../../lib/maillage'
+import { themeDeLArticle } from '../../../lib/themes'
 import { formatDate } from '../../../lib/dates'
 import { colorerVBA, colorerFormule } from '../../../lib/coloration'
 import { typo, typoEnfants } from '../../../lib/typo'
@@ -67,9 +68,10 @@ function texteDe(noeud) {
   return (noeud.children || []).map(texteDe).join('')
 }
 
-// Étiquette d'un bloc de code : VBA (```vba ou code VBA reconnu), formules Excel, sinon « Code »
+// Étiquette d'un bloc de code : VBA (```vba ou code VBA reconnu), Power Query, formules Excel, sinon « Code »
 function etiquetteCode(texte, langage) {
-  if (langage === 'vba' || langage === 'vb' || /^\s*(Option Explicit|Sub |Function |Private |Public |Dim )/m.test(texte)) return 'VBA'
+  if (langage === 'vba' || langage === 'vb' || /^\s*(Option Explicit|Sub |Function |Private |Public |Dim |Application\.)/m.test(texte)) return 'VBA'
+  if (langage === 'm' || langage === 'powerquery' || /^\s*let\s*$|\bTable\.\w+\(|= null then\b/m.test(texte)) return 'Power Query'
   if (/=\s*[A-Z][A-Z.]*\(/.test(texte)) return 'Formules Excel'
   return langage ? langage.toUpperCase() : 'Code'
 }
@@ -111,6 +113,7 @@ export default async function ArticlePage({ params }) {
   // Le service lié à l'article et 3 articles proches, pour aller plus loin
   const service = serviceDeLArticle(article)
   const proches = articlesProches(article)
+  const theme = themeDeLArticle(article)
   const sommaire = intertitres(corps)
   const ancreSuivante = fabriqueAncres()
 
@@ -126,6 +129,9 @@ export default async function ArticlePage({ params }) {
         datePublished: article.date,
         dateModified: article.updated || article.date,
         inLanguage: 'fr-FR',
+        articleSection: theme.titre,
+        wordCount: nombreDeMots(corps),
+        isPartOf: { '@type': 'Blog', '@id': `${SITE_URL}/blog#blog`, name: 'Blog VBA Excel de Tirexe', url: `${SITE_URL}/blog` },
         url,
         mainEntityOfPage: url,
         image: `${url}/opengraph-image`,
@@ -159,7 +165,7 @@ export default async function ArticlePage({ params }) {
         <header className="page-tete">
           <div className="wrap">
             <nav className="ariane" aria-label="Fil d'Ariane">
-              <Link href="/">Accueil</Link><span aria-hidden="true">/</span><Link href="/blog">Blog</Link>
+              <Lien href="/">Accueil</Lien><span aria-hidden="true">/</span><Lien href="/blog">Blog</Lien><span aria-hidden="true">/</span><Lien href={`/blog#${theme.id}`}>{theme.titre}</Lien>
             </nav>
             <p className="article-meta">
               <time dateTime={article.date}>{formatDate(article.date)}</time>
@@ -200,7 +206,7 @@ export default async function ArticlePage({ params }) {
                     if (!texte.includes('\n')) {
                       return (
                         <div className="code-ligne">
-                          <pre tabIndex={0}><code>{colorer(texte, texte.trim().startsWith('=') ? 'Formules Excel' : etiquette)}</code></pre>
+                          <pre><code>{colorer(texte, texte.trim().startsWith('=') ? 'Formules Excel' : etiquette)}</code></pre>
                           <CopyButton code={texte} />
                         </div>
                       )
@@ -220,10 +226,14 @@ export default async function ArticlePage({ params }) {
                     return <code className="inline-code" {...props}>{children}</code>
                   },
                   // Un tableau large défile dans son cadre au lieu d'élargir la page sur téléphone
-                  table: ({ children }) => <div className="table-defile"><table>{children}</table></div>,
+                  table: ({ children }) => <div className="table-defile" role="region" aria-label="Tableau" tabIndex={0}><table>{children}</table></div>,
                   h1: intertitre,
                   h2: intertitre,
                   h3: ({ children }) => <h3>{typoEnfants(children)}</h3>,
+                  // Lien du texte : vers une page du site, sans recharger ; vers un autre site, tel quel
+                  a: ({ node, href = '', children, ...props }) => href.startsWith('/')
+                    ? <Lien href={href} {...props}>{children}</Lien>
+                    : <a href={href} {...props}>{children}</a>,
                   // espaces insécables avant « : ; ! ? » dans le texte des articles
                   p: ({ node, children, ...props }) => <p {...props}>{typoEnfants(children)}</p>,
                   li: ({ node, children, ...props }) => <li {...props}>{typoEnfants(children)}</li>,
@@ -243,7 +253,7 @@ export default async function ArticlePage({ params }) {
                     industriels et financiers. Missions en régie, en région PACA ou à distance.
                   </p>
                   <p className="auteur-liens">
-                    <a href={`/services/${service.slug}`}>Mon service&nbsp;: {service.titreCarte}</a>
+                    <Lien href={`/services/${service.slug}`}>Mon service&nbsp;: {service.titreCarte}</Lien>
                     <a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn</a>
                   </p>
                 </div>
@@ -260,7 +270,7 @@ export default async function ArticlePage({ params }) {
               <div className="cote-carte">
                 <p className="cote-titre">Besoin d&apos;un expert VBA&nbsp;?</p>
                 <p className="cote-texte">Je travaille en régie sur des missions longues — en PACA ou full remote.</p>
-                <a href={`/?besoin=${service.slug}#contact`} className="btn btn-principal">Me contacter <Fleche /></a>
+                <Lien href={`/?besoin=${service.slug}#contact`} className="btn btn-principal">Me contacter <Fleche /></Lien>
               </div>
             </aside>
           </div>
@@ -284,7 +294,7 @@ export default async function ArticlePage({ params }) {
           <div className="wrap">
             <h2 className="bande-cta-titre" id="appel-final">Un projet Excel à automatiser&nbsp;?</h2>
             <p className="bande-cta-texte">Décrivez votre besoin — je reviens vers vous.</p>
-            <a href={`/?besoin=${service.slug}#contact`} className="btn btn-principal btn-grand">Discutons de votre projet <Fleche /></a>
+            <Lien href={`/?besoin=${service.slug}#contact`} className="btn btn-principal btn-grand">Discutons de votre projet <Fleche /></Lien>
           </div>
         </section>
       </main>

@@ -1,102 +1,135 @@
 ---
 title: "Fichier Excel critique : la méthode pour le fiabiliser"
 date: "2026-11-23"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "fiabiliser-un-fichier-excel-critique-la-methode-pas-a-pas"
-description: "Fiabiliser un fichier Excel critique : cartographie, contrôles, gestion d'erreurs VBA et documentation. La méthode pas à pas pour sécuriser vos données."
+description: "Fiabiliser un fichier Excel critique : les signes qui alertent, une macro d'audit à copier, les contrôles à ajouter et l'ordre dans lequel procéder."
+service: "controle-donnees-excel-vba"
 ---
 
 # Fichier Excel critique : la méthode pour le fiabiliser
 
-Un fichier Excel devient critique sans que personne l'ait décidé. Il commence comme un outil de suivi, puis alimente un reporting, une clôture ou un pilotage de production. Un jour, une erreur de formule ou une macro qui plante a des conséquences réelles : un chiffre faux remonté à la direction, une décision prise sur de mauvaises données, une personne seule capable de le réparer.
+Un fichier Excel est critique quand une erreur dedans aurait des conséquences réelles : un chiffre faux présenté à la direction, une commande en trop, une paie inexacte. Pour le fiabiliser, on procède dans cet ordre : comprendre ce qu'il fait, séparer données et calculs, ajouter des contrôles visibles, tracer, documenter. On n'ajoute aucune fonction nouvelle avant d'avoir terminé.
 
-Le risque n'est pas qu'Excel soit un mauvais outil. Il vient de l'absence de cadre : pas de documentation, pas de contrôles, pas de séparation entre données, calculs et présentation.
+## Votre fichier est-il un risque ?
 
-## Pourquoi fiabiliser avant d'améliorer
+Comptez les réponses « oui » :
 
-Ajouter des fonctionnalités à un fichier fragile aggrave sa dette. Fiabiliser d'abord, c'est réduire trois risques :
+- Une seule personne sait vraiment comment il fonctionne.
+- Il circule en plusieurs versions, avec des noms comme « final_v3 ».
+- Il contient des feuilles masquées dont personne ne connaît le rôle.
+- On y trouve des `#REF!` ou `#N/A` auxquels tout le monde est habitué.
+- Des liaisons vers d'autres classeurs demandent une mise à jour à l'ouverture.
+- Un chiffre est corrigé à la main après chaque utilisation.
+- Personne n'a comparé son résultat à une autre source depuis longtemps.
 
-- **Risque d'erreur** : une saisie incorrecte ou une formule écrasée passe inaperçue.
-- **Risque de dépendance** : le fichier repose sur une seule personne qui en connaît les subtilités.
-- **Risque de maintenance** : chaque évolution est une prise de risque, donc on la repousse.
+À partir de trois, le fichier mérite l'examen qui suit. Le dernier point, à lui seul, justifie de commencer par une vérification du total.
 
-Le but est qu'une anomalie soit détectée immédiatement, et non découverte par un lecteur du reporting.
+## Étape 1 : savoir ce que contient le classeur
 
-## Étape 1 : cartographier l'existant
-
-Avant toute modification, listez ce que le fichier fait réellement : sources de données, onglets, formules clés, macros, liaisons externes, destinataires. Identifiez ce qui est saisi à la main et ce qui est calculé. Cette cartographie sert de référence et révèle souvent des liaisons mortes, des onglets masqués ou des plages nommées obsolètes. Si le fichier contient des macros, la même démarche s'applique au code : voir [par où commencer pour reprendre des macros VBA](/blog/faire-reprendre-des-macros-vba-existantes-par-ou-commencer).
-
-Faites aussi une copie de sauvegarde versionnée. Toute la suite se fait sur cette copie.
-
-## Étape 2 : séparer données, calculs et restitution
-
-Un onglet de données brutes en tableau structuré, des onglets de calcul, puis des onglets de restitution : cette séparation limite les écrasements accidentels. Protégez les zones de calcul, ne laissez modifiable que ce qui doit l'être, et supprimez les valeurs saisies en dur dans les formules.
-
-## Étape 3 : contrôler automatiquement les données
-
-Un fichier fiable vérifie ses entrées. [Validation de données](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs) sur les saisies, mais aussi [contrôles automatiques](/services/controle-donnees-excel-vba) à l'import : doublons, champs vides, codes inconnus. Une fonction VBA peut produire ces contrôles en mémoire, sans boucle cellule par cellule.
-
-L'exemple ci-dessous lit une colonne de références dans un tableau, et renvoie un dictionnaire des doublons avec leur nombre d'occurrences.
+Faites une copie, et travaillez dessus. Cette macro dresse l'état des lieux du classeur actif dans un nouveau classeur, sans rien modifier :
 
 ```vba
 Option Explicit
 
-' Renvoie les références présentes plusieurs fois (clé = référence, valeur = occurrences)
-Public Function TrouverDoublons(ByVal plage As Range) As Object
-    Dim dicCompte As Object
-    Dim dicDoublons As Object
-    Dim donnees As Variant
+' État des lieux du classeur actif : feuilles, formules, erreurs, liaisons.
+Public Sub AuditerClasseur()
+    Dim cible As Workbook
+    Dim sortie As Worksheet
+    Dim feuille As Worksheet
+    Dim liens As Variant
+    Dim ligne As Long
     Dim i As Long
-    Dim cle As String
-    Dim element As Variant
 
-    On Error GoTo GestionErreur
+    Set cible = ActiveWorkbook
+    Set sortie = Workbooks.Add.Worksheets(1)
+    sortie.Range("A1:E1").Value = Array("Feuille", "Affichage", _
+        "Formules", "Dont en erreur", "Nombres saisis")
+    ligne = 2
 
-    Set dicCompte = CreateObject("Scripting.Dictionary")
-    Set dicDoublons = CreateObject("Scripting.Dictionary")
+    For Each feuille In cible.Worksheets
+        sortie.Cells(ligne, 1).Value = feuille.Name
+        sortie.Cells(ligne, 2).Value = IIf(feuille.Visible = xlSheetVisible, _
+                                           "Visible", "Masquée")
+        If feuille.ProtectContents Then
+            sortie.Cells(ligne, 3).Value = "Feuille protégée"
+        Else
+            sortie.Cells(ligne, 3).Value = Compter(feuille, xlCellTypeFormulas, 23)
+            sortie.Cells(ligne, 4).Value = Compter(feuille, xlCellTypeFormulas, xlErrors)
+            sortie.Cells(ligne, 5).Value = Compter(feuille, xlCellTypeConstants, xlNumbers)
+        End If
+        ligne = ligne + 1
+    Next feuille
 
-    ' Lecture de la plage en une seule opération
-    If plage.Cells.Count = 1 Then
-        ReDim donnees(1 To 1, 1 To 1)
-        donnees(1, 1) = plage.Value
-    Else
-        donnees = plage.Value
+    liens = cible.LinkSources(xlExcelLinks)
+    If IsArray(liens) Then
+        For i = LBound(liens) To UBound(liens)
+            sortie.Cells(ligne, 1).Value = "Liaison"
+            sortie.Cells(ligne, 2).Value = liens(i)
+            ligne = ligne + 1
+        Next i
     End If
 
-    For i = LBound(donnees, 1) To UBound(donnees, 1)
-        cle = Trim$(CStr(donnees(i, 1)))
-        If Len(cle) > 0 Then
-            dicCompte(cle) = dicCompte(cle) + 1
-        End If
-    Next i
+    sortie.Columns("A:E").AutoFit
+End Sub
 
-    For Each element In dicCompte.Keys
-        If dicCompte(element) > 1 Then dicDoublons(element) = dicCompte(element)
-    Next element
-
-    Set TrouverDoublons = dicDoublons
-
-Sortie:
-    Set dicCompte = Nothing
-    Set dicDoublons = Nothing
-    Exit Function
-
-GestionErreur:
-    Set TrouverDoublons = Nothing
-    Resume Sortie
+' SpecialCells provoque une erreur quand il n'y a aucune cellule : on renvoie 0.
+Private Function Compter(ByVal feuille As Worksheet, _
+                         ByVal typeCellule As Long, _
+                         ByVal valeurs As Long) As Double
+    On Error Resume Next
+    Compter = feuille.Cells.SpecialCells(typeCellule, valeurs).CountLarge
 End Function
 ```
 
-Le résultat peut alimenter un onglet de contrôle ou bloquer un traitement tant que les anomalies subsistent. Attention : dans la fonction, `Sortie` libère les dictionnaires locaux, mais l'objet retourné reste valide car l'appelant en conserve la référence.
+La valeur 23 demande toutes les formules, quel que soit leur résultat. Une feuille de calcul qui contient beaucoup de nombres saisis au milieu des formules est suspecte : quelqu'un a probablement remplacé une formule par une valeur « pour dépanner ». Pour les repérer à l'œil, Formules > Afficher les formules montre les formules à la place des résultats.
 
-## Étape 4 : traiter les erreurs et tracer
+Complétez avec ce que la macro ne voit pas : qui utilise le fichier, à quel moment, et à quoi sert chaque résultat. Si le classeur contient des macros, la même démarche s'applique au code : voir [par où commencer une reprise de macros](/blog/faire-reprendre-des-macros-vba-existantes-par-ou-commencer).
 
-Une macro critique ne doit jamais s'arrêter sur une boîte de dialogue incompréhensible. Chaque procédure a sa gestion d'erreur avec un point de sortie unique, qui restaure l'état d'Excel (calcul, affichage, événements). Journalisez les anomalies dans un onglet dédié avec date, procédure et message : c'est ce qui permet de diagnostiquer sans deviner.
+## Étape 2 : séparer données, calculs et restitution
+
+- **Données** : des tables brutes, en [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement), sans formule ni mise en page.
+- **Paramètres** : taux, seuils et dates dans une feuille unique, avec un nom pour chacun.
+- **Calculs** : des formules identiques sur toute une colonne. Une exception au milieu d'une colonne est presque toujours une erreur.
+- **Restitution** : ce que les lecteurs voient, sans aucun calcul caché.
+
+Protégez ensuite les feuilles de calcul, et laissez modifiables les seules cellules de saisie.
+
+## Étape 3 : ajouter des contrôles visibles
+
+Un bon contrôle affiche 0 ou « OK » quand tout va bien, et se voit de loin sinon. Créez une feuille « Contrôles », avec une ligne par vérification :
+
+| Contrôle | Formule |
+|---|---|
+| Total du reporting = total de la source | `=ARRONDI(SOMME(Reporting!B:B)-SOMME(Donnees!B:B);2)` |
+| Aucun doublon de numéro | `=NBVAL(tblCde[N°])-NBVAL(UNIQUE(tblCde[N°]))` |
+| Aucune date manquante | `=NB.VIDE(tblCde[Date])` |
+| Aucune cellule en erreur | `=SOMMEPROD(--ESTERREUR(Reporting!A1:H200))` |
+| Aucun code inconnu | `=SOMMEPROD(--(NB.SI(tblArt[Code];tblCde[Code])=0))` |
+
+UNIQUE demande Excel 2021 ou plus récent. Ajoutez en haut du fichier une cellule qui résume tout : `=SI(SOMMEPROD(ABS(B2:B6))=0;"Contrôles OK";"À VÉRIFIER")`. Affichez-la aussi sur la page que reçoivent les lecteurs.
+
+Pour les règles plus riches, comme la comparaison de deux sources, la version VBA est décrite dans [contrôle de cohérence des données](/blog/controle-de-coherence-des-donnees-excel).
+
+## Étape 4 : tracer et sauvegarder
+
+- **Un journal** des traitements : date, utilisateur, fichier importé, nombre de lignes, résultat des contrôles.
+- **Un seul emplacement** pour le fichier, avec l'historique des versions de SharePoint ou OneDrive. Fini les copies par mail.
+- **Des mois figés** : une fois publié, un résultat est archivé en valeurs, pour pouvoir expliquer plus tard ce qui avait été diffusé.
+- **Des macros qui s'arrêtent franchement** : une erreur affiche un message clair. `On Error Resume Next` sur une longue procédure est la recette d'un résultat faux et silencieux.
 
 ## Étape 5 : documenter et tester
 
-Documentez l'objectif de chaque onglet, les règles de calcul et les procédures de mise à jour. Constituez un jeu de test dont le résultat est connu, et rejouez-le après chaque modification. Sans cela, personne ne peut affirmer que le fichier fonctionne encore correctement.
+Une page suffit : à quoi sert le fichier, d'où viennent les données, comment le mettre à jour, que faire si un contrôle est rouge, qui prévenir. Placez-la dans la première feuille du classeur, pas dans un document séparé que personne n'ouvrira.
 
-## Conclusion
+Gardez aussi un jeu de test : quelques lignes dont le résultat est connu, avec au moins un cas tordu, comme une valeur négative, un doublon ou une date vide. Rejouez-le après chaque modification.
 
-Fiabiliser un fichier critique est un travail de méthode plus que de technique : cartographier, séparer, contrôler, tracer, documenter. Quand le fichier pilote des décisions importantes, qu'il repose sur une seule personne ou que personne n'ose plus le modifier, il vaut mieux se faire accompagner.
+Le meilleur test de la documentation : demandez à un collègue de produire le résultat seul, pendant que l'auteur se tait.
+
+## Quand Excel n'est-il plus le bon support ?
+
+Trois signes : plusieurs personnes doivent saisir en même temps, les droits doivent varier selon la personne, ou l'historique complet de chaque modification est exigé. Une [base Access ou SQL](/services/access-sql-excel-vba), avec Excel comme interface, répond à ces besoins sans tout changer pour les utilisateurs.
+
+## En résumé
+
+Copier, auditer, séparer, contrôler, tracer, documenter. Les contrôles visibles apportent le plus pour le moins d'effort : commencez par comparer un total à sa source, dès aujourd'hui. Si le fichier pilote des décisions importantes et que personne n'ose plus y toucher, faites-vous accompagner pour mettre en place un [contrôle automatique des données](/services/controle-donnees-excel-vba) avant la prochaine échéance, plutôt qu'après l'incident.

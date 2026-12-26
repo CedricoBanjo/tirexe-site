@@ -1,138 +1,160 @@
 ---
 title: "Automatiser l'import de fichiers CSV avec Power Query"
 date: "2026-08-24"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "automatiser-limport-de-fichiers-csv-avec-power-query"
-description: "Découvrez comment automatiser l'import de fichiers CSV en couplant Power Query et VBA pour des traitements industriels robustes et performants."
+description: "Importer tous les CSV d'un dossier dans Excel avec Power Query, sans les ouvrir un par un : accents, dates, nombres, et le pilotage par macro VBA."
+service: "automatisation-reporting-excel"
 ---
 
 # Automatiser l'import de fichiers CSV avec Power Query
 
-Power Query s'est imposé comme l'outil de référence pour l'import de données dans Excel. Mais son interface graphique montre vite ses limites quand il faut traiter des dizaines de fichiers ou intégrer l'import dans un workflow automatisé. La bonne nouvelle : Power Query s'appuie sur le langage M, parfaitement pilotable en VBA.
+Pour importer plusieurs fichiers CSV de même structure, placez-les dans un dossier et branchez Power Query sur ce dossier : Données > Obtenir des données > À partir d'un fichier > À partir d'un dossier. Chaque nouveau fichier déposé est ajouté à l'actualisation suivante. Aucune macro n'est nécessaire. VBA devient utile quand le fichier change de nom ou d'emplacement, ou quand l'import est une étape d'un traitement plus long.
 
-Je vais vous montrer comment industrialiser vos imports CSV, première brique d'un [reporting automatisé](/services/automatisation-reporting-excel), en combinant la puissance de Power Query avec la flexibilité du VBA. Pas de manipulation manuelle, pas de répétition : du code robuste qui gère les cas limites.
+## Pourquoi ne pas ouvrir un CSV par double-clic ?
 
-## Pourquoi coupler VBA et Power Query
+Excel ouvre alors le fichier en devinant tout, et se trompe souvent :
 
-Power Query excelle sur la [transformation de données](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) : nettoyage, typage, pivotage. Son interface génère du code M réutilisable. Mais pour automatiser l'exécution sur plusieurs fichiers, définir dynamiquement les chemins source, ou intégrer l'import dans une chaîne de traitement, le VBA reste indispensable.
+- les codes `00123` perdent leurs zéros ;
+- les longs numéros passent en notation scientifique, et leurs derniers chiffres sont perdus au-delà de quinze ;
+- les accents deviennent illisibles si l'encodage n'est pas le bon ;
+- tout reste dans une seule colonne si le séparateur ne correspond pas à celui du poste.
 
-L'approche classique en VBA pur (Open, Line Input, Split) est fragile : elle gère mal les guillemets, les séparateurs dans les valeurs, les encodages exotiques. Power Query encaisse ces problèmes sans broncher. En le pilotant en VBA, vous obtenez le meilleur des deux mondes.
+Si le fichier est ensuite enregistré, ces dégâts deviennent définitifs. Power Query lit le fichier sans le modifier et laisse choisir chaque réglage.
 
-Le principe : créer une requête Power Query paramétrée, puis la rafraîchir en changeant dynamiquement la source via VBA. Ou mieux : générer la requête M complète en VBA et l'injecter dans le classeur.
+## Importer un dossier entier, étape par étape
 
-## Créer une requête Power Query en VBA
+1. Créez un dossier qui ne contient **que** les CSV à assembler.
+2. Données > Obtenir des données > À partir d'un fichier > À partir d'un dossier.
+3. Dans la fenêtre d'aperçu, cliquez sur **Combiner et transformer les données**.
+4. Vérifiez l'origine du fichier (65001 pour UTF-8, 1252 pour un ancien logiciel Windows) et le délimiteur, le plus souvent le point-virgule en France.
+5. Dans l'éditeur, fixez le type de chaque colonne, puis Fermer et charger.
 
-La méthode la plus fiable consiste à créer une requête manuellement une fois, observer le code M généré, puis le reproduire en VBA avec les paramètres variables. Voici une fonction qui crée une requête Power Query pointant vers un fichier CSV :
+Power Query ajoute une colonne `Source.Name` avec le nom du fichier d'origine. Gardez-la : elle permet de savoir d'où vient une ligne suspecte, et de compter les lignes par fichier.
 
-```vba
-Option Explicit
+Pour ignorer un fichier déposé par erreur, filtrez la liste **avant** l'étape de combinaison : extension égale à `.csv`, nom commençant par `ventes_`.
 
-Function CreerRequeteCSV(ByVal nomRequete As String, _
-                         ByVal cheminFichier As String, _
-                         ByVal separateur As String) As Boolean
-    On Error GoTo GestionErreur
-    
-    Dim wb As Workbook
-    Dim requeteM As String
-    Dim connexion As WorkbookConnection
-    
-    Set wb = ThisWorkbook
-    
-    ' Construction de la requête M
-    requeteM = "let" & vbCrLf & _
-               "    Source = Csv.Document(File.Contents(""" & cheminFichier & """)," & _
-               "[Delimiter=""" & separateur & """, Encoding=65001, QuoteStyle=QuoteStyle.Csv])," & vbCrLf & _
-               "    AvecEnTetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true])" & vbCrLf & _
-               "in" & vbCrLf & _
-               "    AvecEnTetes"
-    
-    ' Suppression si existe déjà
-    On Error Resume Next
-    wb.Queries(nomRequete).Delete
-    On Error GoTo GestionErreur
-    
-    ' Création de la requête
-    wb.Queries.Add Name:=nomRequete, Formula:=requeteM
-    
-    CreerRequeteCSV = True
-    
-Sortie:
-    Set wb = Nothing
-    Set connexion = Nothing
-    Exit Function
-    
-GestionErreur:
-    Debug.Print "Erreur " & Err.Number & ": " & Err.Description
-    CreerRequeteCSV = False
-    Resume Sortie
-End Function
+## Dates et nombres : préciser la langue du fichier
+
+Un export anglais contient `1,234.50` et `12/31/2026`. Avec un poste français, la conversion échoue ou, pire, inverse le jour et le mois. Cliquez sur l'icône de type de la colonne, choisissez la dernière option, qui concerne les paramètres régionaux, puis le type et le pays du fichier. L'étape ressemble à ceci :
+
+```
+Table.TransformColumnTypes(Entetes, {{"Montant", type number}, {"Date", type date}}, "en-US")
 ```
 
-Cette fonction génère une requête qui lit le fichier en UTF-8 (65001), respecte les guillemets du format CSV et prend la première ligne comme en-têtes. Le typage des colonnes (dates, nombres au format français) s'ajoute ensuite par une étape `Table.TransformColumnTypes`, à recopier depuis une requête créée une fois à la main. Le paramètre `cheminFichier` est injecté directement dans le code M.
+Le résultat ne dépend alors plus du réglage de l'ordinateur qui ouvre le classeur.
 
-## Charger les données dans une feuille
+## Que se passe-t-il quand la structure du CSV change ?
 
-Créer la requête ne suffit pas : il faut charger les données. Voici une procédure qui rafraîchit une requête existante et charge le résultat dans une plage :
+- **Une colonne est ajoutée.** L'assistant écrit parfois `Columns=12` dans la première étape. La treizième colonne est alors ignorée, sans message. Supprimez ce paramètre dans la barre de formule.
+- **Une colonne est renommée.** La requête s'arrête avec un message clair. Corrigez le nom dans l'étape concernée.
+- **L'ordre des colonnes change.** Pas de conséquence, à condition que la première ligne serve bien d'en-têtes : tout se fait par le nom.
+- **Un fichier est vide.** Il n'ajoute aucune ligne. Un contrôle du nombre de lignes par fichier le révèle.
+
+## Quand ajouter du VBA ?
+
+Dans trois cas : le nom du fichier contient la date du jour, l'utilisateur doit choisir le fichier, ou la suite du traitement doit démarrer dès que l'import est fini. La méthode la plus robuste est de construire la requête une fois à la main, puis de n'en changer que le chemin.
+
+La fonction suivante crée la requête si elle n'existe pas, ou met son texte à jour. Elle ne la supprime jamais, ce qui préserve le tableau et les formules qui en dépendent.
 
 ```vba
 Option Explicit
 
-Sub ChargerRequeteDansFeuille(ByVal nomRequete As String, _
-                               ByVal feuilleCible As Worksheet, _
-                               ByVal celluleDebut As String)
-    On Error GoTo GestionErreur
-    
-    Dim wb As Workbook
+' Crée ou met à jour une requête Power Query qui lit un fichier CSV.
+' encodage : 65001 pour UTF-8, 1252 pour Windows.
+Public Sub DefinirRequeteCsv(ByVal nomRequete As String, _
+                             ByVal cheminFichier As String, _
+                             Optional ByVal separateur As String = ";", _
+                             Optional ByVal encodage As Long = 65001)
     Dim requete As WorkbookQuery
-    Dim listObj As ListObject
-    Dim destRange As Range
-    
-    Set wb = ThisWorkbook
-    Set requete = wb.Queries(nomRequete)
-    Set destRange = feuilleCible.Range(celluleDebut)
-    
-    ' Suppression du tableau existant si présent
+    Dim codeM As String
+
+    If Len(Dir(cheminFichier)) = 0 Then
+        Err.Raise vbObjectError + 1, , "Fichier introuvable : " & cheminFichier
+    End If
+
+    codeM = "let" & vbCrLf & _
+            "    Source = Csv.Document(File.Contents(""" & cheminFichier & """), " & _
+            "[Delimiter=""" & separateur & """, Encoding=" & encodage & ", " & _
+            "QuoteStyle=QuoteStyle.Csv])," & vbCrLf & _
+            "    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true])" & vbCrLf & _
+            "in" & vbCrLf & _
+            "    Entetes"
+
     On Error Resume Next
-    feuilleCible.ListObjects(nomRequete).Delete
-    On Error GoTo GestionErreur
-    
-    ' Création de la connexion et chargement
-    Set listObj = feuilleCible.ListObjects.Add( _
-        SourceType:=xlSrcExternal, _
-        Source:="OLEDB;Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;" & _
-               "Location=" & nomRequete, _
-        Destination:=destRange)
-    
-    listObj.Name = nomRequete
-    With listObj.QueryTable
-        .CommandType = xlCmdSql
-        .CommandText = Array("SELECT * FROM [" & nomRequete & "]")
-        .Refresh BackgroundQuery:=False
-    End With
-    
-Sortie:
-    Set listObj = Nothing
-    Set destRange = Nothing
-    Set requete = Nothing
-    Set wb = Nothing
-    Exit Sub
-    
-GestionErreur:
-    MsgBox "Erreur lors du chargement : " & Err.Description, vbCritical
-    Resume Sortie
+    Set requete = ThisWorkbook.Queries(nomRequete)
+    On Error GoTo 0
+
+    If requete Is Nothing Then
+        ThisWorkbook.Queries.Add Name:=nomRequete, Formula:=codeM
+    Else
+        requete.Formula = codeM
+    End If
 End Sub
 ```
 
-Le paramètre `BackgroundQuery:=False` force l'attente de la fin de l'import avant de continuer. Crucial pour enchaîner des traitements.
+Dans une chaîne VBA, chaque guillemet du code M se double. `QuoteStyle.Csv` gère les retours à la ligne placés entre guillemets, fréquents dans les champs « commentaire ».
 
-## Les pièges à éviter
+## Charger le résultat dans une feuille
 
-Les guillemets dans le code M : le moindre oubli fait planter la requête. Doublez systématiquement les guillemets dans les chaînes VBA destinées au code M.
+La requête seule ne remplit rien. Cette seconde procédure crée le tableau la première fois, et se contente de l'actualiser ensuite :
 
-L'encodage : si vos CSV contiennent des caractères accentués, spécifiez `Encoding=65001` (UTF-8) ou `Encoding=1252` (Windows) selon votre source.
+```vba
+Option Explicit
 
-Les requêtes orphelines : une requête Power Query sans connexion ne sert à rien. Vérifiez toujours que la requête est bien liée à un tableau ou une connexion active.
+' Charge une requête dans un tableau, ou l'actualise s'il existe déjà.
+' Le nom de la requête ne doit contenir ni espace ni accent.
+Public Sub ChargerRequete(ByVal nomRequete As String, ByVal cible As Range)
+    Dim tableau As ListObject
 
-## Conclusion
+    On Error Resume Next
+    Set tableau = cible.Worksheet.ListObjects(nomRequete)
+    On Error GoTo 0
 
-Piloter Power Query en VBA transforme l'import CSV en véritable brique industrielle : robuste, paramétrable, traçable. Vous gérez facilement des imports multiples, des mises à jour programmées, des workflows complexes. Le code M reste lisible et maintenable, le VBA orchestre l'ensemble. Pour vos prochains projets d'automatisation, abandonnez les bidouilles à base de Split() : cette approche tient la route en production.
+    If tableau Is Nothing Then
+        Set tableau = cible.Worksheet.ListObjects.Add( _
+            SourceType:=xlSrcExternal, _
+            Source:="OLEDB;Provider=Microsoft.Mashup.OleDb.1;" & _
+                    "Data Source=$Workbook$;Location=" & nomRequete, _
+            Destination:=cible)
+        tableau.QueryTable.CommandType = xlCmdSql
+        tableau.QueryTable.CommandText = "SELECT * FROM [" & nomRequete & "]"
+        tableau.Name = nomRequete
+    End If
+
+    ' Attendre la fin du chargement avant de rendre la main
+    tableau.QueryTable.Refresh BackgroundQuery:=False
+End Sub
+```
+
+Et l'appel, avec un choix de fichier et un message clair en cas de problème :
+
+```vba
+Option Explicit
+
+Public Sub ImporterVentes()
+    Dim fichier As Variant
+
+    fichier = Application.GetOpenFilename("Fichiers CSV (*.csv), *.csv")
+    If VarType(fichier) = vbBoolean Then Exit Sub   ' bouton Annuler
+
+    On Error GoTo Echec
+    DefinirRequeteCsv "Ventes", CStr(fichier)
+    ChargerRequete "Ventes", ThisWorkbook.Worksheets("Import").Range("A1")
+    MsgBox "Import terminé.", vbInformation
+    Exit Sub
+
+Echec:
+    MsgBox "Import interrompu : " & Err.Description, vbExclamation
+End Sub
+```
+
+Si vous ajoutez des étapes de nettoyage à la main dans l'éditeur, ne passez plus par `DefinirRequeteCsv` : elle remplacerait tout le code. Lisez plutôt le chemin dans une cellule nommée, comme expliqué dans [nettoyer des données avec Power Query](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes).
+
+## Contrôler l'import
+
+Trois chiffres suffisent : le nombre de fichiers, le nombre de lignes par fichier et le total d'une colonne de montants. Comparez-les au logiciel d'origine. Power Query indique aussi le nombre d'erreurs sous le nom de la requête, dans le volet « Requêtes et connexions » : ces erreurs arrivent dans la feuille sous forme de cellules vides.
+
+## En résumé
+
+L'import par dossier couvre la majorité des besoins sans une ligne de code. VBA s'ajoute quand il faut choisir le fichier, enchaîner ou contrôler. Si l'import alimente chaque semaine un [reporting](/services/automatisation-reporting-excel) sur lequel des décisions sont prises, demandez à un développeur d'y intégrer les contrôles et un journal des fichiers traités.

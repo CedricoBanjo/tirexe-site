@@ -1,89 +1,83 @@
 ---
 title: "Power Query vs formules Excel : que choisir et quand ?"
 date: "2026-08-31"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "power-query-vs-formules-excel-quand-utiliser-lun-ou-lautre"
-description: "Power Query ou formules Excel ? Découvrez les critères précis pour choisir la bonne approche selon votre volumétrie et vos besoins métier."
+description: "Power Query, formules, VBA ou base de données : un tableau de choix clair selon l'origine des données, le volume et le besoin de temps réel."
+service: "automatisation-reporting-excel"
 ---
 
 # Power Query vs formules Excel : que choisir et quand ?
 
-Vous êtes responsable technique d'un projet où les données s'accumulent. Vos utilisateurs créent des formules RECHERCHEV à rallonge, et le fichier rame. Faut-il migrer vers Power Query ? Ou rester sur des formules classiques, voire modernes comme RECHERCHEX ?
+Utilisez des formules quand le résultat doit changer dès qu'on saisit une valeur. Utilisez Power Query quand les données viennent d'un fichier extérieur qu'il faut nettoyer et recharger régulièrement. La plupart des bons classeurs utilisent les deux : Power Query prépare, les formules calculent.
 
-La réponse dépend de trois critères : la volumétrie, la fréquence de rafraîchissement, et la complexité des transformations. Un mauvais choix, c'est s'embourber dans Power Query pour un besoin simple, ou s'épuiser à maintenir des formules matricielles sur des centaines de milliers de lignes.
+## Le tableau de décision
 
-Voici comment trancher, concrètement.
+| Votre situation | Choix |
+|---|---|
+| Quelqu'un saisit des valeurs et veut voir le résultat tout de suite | Formules |
+| Un export arrive chaque semaine, à nettoyer de la même façon | Power Query |
+| Il faut assembler plusieurs fichiers | Power Query |
+| Il faut expliquer un calcul cellule par cellule | Formules |
+| Il faut produire un PDF, envoyer un mail, garder une trace | VBA |
+| Plusieurs personnes saisissent en même temps des données liées | Base de données |
 
-## Formules Excel : pour la réactivité et la simplicité
+## Les formules : le temps réel et la transparence
 
-Les formules Excel (SOMME.SI.ENS, [RECHERCHEX](/blog/comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel), FILTRE, etc.) excellent quand vous avez besoin de calculs **instantanés** sur des données **stables** ou **peu volumineuses**.
+Leur force est l'immédiateté. On change un taux, tout le tableau suit. On clique sur une cellule, on voit d'où vient le chiffre.
 
-**Utilisez des formules quand :**
+Elles conviennent très bien :
 
-- Vos données sources changent **cellule par cellule** et vous voulez un recalcul immédiat
-- Vous manipulez moins de 50 000 lignes (selon la puissance machine)
-- Votre logique métier est **simple** : agrégations, recherches, filtres basiques
-- Vos utilisateurs doivent **auditer** facilement les calculs (F2 pour tracer la formule)
-- Vous devez partager le fichier avec des utilisateurs sans Power Query activé
+- aux simulations et aux chiffrages, où l'on teste des hypothèses ;
+- aux indicateurs calculés sur des données déjà propres, avec [SOMME.SI.ENS](/blog/nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle) ;
+- aux listes filtrées en direct, avec FILTRE ou UNIQUE dans les versions récentes.
 
-**Exemple typique :** Un tableau de bord commercial qui agrège des ventes par région. Données dans un tableau structuré, formules SOMME.SI.ENS pour calculer les totaux. Chaque modification d'une ligne de vente met à jour instantanément le tableau de bord.
+Leurs limites apparaissent quand on leur demande de **nettoyer**. Une colonne pour retirer les espaces, une pour convertir la date, une pour corriger le code, et le fichier compte bientôt plus de colonnes de réparation que de données. À chaque nouvel export, il faut recoller les données au bon endroit et recopier les formules jusqu'à la bonne ligne. C'est là que les erreurs arrivent.
 
-**Limites :**
+## Power Query : la répétition sans copier-coller
 
-- Les RECHERCHEV/RECHERCHEX sur de gros volumes ralentissent le fichier
-- Impossible de dédoublonner proprement sans VBA ou Power Query
-- Les formules matricielles imbriquées deviennent illisibles et fragiles
-- Chaque copie de fichier duplique les données sources
+Power Query enregistre une suite d'étapes et la rejoue. Il convient :
 
-## Power Query : pour les transformations et les gros volumes
+- à l'import régulier de fichiers CSV, Excel ou d'une base ;
+- au nettoyage : types, espaces, doublons, colonnes inutiles ;
+- à la [fusion de tables](/blog/fusionner-des-tables-avec-power-query-guide-pas-a-pas) et à l'assemblage d'un dossier de fichiers ;
+- à la transformation d'un tableau croisé en liste exploitable.
 
-Power Query (l'éditeur Power Query, pas les requêtes Power Pivot) est un **moteur ETL** intégré à Excel. Il charge, transforme, puis déverse les données dans une feuille ou un modèle de données.
+Ses limites :
 
-**Utilisez Power Query quand :**
+- **le résultat date de la dernière actualisation.** Affichez cette date dans le classeur ;
+- **on ne corrige pas une valeur dans le tableau produit.** Elle serait écrasée à l'actualisation suivante. La correction se fait dans la source ou dans une table de corrections ;
+- **un commentaire saisi à côté du tableau se décale** quand l'ordre des lignes change. C'est un piège courant : il faut conserver ces commentaires dans une autre table, reliée par un identifiant.
 
-- Vous consolidez **plusieurs sources** (fichiers CSV, dossiers, bases SQL)
-- Vous devez **nettoyer** les données (suppression doublons, fractionnement colonnes, pivotage)
-- Vos données dépassent 50 000 lignes et les formules ralentissent
-- Vous voulez **séparer** les données brutes des données transformées
-- Vous devez **automatiser** un processus répétitif (refresh quotidien)
+## À partir de combien de lignes faut-il changer ?
 
-**Exemple typique :** Consolidation mensuelle de 20 fichiers CSV exportés d'un ERP. Power Query charge le dossier, filtre les colonnes inutiles, dédoublonne, change les formats de date, puis charge le tout dans un tableau structuré. Un clic sur Actualiser, et le mois suivant est intégré.
+Il n'y a pas de seuil officiel, car tout dépend du nombre de formules et de leur type. Quelques repères :
 
-**Limites :**
+- quelques milliers de lignes : les deux fonctionnent, choisissez selon le besoin ;
+- quelques dizaines de milliers de lignes avec plusieurs colonnes de recherche : les formules commencent à ralentir la saisie ;
+- au-delà de 1 048 576 lignes : une feuille ne peut plus les contenir. Power Query peut alors charger les données dans le modèle de données d'Excel, sur lequel on construit un tableau croisé.
 
-- Le refresh n'est **pas instantané** (quelques secondes à plusieurs minutes selon le volume)
-- Les utilisateurs doivent comprendre l'éditeur Power Query pour maintenir
-- Debugging plus complexe que F2 sur une cellule
-- Impossible de modifier manuellement une cellule dans une table Power Query (elle sera écrasée au prochain refresh)
+Avant de tout changer pour une question de vitesse, vérifiez l'origine de la lenteur. Une colonne de [RECHERCHEV mal écrites](/blog/recherchev-vs-index-equiv-lequel-choisir-et-pourquoi) ou une [fonction volatile](/blog/la-fonction-decaler-excel-dynamiser-vos-plages-de-donnees) se corrige parfois en dix minutes.
 
-## Les cas hybrides : combiner les deux
+## Combiner les deux : l'organisation qui dure
 
-Sur les projets matures, en particulier dans un [reporting automatisé](/services/automatisation-reporting-excel), on combine souvent les deux approches.
+1. **Import** : Power Query charge les fichiers bruts et les nettoie. Une feuille par table, que personne ne modifie.
+2. **Paramètres** : une feuille contient les taux, les seuils et la période, dans des cellules nommées.
+3. **Calculs** : les formules s'appuient sur les tableaux produits, jamais sur des plages fixes.
+4. **Restitution** : tableaux croisés et graphiques, sans aucune formule métier.
 
-**Architecture classique :**
+Cette séparation a un grand avantage : quand un chiffre paraît faux, on sait dans quelle étape chercher.
 
-1. **Power Query** charge et nettoie les données brutes (fichiers sources, export ERP)
-2. Les données nettoyées alimentent des **tableaux structurés**
-3. Les **formules Excel** calculent les indicateurs métier sur ces tableaux propres
-4. Les résultats alimentent des **tableaux croisés dynamiques** ou des graphiques
+Attention à l'ordre des actualisations. Un tableau croisé branché sur un tableau Power Query peut se rafraîchir **avant** lui et afficher les anciens chiffres. Une petite macro qui actualise la requête, attend la fin, puis actualise les tableaux croisés évite ce décalage.
 
-Cette séparation des responsabilités garantit la maintenabilité. Power Query gère la plomberie (ETL), les formules gèrent la logique métier.
+## Et VBA dans tout ça ?
 
-**Exemple :** Un reporting de production industrielle. Power Query consolide les données de 12 usines (CSV). Les formules calculent les TRS (Taux de Rendement Synthétique) selon des règles métier complexes. Les TCD agrègent par ligne de production.
+VBA complète les deux. Il lance les actualisations dans le bon ordre, vérifie les totaux, produit le PDF et prévient en cas de problème. Il est moins adapté au nettoyage que Power Query, car chaque règle doit être programmée. L'article [automatiser un reporting mensuel](/blog/comment-automatiser-un-reporting-mensuel-excel-en-vba) montre comment assembler le tout.
 
-## Critères de choix résumés
+## Quelles versions d'Excel ?
 
-| Critère | Formules Excel | Power Query |
-|---------|----------------|-------------|
-| Volume | < 50k lignes | > 50k lignes |
-| Sources | Une source stable | Multiples sources / fichiers |
-| Transformations | Simples | Complexes (nettoyage, pivots) |
-| Réactivité | Instantanée | Différée (refresh) |
-| Auditabilité | Excellente (F2) | Moyenne (éditeur M) |
-| Automatisation | Limitée | Excellente |
+Power Query est intégré à Excel depuis la version 2016 sous Windows. Sur Mac, il est disponible avec Microsoft 365, avec moins de sources possibles. Dans Excel pour le web, les possibilités sont plus réduites et dépendent de l'abonnement. Une personne qui consulte seulement le fichier n'a besoin de rien : elle voit les données déjà chargées.
 
-## Conclusion
+## En résumé
 
-Ne tombez pas dans le piège du "tout Power Query" parce que c'est moderne. Sur un fichier de suivi projet avec 500 lignes et quelques RECHERCHEX, les formules suffisent largement. En revanche, si vous consolidez des exports hebdomadaires multi-sources, Power Query vous fera gagner des heures.
-
-La règle : **formules pour la logique métier réactive, Power Query pour la plomberie de données**. Et si votre fichier dépasse 500 000 lignes ou nécessite des jointures complexes, envisagez une vraie base de données.
+La question utile n'est pas « quel outil est le meilleur » mais « d'où viennent les données et à quel moment ai-je besoin du résultat ». Formules pour le calcul vivant, Power Query pour la préparation, VBA pour l'enchaînement. Si votre classeur mélange les trois sans que personne sache dire où se fait quoi, une remise à plat du [reporting](/services/automatisation-reporting-excel) avec un spécialiste coûte moins cher qu'une erreur découverte en réunion.

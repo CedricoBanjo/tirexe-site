@@ -1,8 +1,9 @@
 ---
 title: "Envoyer un mail Outlook depuis Excel en VBA : méthode fiable"
 date: "2026-12-21"
+updated: "2026-12-26"
 slug: "envoyer-un-mail-outlook-depuis-excel-vba"
-description: "Envoyer un mail Outlook depuis Excel en VBA : code commenté, envoi en liste avec suivi, pièges de sécurité et limites du nouvel Outlook."
+description: "Envoyer un mail Outlook depuis Excel en VBA : code complet, envoi à une liste avec suivi et reprise, signature conservée, et le nouvel Outlook."
 service: "automatisation-reporting-excel"
 ---
 
@@ -20,7 +21,7 @@ Automatiser l'envoi règle ces trois points. La liste de diffusion vit dans un t
 
 Plusieurs points bloquent souvent ce type de projet en grand groupe. Mieux vaut les valider en amont.
 
-- **La version d'Outlook.** Le nouvel Outlook pour Windows n'expose pas le modèle objet COM. Une macro qui fonctionne sur Outlook classique échoue sur un poste migré. Vérifiez la trajectoire de votre DSI sur ce sujet avant d'investir.
+- **La version d'Outlook.** Le nouvel Outlook pour Windows ne peut pas être piloté par une macro. Une macro qui fonctionne sur Outlook classique échoue sur un poste migré. La bonne nouvelle est récente : [Microsoft a annoncé le 16 décembre 2026](https://mc.merill.net/message/MC1594989) que l'Outlook classique restera pris en charge jusqu'en 2035 au moins, et qu'aucune bascule automatique n'aura lieu en mars 2027. C'est l'administrateur de l'entreprise qui décide de la date : demandez-lui ce qui est prévu chez vous.
 - **Les règles de sécurité.** Selon la configuration de l'antivirus et des stratégies de groupe, Outlook peut afficher une alerte d'accès programmatique, voire bloquer l'envoi.
 - **Le compte d'envoi.** Par défaut, le mail part du compte principal du profil. Pour envoyer depuis une boîte partagée, il faut les droits « Envoyer de la part de » et la propriété `SentOnBehalfOfName`.
 - **Les limites du serveur.** Exchange applique des quotas d'envoi. Une macro n'est pas un outil d'emailing de masse.
@@ -78,66 +79,77 @@ Trois choix méritent une explication :
 
 ## Comment envoyer un mail à une liste de destinataires depuis Excel ?
 
-La seconde brique parcourt la liste de diffusion. Elle charge la plage en mémoire en une seule lecture, écarte les adresses invalides et les doublons avec un `Scripting.Dictionary`, puis écrit tous les statuts en une seule opération. Le principe du dictionnaire est détaillé dans l'article sur [les dictionnaires VBA et la performance](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance).
+La seconde brique parcourt une liste de diffusion. Placez-la dans un tableau structuré `tblEnvois`, avec quatre colonnes : `Adresse`, `Entité`, `Fichier` et `Statut`.
+
+Le statut est écrit **juste après chaque envoi**, et non à la fin. Si la macro s'arrête au quarantième mail, on sait lesquels sont partis, et une nouvelle exécution reprend là où elle s'était arrêtée : les lignes déjà marquées « Envoyé » sont sautées. C'est la protection la plus importante, car un mail parti ne se rattrape pas.
 
 ```vba
-' Colonnes attendues : 1 = adresse, 2 = entité, 3 = chemin de la pièce jointe.
-' Le statut est écrit dans la colonne immédiatement à droite de la plage.
-Public Function EnvoyerCampagne(ByVal plageListe As Range, ByVal objet As String, _
-        ByVal afficherSeulement As Boolean) As Long
-    Dim donnees As Variant, statuts() As String
-    Dim dejaTraites As Object
-    Dim i As Long, nbEnvoyes As Long
-    Dim adresse As String, entite As String
+' Envoie un mail par ligne de tblEnvois et note le résultat aussitôt.
+' En mode contrôle, les mails s'affichent sans partir.
+Public Sub EnvoyerListe(ByVal modeControle As Boolean)
+    Dim tableau As ListObject
+    Dim colAdresse As Long, colEntite As Long
+    Dim colFichier As Long, colStatut As Long
+    Dim ligne As Range
+    Dim adresse As String, corps As String
+    Dim nbReussis As Long, nbEchecs As Long
+    Dim i As Long
 
-    On Error GoTo GestionErreur
-    donnees = plageListe.Value
-    ReDim statuts(1 To UBound(donnees, 1), 1 To 1)
-    Set dejaTraites = CreateObject("Scripting.Dictionary")
-    dejaTraites.CompareMode = vbTextCompare
+    Set tableau = ThisWorkbook.Worksheets("Envois").ListObjects("tblEnvois")
+    If tableau.DataBodyRange Is Nothing Then Exit Sub
+    colAdresse = tableau.ListColumns("Adresse").Index
+    colEntite = tableau.ListColumns("Entité").Index
+    colFichier = tableau.ListColumns("Fichier").Index
+    colStatut = tableau.ListColumns("Statut").Index
 
-    For i = 1 To UBound(donnees, 1)
-        adresse = Trim$(CStr(donnees(i, 1)))
-        entite = CStr(donnees(i, 2))
-        If InStr(adresse, "@") = 0 Then
-            statuts(i, 1) = "Adresse invalide"
-        ElseIf dejaTraites.Exists(adresse) Then
-            statuts(i, 1) = "Doublon ignoré"
-        Else
-            dejaTraites.Add adresse, i
-            If EnvoyerMailOutlook(adresse, objet & " - " & entite, "<p>Bonjour,</p><p>Veuillez trouver ci-joint le reporting " _
-                    & entite & ".</p>", CStr(donnees(i, 3)), afficherSeulement) Then
-                statuts(i, 1) = "OK " & Format$(Now, "dd/mm/yyyy hh:nn")
-                nbEnvoyes = nbEnvoyes + 1
+    For i = 1 To tableau.ListRows.Count
+        Set ligne = tableau.ListRows(i).Range
+
+        ' .Text ne provoque pas d'erreur, même si la cellule affiche #N/A
+        If Left$(ligne.Cells(1, colStatut).Text, 6) <> "Envoyé" Then
+            adresse = Trim$(ligne.Cells(1, colAdresse).Text)
+            corps = "<p>Bonjour,</p><p>Veuillez trouver ci-joint le reporting " & _
+                    ligne.Cells(1, colEntite).Text & ".</p>"
+
+            If InStr(adresse, "@") = 0 Then
+                ligne.Cells(1, colStatut).Value = "Adresse invalide"
+                nbEchecs = nbEchecs + 1
+            ElseIf EnvoyerMailOutlook(adresse, "Reporting mensuel", corps, _
+                        ligne.Cells(1, colFichier).Text, modeControle) Then
+                ligne.Cells(1, colStatut).Value = IIf(modeControle, "Contrôlé ", _
+                    "Envoyé ") & Format$(Now, "dd/mm/yyyy hh:nn")
+                nbReussis = nbReussis + 1
             Else
-                statuts(i, 1) = "Échec (voir fenêtre Exécution)"
+                ligne.Cells(1, colStatut).Value = "Échec"
+                nbEchecs = nbEchecs + 1
             End If
         End If
     Next i
-    plageListe.Columns(1).Offset(0, plageListe.Columns.Count).Value = statuts
 
-Sortie:
-    EnvoyerCampagne = nbEnvoyes
-    Set dejaTraites = Nothing
-    Exit Function
-GestionErreur:
-    MsgBox "Erreur pendant la campagne : " & Err.Description, vbExclamation
-    Resume Sortie
-End Function
+    MsgBox nbReussis & " mail(s) traité(s), " & nbEchecs & " échec(s).", vbInformation
+End Sub
+
+Public Sub ControlerEnvois()
+    EnvoyerListe modeControle:=True
+End Sub
+
+Public Sub LancerEnvois()
+    If MsgBox("Envoyer les mails pour de bon ?", vbYesNo + vbExclamation) = vbYes Then
+        EnvoyerListe modeControle:=False
+    End If
+End Sub
 ```
 
-Si la liste est un tableau structuré nommé `tblEnvois` avec une quatrième colonne « Statut », on passe uniquement les trois premières colonnes :
+Reliez un bouton à chacune des deux dernières macros. Commencez toujours par « Contrôler », avec trois ou quatre lignes : chaque mail affiché ouvre une fenêtre. Pour le mois suivant, videz la colonne `Statut`.
 
-`EnvoyerCampagne(Feuil1.ListObjects("tblEnvois").DataBodyRange.Resize(, 3), "Reporting mensuel", True)`
-
-Le statut tombe alors dans la colonne « Statut ». Le nombre renvoyé correspond aux mails envoyés, ou affichés en mode contrôle.
+Agrandissez la colonne `Adresse` si besoin : `.Text` renvoie ce qui est affiché, et une colonne trop étroite peut afficher des `###` pour un nombre ou une date. Pour une adresse ou un chemin, le texte est complet.
 
 ## Quels sont les pièges courants ?
 
-- **La signature disparaît.** Affecter `.HTMLBody` écrase la signature par défaut. La parade classique consiste à appeler `.Display` d'abord, puis à concaténer son texte devant le `.HTMLBody` existant, qui contient alors la signature.
-- **Les cellules en erreur.** Un `#N/A` dans la colonne adresse fait échouer `CStr`. Le gestionnaire interrompt alors la campagne. Nettoyez la liste en amont, ou ajoutez un test `IsError` si la source n'est pas maîtrisée.
+- **La signature disparaît.** Affecter `.HTMLBody` écrase la signature par défaut. La parade consiste à appeler `.Display` d'abord, puis à écrire `.HTMLBody = corpsHtml & .HTMLBody` : le contenu existant contient alors la signature.
 - **Les chemins réseau.** Un lecteur mappé (`P:\`) n'existe pas forcément sur tous les postes. Préférez un chemin UNC (`\\serveur\partage\...`).
-- **Les envois non tracés.** Sans colonne de statut, impossible de savoir ce qui est parti après un plantage en cours de boucle. C'est pour cela que l'écriture du statut fait partie du code, et non d'une option.
+- **Le mauvais fichier joint.** Construisez le chemin par formule à partir du nom de l'entité, et ajoutez dans le nom du fichier le mois concerné. Un fichier du mois précédent devient alors introuvable au lieu d'être envoyé par erreur.
+- **« Envoyé » ne veut pas dire « reçu ».** `.Send` place le message dans la boîte d'envoi. Un mail refusé par le serveur du destinataire revient dans la boîte de réception, pas dans Excel.
 - **L'enchaînement avec la production du fichier.** L'envoi n'est qu'une étape. Si le fichier joint est généré par la même macro, contrôlez qu'il est complet avant de l'envoyer. La démarche est décrite dans l'article sur [l'automatisation d'un reporting mensuel en VBA](/blog/comment-automatiser-un-reporting-mensuel-excel-en-vba).
 
 ## VBA, Power Automate ou autre chose ?
@@ -148,4 +160,4 @@ Quand l'envoi s'inscrit dans un processus complet (génération des fichiers, co
 
 ## En résumé
 
-Une fonction d'envoi isolée, un mode affichage pour la recette, une liste lue en mémoire et un statut par ligne : cette base couvre l'essentiel des besoins. Vérifiez d'abord la version d'Outlook et les règles de sécurité de votre poste, ce sont elles qui décident de la faisabilité. Si les envois sont critiques, partent vers des destinataires externes ou doivent survivre à une migration d'Outlook, mieux vaut vous faire accompagner pour concevoir une solution maintenable.
+Une fonction d'envoi isolée, un mode affichage pour la recette, une liste dans un tableau et un statut écrit après chaque envoi : cette base couvre l'essentiel des besoins. Vérifiez d'abord la version d'Outlook et les règles de sécurité de votre poste, ce sont elles qui décident de la faisabilité. Si vous avez déjà des macros d'envoi et que votre entreprise prévoit de passer au nouvel Outlook, une [reprise de ces macros](/services/reprise-macros-vba) s'anticipe. Et si les envois sont critiques, partent vers des destinataires externes ou doivent survivre à une migration d'Outlook, mieux vaut vous faire accompagner pour concevoir une solution maintenable.

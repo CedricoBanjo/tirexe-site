@@ -1,99 +1,113 @@
 ---
 title: "SOMMEPROD : la formule la plus puissante d'Excel expliquée"
 date: "2026-05-18"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "sommeprod-la-formule-la-plus-puissante-dexcel-expliquee"
-description: "SOMMEPROD Excel : guide complet de la formule conditionnelle la plus puissante. Exemples concrets, pièges à éviter, cas d'usage industriels."
+description: "SOMMEPROD Excel expliquée sur un exemple : plusieurs conditions, ET et OU, moyenne pondérée, comptage de valeurs uniques, et les erreurs à éviter."
+service: "application-excel-sur-mesure"
 ---
 
 # SOMMEPROD : la formule la plus puissante d'Excel expliquée
 
-La plupart des utilisateurs d'Excel connaissent [SOMME.SI ou NB.SI.ENS](/blog/nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle). Mais peu maîtrisent réellement SOMMEPROD, cette formule discrète qui surclasse pratiquement toutes les autres en termes de flexibilité et de puissance. Bien maîtrisée, elle règle la plupart des problèmes de calculs conditionnels avancés.
+SOMMEPROD multiplie des colonnes ligne par ligne, puis additionne les résultats. Comme une condition vraie vaut 1 et une condition fausse vaut 0, elle permet aussi de compter et d'additionner avec n'importe quel critère, y compris ceux que [SOMME.SI.ENS](/blog/nbsi-et-sommesi-formules-de-comptage-et-somme-conditionnelle) ne sait pas exprimer. Elle fonctionne dans toutes les versions d'Excel.
 
-## Pourquoi SOMMEPROD est différent
+## Le tableau d'exemple
 
-Contrairement aux formules conditionnelles classiques, SOMMEPROD ne se limite pas à appliquer des critères simples. Son principe : multiplier des tableaux entre eux, élément par élément, puis additionner le résultat. Cette mécanique permet de créer des conditions booléennes sophistiquées sans jamais saisir de formule matricielle avec Ctrl+Maj+Entrée.
+| | A | B | C | D |
+|---|---|---|---|---|
+| **1** | Site | Type | Quantité | Prix unitaire |
+| **2** | Martigues | Achat | 10 | 12,00 |
+| **3** | Lyon | Achat | 4 | 25,00 |
+| **4** | Martigues | Retour | 2 | 12,00 |
+| **5** | Fos | Achat | 7 | 30,00 |
+| **6** | Lyon | Achat | 5 | 8,00 |
 
-La vraie force de SOMMEPROD réside dans sa capacité à transformer des conditions logiques en valeurs numériques. Quand vous écrivez `(A2:A100="Paris")`, Excel génère un tableau de VRAI/FAUX. SOMMEPROD convertit automatiquement ces valeurs en 1 et 0, puis effectue ses calculs. Cette conversion implicite ouvre des possibilités infinies.
+## Comment fonctionne SOMMEPROD ?
 
-## Syntaxe et logique de base
-
-La syntaxe est trompeusement simple :
-
-```
-=SOMMEPROD(tableau1; [tableau2]; [tableau3]; ...)
-```
-
-Sans condition, `=SOMMEPROD(B2:B100)` additionne simplement les valeurs. L'intérêt surgit avec les conditions multiples :
-
-```
-=SOMMEPROD((A2:A100="Paris")*(B2:B100="Ventes")*(C2:C100))
-```
-
-Décortiquons : chaque condition entre parenthèses génère un tableau de 1 et 0. La multiplication `*` combine ces tableaux. Seules les lignes où TOUTES les conditions sont vraies (1×1=1) conservent leur valeur de C2:C100. Les autres deviennent 0 (1×0=0). SOMMEPROD additionne ensuite le résultat.
-
-C'est un ET logique implicite. Pour un OU logique, utilisez l'addition :
+L'usage de base évite une colonne intermédiaire. Pour le montant total, quantité × prix :
 
 ```
-=SOMMEPROD(((A2:A100="Paris")+(A2:A100="Lyon"))*(C2:C100))
+=SOMMEPROD(C2:C6;D2:D6)
 ```
 
-## Cas d'usage concrets pour l'industrie
+Résultat : 494, soit 120 + 100 + 24 + 210 + 40.
 
-**Comptage avec critères complexes** : compter les lignes où le montant dépasse 1000 ET la date est en 2024 :
+## SOMMEPROD avec plusieurs conditions
 
-```
-=SOMMEPROD((C2:C100>1000)*(ANNEE(D2:D100)=2024))
-```
-
-**Somme avec exclusions** : additionner les ventes sauf Paris et Lyon :
+Pour le montant des achats de Martigues :
 
 ```
-=SOMMEPROD((A2:A100<>"Paris")*(A2:A100<>"Lyon")*(B2:B100))
+=SOMMEPROD((A2:A6="Martigues")*(B2:B6="Achat")*C2:C6*D2:D6)
 ```
 
-**Calculs sur texte partiel** : somme des montants pour les références contenant "PROD" :
+Résultat : 120. Chaque test entre parenthèses produit une série de VRAI et de FAUX. La multiplication les transforme en 1 et 0, donc seules les lignes où tout est vrai gardent leur montant.
+
+**La multiplication vaut un ET, l'addition vaut un OU.** Pour les quantités de Martigues ou de Lyon :
 
 ```
-=SOMMEPROD(ESTNUM(CHERCHE("PROD";A2:A100))*B2:B100)
+=SOMMEPROD(((A2:A6="Martigues")+(A2:A6="Lyon"))*C2:C6)
 ```
 
-CHERCHE retourne un numéro de position ou une erreur. ESTNUM filtre uniquement les correspondances valides.
-
-**Agrégation croisée** : calculer le total des ventes par combinaison produit/région sans tableau croisé dynamique :
+Résultat : 21. Ici, une ligne ne peut pas être à la fois à Martigues et à Lyon. Quand les deux conditions peuvent être vraies ensemble, la somme donnerait 2 et la ligne serait comptée deux fois. On écrit alors :
 
 ```
-=SOMMEPROD((A2:A100=E2)*(B2:B100=F2)*(C2:C100))
+=SOMMEPROD((((A2:A6="Lyon")+(C2:C6>4))>0)*C2:C6)
 ```
 
-Où E2 contient le produit recherché et F2 la région. Répliquez cette formule sur une matrice de résultats.
+Résultat : 26. La ligne 6, à Lyon et supérieure à 4, n'est comptée qu'une fois.
 
-## Avantages sur les autres formules
+## Pourquoi SOMMEPROD renvoie-t-elle 0 ?
 
-SOMME.SI.ENS impose des critères de type "égal à" ou simples. SOMMEPROD accepte N'IMPORTE QUELLE expression logique : fonctions texte, calculs, conditions imbriquées. Vous pouvez même comparer deux colonnes entre elles :
+C'est l'erreur la plus fréquente. Cette formule, qui devrait compter les lignes de Lyon, renvoie 0 :
 
 ```
-=SOMMEPROD((A2:A100=B2:B100)*(C2:C100))
+=SOMMEPROD(A2:A6="Lyon")
 ```
 
-Somme les montants uniquement quand colonne A égale colonne B sur la même ligne. Impossible avec SOMME.SI.ENS.
+SOMMEPROD ne convertit pas les VRAI et FAUX toute seule : elle les ignore. C'est une opération qui fait la conversion. Il suffit d'ajouter un double signe moins :
 
-Autre avantage : pas de [formule matricielle](/blog/les-formules-matricielles-excel-guide-complet) héritée. Les anciennes formules matricielles ralentissent les fichiers et déroutent les utilisateurs. SOMMEPROD offre la même puissance sans cette complexité.
+```
+=SOMMEPROD(--(A2:A6="Lyon"))
+```
 
-## Pièges à éviter
+Résultat : 2. Dès qu'il y a une multiplication entre deux conditions, ce double signe devient inutile.
 
-**Performance sur grands volumes** : SOMMEPROD recalcule tout le tableau à chaque modification. Sur 100 000 lignes avec cinq conditions, le calcul devient perceptible. Dans ce cas, basculez vers Power Query ou des tableaux croisés dynamiques.
+## Quatre calculs que SOMME.SI.ENS ne sait pas faire
 
-**Gestion des erreurs** : si une cellule contient #N/A ou #DIV/0!, SOMMEPROD retourne une erreur. Protégez avec SIERREUR ou nettoyez vos données en amont.
+**Comparer deux colonnes entre elles.** Compter les lignes où la quantité dépasse le prix : `=SOMMEPROD(--(C2:C6>D2:D6))`, soit 0 dans l'exemple.
 
-**Oubli des parenthèses** : chaque condition DOIT être entre parenthèses. `=SOMMEPROD(A2:A100="Paris"*B2:B100)` ne fonctionne pas. Écrivez `=SOMMEPROD((A2:A100="Paris")*B2:B100)`.
+**Filtrer sur une partie de date.** Pour additionner une année : `=SOMMEPROD((ANNEE(E2:E500)=2026)*F2:F500)`. Avec SOMME.SI.ENS, il faut deux critères, le début et la fin de l'année.
 
-**Plages de tailles différentes** : toutes les plages doivent avoir exactement la même taille, sinon SOMMEPROD renvoie #VALEUR!. À noter : `=SOMMEPROD(A2:A10;B2:B10)` et `=SOMMEPROD(A2:A10*B2:B10)` donnent le même résultat (produits ligne à ligne, puis somme) ; la seconde écriture devient nécessaire dès qu'on ajoute des conditions.
+**Calculer une moyenne pondérée.** Le prix moyen pondéré par les quantités : `=SOMMEPROD(C2:C6;D2:D6)/SOMME(C2:C6)`, soit 17,64.
 
-## Quand passer à autre chose
+**Compter des valeurs différentes.** Le nombre de sites distincts : `=SOMMEPROD(1/NB.SI(A2:A6;A2:A6))`, soit 3. La plage ne doit contenir aucune cellule vide. Avec Microsoft 365 ou Excel 2021, `=NBVAL(UNIQUE(A2:A6))` fait la même chose plus vite.
 
-SOMMEPROD atteint ses limites sur de très gros tableaux recalculés souvent, ou quand les conditions s'accumulent. À ce stade, mieux vaut passer à Power Query ou à du VBA avec tableaux en mémoire, voire à un [outil Excel sur mesure](/services/application-excel-sur-mesure). Mais pour la plupart des besoins métiers quotidiens, SOMMEPROD reste imbattable en rapport efficacité/simplicité.
+## Point-virgule ou multiplication : quelle différence ?
 
-## Conclusion
+Les deux écritures `=SOMMEPROD(C2:C6;D2:D6)` et `=SOMMEPROD(C2:C6*D2:D6)` donnent le même résultat, sauf sur deux points :
 
-SOMMEPROD transforme Excel en véritable moteur de calcul conditionnel. Sa logique booléenne masquée et sa flexibilité totale en font l'outil de prédilection pour les analyses complexes sans VBA. Maîtrisez cette formule, et vous résoudrez des problèmes que vos collègues croient impossibles sans macros.
+| Situation | Avec `;` | Avec `*` |
+|---|---|---|
+| Du texte dans une colonne de nombres | Compte pour 0 | `#VALEUR!` |
+| Plages de tailles différentes | `#VALEUR!` | `#N/A` |
+
+En pratique, gardez `*` entre les conditions et `;` avant la colonne à additionner. La formule résiste alors à un texte égaré, comme un tiret saisi à la place d'un zéro :
+
+```
+=SOMMEPROD((A2:A6="Martigues")*(B2:B6="Achat");C2:C6;D2:D6)
+```
+
+## Les pièges sur un vrai fichier
+
+- **Les colonnes entières.** `A:A` oblige Excel à calculer plus d'un million de lignes à chaque fois. Limitez la plage, ou mieux, utilisez un [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) : `tblMouvements[Site]`.
+- **Une seule erreur contamine tout.** Un `#N/A` dans la plage donne `#N/A` en résultat. Corrigez la source plutôt que de masquer l'erreur.
+- **Les conditions sans parenthèses.** `(A2:A6="Lyon"*C2:C6)` ne fait pas ce qu'on croit : la multiplication passe avant le signe égal.
+- **La lenteur.** Quand SOMME.SI.ENS sait faire le calcul, elle est nettement plus rapide. Réservez SOMMEPROD à ce qu'elle seule peut exprimer.
+
+## Quand passer à autre chose ?
+
+Des centaines de SOMMEPROD sur des dizaines de milliers de lignes ralentissent chaque saisie. Un tableau croisé dynamique, une requête [Power Query](/blog/power-query-vs-formules-excel-quand-utiliser-lun-ou-lautre) ou une macro qui calcule à la demande prennent alors le relais. Quand les règles s'accumulent au point que personne ne relit plus les formules, c'est le moment d'envisager un [outil Excel sur mesure](/services/application-excel-sur-mesure), où chaque règle est écrite une seule fois, à un seul endroit.
+
+## En résumé
+
+Une condition vaut 1 ou 0, la multiplication vaut ET, l'addition vaut OU, et le double signe moins évite le résultat nul. Avec ces quatre repères, SOMMEPROD couvre presque tous les calculs conditionnels. Si vos formules pilotent des décisions et que leur logique n'est écrite nulle part, faites-les vérifier par quelqu'un qui ne les a pas construites.
