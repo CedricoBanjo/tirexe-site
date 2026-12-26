@@ -123,7 +123,7 @@ img, svg { display: block; max-width: 100%; }
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid transparent; transition: background var(--moyen), border-color var(--moyen); }
 .nav.est-defile { background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom-color: var(--trait); }
 .nav-c { max-width: calc(var(--largeur) + 64px); height: 68px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.nav-logo { display: flex; align-items: center; border-radius: 6px; }
+.nav-logo { display: flex; align-items: center; min-height: 44px; border-radius: 6px; }
 .nav-logo img { height: 32px; width: auto; }
 .nav-liens { display: flex; gap: 4px; list-style: none; }
 .nav-liens a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 650; color: var(--texte); text-decoration: none; transition: background var(--vite), color var(--vite); }

@@ -1,7 +1,7 @@
 /* ============================================================================
    CONTACT : une grande carte claire, le formulaire en 3 étapes
    ========================================================================== */
-.contact { position: relative; overflow: hidden; margin: 0 var(--gouttiere); padding: clamp(96px, 8vw, 116px) 0; border-radius: var(--r-xl); background: linear-gradient(160deg, #F2F8EA 0%, #FBFCF7 52%, #FFF8E4 100%); isolation: isolate; }
+.contact { position: relative; overflow: hidden; margin: 16px var(--gouttiere) 0; padding: clamp(96px, 8vw, 116px) 0; border-radius: var(--r-xl); background: linear-gradient(160deg, #F2F8EA 0%, #FBFCF7 52%, #FFF8E4 100%); isolation: isolate; }
 .contact::before { content: ''; position: absolute; z-index: -1; width: 720px; height: 720px; left: -260px; top: -300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(146,209,79,.28), transparent); pointer-events: none; }
 .contact-grille { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
 .contact-texte .sec-sub { font-size: 19px; }
