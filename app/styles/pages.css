@@ -15,7 +15,7 @@
 .section-serree { padding: 72px 0 112px; }
 
 /* BLOG : l'article le plus récent en grand, puis un bloc par thème (titre à gauche, liste à droite) */
-.theme { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px 72px; align-items: start; margin-top: 88px; scroll-margin-top: 96px; }
+.theme { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px 72px; align-items: start; margin-top: 88px; scroll-margin-top: 16px; }
 .theme-tete { position: sticky; top: 96px; }
 .theme-titre { font-size: 29px; font-weight: 800; line-height: 1.16; letter-spacing: -.03em; color: var(--encre); text-wrap: balance; }
 .theme-texte { margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--gris); text-wrap: pretty; }
@@ -40,8 +40,8 @@
 .article-auteur .avatar { width: 42px; height: 42px; font-size: 14px; }
 .article-grille { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 72px; align-items: start; }
 .article-corps { max-width: 720px; min-width: 0; overflow-wrap: break-word; }
-.article-corps h2 { margin: 52px 0 16px; font-size: 29px; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; color: var(--encre); scroll-margin-top: 96px; }
-.article-corps h3 { margin: 34px 0 10px; font-size: 21px; font-weight: 780; line-height: 1.3; color: var(--encre); scroll-margin-top: 96px; }
+.article-corps h2 { margin: 52px 0 16px; font-size: 29px; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; color: var(--encre); scroll-margin-top: 16px; }
+.article-corps h3 { margin: 34px 0 10px; font-size: 21px; font-weight: 780; line-height: 1.3; color: var(--encre); scroll-margin-top: 16px; }
 .article-corps > :first-child { margin-top: 0; }
 .article-corps p { margin-bottom: 20px; font-size: 18px; line-height: 1.8; color: var(--texte); }
 .article-corps ul, .article-corps ol { margin: 0 0 22px 24px; }
