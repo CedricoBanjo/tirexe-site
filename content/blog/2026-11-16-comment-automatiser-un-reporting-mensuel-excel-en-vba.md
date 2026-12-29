@@ -1,131 +1,177 @@
 ---
 title: "Reporting mensuel Excel en VBA : automatiser sans risque"
 date: "2026-11-16"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "comment-automatiser-un-reporting-mensuel-excel-en-vba"
-description: "Reporting mensuel Excel en VBA : enjeux de fiabilité, bonnes pratiques et code type avec tableaux et dictionnaires pour automatiser sans risque."
+description: "Automatiser un reporting mensuel Excel en VBA : étapes, code complet avec liste d'anomalies et contrôle du total, et ce qu'il faut prévoir en service."
+service: "automatisation-reporting-excel"
 ---
 
 # Reporting mensuel Excel en VBA : automatiser sans risque
 
-Un reporting mensuel refait à la main reste fragile, même quand il est bien documenté. Il dépend d'une personne, d'une série de copier-coller et d'un fichier qui change de forme d'un mois sur l'autre. Quand les chiffres alimentent un comité de direction ou un arrêté comptable, la question n'est pas seulement le temps passé, mais la confiance qu'on peut accorder au résultat.
+Automatiser un reporting mensuel, c'est faire enchaîner par une macro l'import, le calcul, le contrôle et la mise en page. Le gain de temps est réel, mais le plus important est ailleurs : le même calcul est fait chaque mois, de la même façon, et les anomalies sont listées au lieu de passer inaperçues. Voici une structure qui tient dans la durée, avec un code complet.
 
-## Pourquoi automatiser : fiabilité avant rapidité
+## Que gagne-t-on à automatiser ?
 
-Le gain de temps est l'argument évident d'un [reporting automatisé](/services/automatisation-reporting-excel). Ce n'est pas le plus important.
+- **Des chiffres reproductibles.** Une formule écrasée, un filtre oublié ou une plage trop courte ne changent plus le résultat.
+- **Une réponse à « d'où vient ce chiffre ? ».** Le calcul est écrit et peut être relu.
+- **Une continuité.** Le reporting ne dépend plus de la seule personne qui connaît les étapes.
+- **Des contrôles systématiques**, que personne n'a le temps de faire à la main le jour du bouclage.
 
-- **Fiabilité** : une macro exécute toujours la même séquence. Une formule écrasée, une plage décalée ou un filtre oublié disparaissent.
-- **Traçabilité** : le traitement est écrit, relisable et versionnable. On peut répondre à « comment ce chiffre a-t-il été calculé ? ».
-- **Continuité** : le reporting ne repose plus sur la seule personne qui connaît les étapes. Absence, mobilité ou départ cessent d'être un risque.
-- **Contrôle** : on peut ajouter des vérifications explicites (totaux, doublons, valeurs manquantes) que personne n'a le temps de faire à la main.
-
-L'automatisation a aussi un coût : du code à maintenir. Un reporting automatisé mal conçu est plus dangereux qu'un reporting manuel, parce qu'il produit des erreurs avec aplomb.
+Le risque existe aussi : une automatisation sans contrôle produit des erreurs avec assurance, chaque mois. C'est pourquoi le code ci-dessous compare toujours son total à celui de la source.
 
 ## Cadrer avant de coder
 
-Quelques décisions déterminent la durabilité de la solution.
+Quatre questions à régler avec ceux qui utilisent le reporting :
 
-**Séparer données, traitement et restitution.** Les données sources arrivent dans un onglet ou un fichier d'import, le code les traite en mémoire, la restitution est écrite dans un onglet dédié. Mélanger les trois rend toute évolution risquée.
+1. **Quelles sources, quel format, quelle période ?** Écrivez les noms de colonnes attendus. Si l'export change, la macro doit s'arrêter avec un message, pas s'adapter en silence.
+2. **Quelles règles de calcul ?** Avoirs, arrondis, lignes annulées, changements de périmètre.
+3. **Que faire d'une ligne incorrecte ?** La signaler, l'exclure, tout bloquer ?
+4. **Quel mois peut-on modifier ?** Un mois clos doit rester figé.
 
-**Figer le contrat d'entrée.** Quelles colonnes, quels formats, quelle période ? Si l'export de l'ERP change, le code doit le détecter et s'arrêter avec un message clair, pas produire un rapport faux.
+Séparez ensuite trois espaces dans le classeur : les données brutes, que personne ne modifie ; le calcul ; la restitution. Pour l'import et le nettoyage, [Power Query](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) est souvent plus simple que VBA.
 
-**Prévoir les cas limites.** Fichier vide, code en doublon, montant texte, cellule en erreur : ce sont eux qui font échouer une automatisation au bout de quelques mois.
+## Le code : cumuler, signaler, contrôler
 
-**Penser maintenance.** Constantes regroupées, fonctions courtes à une seule responsabilité, noms explicites. Un autre développeur doit pouvoir reprendre le module sans deviner.
+L'exemple cumule des montants par code. La feuille « Donnees » contient le code en colonne A et le montant en colonne B, avec des titres en ligne 1. Les feuilles « Reporting » et « Anomalies » reçoivent les résultats.
 
-## Le principe technique : tableaux en mémoire et dictionnaires
-
-Lire et écrire cellule par cellule est lent, car chaque accès traverse l'interface Excel. La bonne pratique est de charger une plage dans un tableau Variant, de traiter en mémoire, puis de réécrire le résultat en une seule opération.
-
-Pour regrouper ou dédoublonner, [`Scripting.Dictionary`](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) est l'outil adapté : accès direct par clé, sans tri ni recherche répétée. La fonction suivante cumule des montants par code à partir d'un onglet de données (code en colonne A, montant en colonne B, en-têtes en ligne 1).
+La première procédure lit tout en une fois, ce qui est bien plus rapide que cellule par cellule, et note chaque ligne inexploitable :
 
 ```vba
 Option Explicit
 
-' Cumule les montants par code (col. A = code, col. B = montant)
-Public Function AgregerParCode(ByVal ws As Worksheet) As Object
-    Dim dic As Object
-    Dim arrSource As Variant
+' Cumule les montants par code et décrit les lignes inexploitables.
+Private Sub AgregerParCode(ByVal feuille As Worksheet, _
+                           ByVal cumuls As Object, _
+                           ByVal anomalies As Collection)
+    Dim source As Variant
+    Dim derniere As Long
     Dim i As Long
-    Dim derniereLigne As Long
-    Dim cle As String
+    Dim code As String
 
-    Set dic = CreateObject("Scripting.Dictionary")
-    dic.CompareMode = vbTextCompare
-
-    derniereLigne = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
-    If derniereLigne >= 2 Then
-        ' Lecture en un seul accès
-        arrSource = ws.Range("A2:B" & derniereLigne).Value
-        For i = 1 To UBound(arrSource, 1)
-            cle = Trim$(CStr(arrSource(i, 1)))
-            ' On ignore les codes vides et les montants non numériques
-            If Len(cle) > 0 Then
-                If IsNumeric(arrSource(i, 2)) Then
-                    dic(cle) = dic(cle) + CDbl(arrSource(i, 2))
-                End If
-            End If
-        Next i
+    derniere = Application.WorksheetFunction.Max( _
+               feuille.Cells(feuille.Rows.Count, "A").End(xlUp).Row, _
+               feuille.Cells(feuille.Rows.Count, "B").End(xlUp).Row)
+    If derniere < 2 Then
+        Err.Raise vbObjectError + 1, , "La feuille Donnees est vide."
     End If
 
-    Set AgregerParCode = dic
-End Function
-```
+    source = feuille.Range("A2:B" & derniere).Value2
 
-La fonction ne touche pas à la restitution : elle renvoie un dictionnaire, ce qui la rend testable et réutilisable.
-
-## Orchestrer et restituer proprement
-
-La procédure principale appelle la fonction, construit un tableau de sortie et l'écrit en une fois. Elle gère les erreurs avec une sortie unique qui restaure l'état d'Excel et libère les objets, même en cas de plantage.
-
-```vba
-Public Sub GenererReportingMensuel()
-    Dim wsSortie As Worksheet
-    Dim dic As Object
-    Dim arrSortie() As Variant
-    Dim cles As Variant
-    Dim i As Long
-    Dim messageErreur As String
-
-    On Error GoTo Sortie
-    Application.ScreenUpdating = False
-
-    Set wsSortie = ThisWorkbook.Worksheets("Reporting")
-    Set dic = AgregerParCode(ThisWorkbook.Worksheets("Donnees"))
-
-    wsSortie.Range("A2:B" & wsSortie.Rows.Count).ClearContents
-
-    If dic.Count > 0 Then
-        ReDim arrSortie(1 To dic.Count, 1 To 2)
-        cles = dic.Keys   ' tableau base 0
-        For i = 1 To dic.Count
-            arrSortie(i, 1) = cles(i - 1)
-            arrSortie(i, 2) = dic(cles(i - 1))
-        Next i
-        wsSortie.Range("A2").Resize(dic.Count, 2).Value = arrSortie
-    End If
-
-Sortie:
-    If Err.Number <> 0 Then messageErreur = Err.Description
-    Application.ScreenUpdating = True
-    Set dic = Nothing
-    Set wsSortie = Nothing
-    If Len(messageErreur) > 0 Then MsgBox "Échec du reporting : " & messageErreur, vbCritical
+    For i = 1 To UBound(source, 1)
+        If IsError(source(i, 1)) Or IsError(source(i, 2)) Then
+            anomalies.Add "Ligne " & (i + 1) & " : cellule en erreur"
+        ElseIf Len(Trim$(CStr(source(i, 1)))) = 0 Then
+            anomalies.Add "Ligne " & (i + 1) & " : code vide"
+        ElseIf VarType(source(i, 2)) <> vbDouble Then
+            anomalies.Add "Ligne " & (i + 1) & " : montant illisible"
+        Else
+            code = Trim$(CStr(source(i, 1)))
+            cumuls(code) = cumuls(code) + source(i, 2)
+        End If
+    Next i
 End Sub
 ```
 
-Les onglets « Donnees » et « Reporting » doivent exister : si l'un manque, l'erreur est interceptée et signalée plutôt que subie.
+`cumuls` est un [dictionnaire](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) : il retrouve un code directement, sans parcourir de liste. Le test `VarType(...) <> vbDouble` repère les montants saisis en texte, que beaucoup de macros ignorent sans rien dire.
 
-## Ce qui reste à prévoir en production
+Les deux procédures d'écriture :
 
-Ce squelette est un point de départ. Un reporting de grand groupe demande en général plus :
+```vba
+Private Sub EcrireCumuls(ByVal feuille As Worksheet, ByVal cumuls As Object)
+    Dim resultat() As Variant
+    Dim code As Variant
+    Dim i As Long
 
-- un journal d'exécution (date, utilisateur, volumétrie traitée) ;
-- des [contrôles de cohérence](/services/controle-donnees-excel-vba) avant publication, comme un total comparé à la source ;
-- la gestion des fichiers sources multiples, de leurs emplacements réseau et de leurs droits ;
-- une mise en forme et un export (PDF, envoi par messagerie) pilotés par le code ;
-- une documentation et une procédure de reprise en cas d'échec.
+    feuille.Range("A2:B" & feuille.Rows.Count).ClearContents
+    If cumuls.Count = 0 Then Exit Sub
 
-## Conclusion
+    ReDim resultat(1 To cumuls.Count, 1 To 2)
+    For Each code In cumuls.Keys
+        i = i + 1
+        resultat(i, 1) = code
+        resultat(i, 2) = cumuls(code)
+    Next code
 
-Automatiser un reporting mensuel consiste surtout à rendre un processus explicite, contrôlé et transmissible. Le VBA convient bien tant que les sources restent dans l'écosystème Excel et que le code est structuré. Il vaut mieux se faire accompagner quand le reporting est critique, qu'il agrège plusieurs sources hétérogènes ou que personne en interne ne pourra maintenir le code après sa livraison.
+    ' Format texte avant l'écriture : « 00123 » garde ses zéros
+    feuille.Range("A2").Resize(cumuls.Count, 1).NumberFormat = "@"
+    feuille.Range("A2").Resize(cumuls.Count, 2).Value = resultat
+End Sub
+
+Private Sub EcrireAnomalies(ByVal feuille As Worksheet, _
+                            ByVal anomalies As Collection)
+    Dim i As Long
+
+    feuille.Range("A2:A" & feuille.Rows.Count).ClearContents
+    For i = 1 To anomalies.Count
+        feuille.Cells(i + 1, 1).Value = anomalies(i)
+    Next i
+End Sub
+```
+
+Et la procédure principale, celle que lance le bouton :
+
+```vba
+Public Sub GenererReporting()
+    Dim donnees As Worksheet
+    Dim sortie As Worksheet
+    Dim cumuls As Object
+    Dim anomalies As Collection
+    Dim ecart As Double
+    Dim messageErreur As String
+
+    On Error GoTo Fin
+    Application.ScreenUpdating = False
+
+    Set donnees = ThisWorkbook.Worksheets("Donnees")
+    Set sortie = ThisWorkbook.Worksheets("Reporting")
+    Set anomalies = New Collection
+    Set cumuls = CreateObject("Scripting.Dictionary")
+    cumuls.CompareMode = vbTextCompare
+
+    AgregerParCode donnees, cumuls, anomalies
+    EcrireCumuls sortie, cumuls
+    EcrireAnomalies ThisWorkbook.Worksheets("Anomalies"), anomalies
+
+    ' Contrôle indépendant : total de la source, erreurs exclues
+    ecart = Application.WorksheetFunction.Aggregate(9, 6, donnees.Columns("B")) _
+          - Application.WorksheetFunction.Sum(sortie.Columns("B"))
+    sortie.Range("D1:E1").Value = Array("Écart avec la source", Round(ecart, 2))
+    sortie.Range("D2:E2").Value = Array("Généré le", Now)
+
+Fin:
+    If Err.Number <> 0 Then messageErreur = Err.Description
+    Application.ScreenUpdating = True
+
+    If Len(messageErreur) > 0 Then
+        MsgBox "Reporting interrompu : " & messageErreur, vbCritical
+    ElseIf anomalies.Count > 0 Or Abs(ecart) > 0.005 Then
+        MsgBox anomalies.Count & " anomalie(s), écart de " & _
+               Format$(ecart, "#,##0.00") & ". À vérifier avant diffusion.", _
+               vbExclamation
+    Else
+        MsgBox "Reporting terminé, total conforme à la source.", vbInformation
+    End If
+End Sub
+```
+
+L'écart est calculé par un autre chemin que le cumul, avec les fonctions d'Excel. Un montant sans code, par exemple, est compté dans la source mais pas dans le reporting : l'écart le révèle aussitôt.
+
+## Et si un mois est refait deux fois ?
+
+C'est le cas le plus oublié. Pour garder un historique, on n'ajoute pas les lignes du mois à la suite sans réfléchir : une seconde exécution compterait tout en double. La règle à programmer est « supprimer les lignes de la période, puis ajouter les nouvelles », avec un refus si le mois est marqué comme clos.
+
+## Ce qu'il reste à prévoir en service
+
+- **Un journal** : date, utilisateur, fichier traité, nombre de lignes, écart.
+- **Un export** : `ExportAsFixedFormat` produit le PDF. L'[envoi par Outlook](/blog/envoyer-un-mail-outlook-depuis-excel-vba) peut suivre, après une relecture humaine.
+- **Un mode d'emploi d'une page** : où déposer les fichiers, que faire en cas d'anomalie, qui appeler.
+- **Une période de double calcul** : un ou deux mois avec l'ancienne et la nouvelle méthode, en expliquant chaque écart.
+
+## Faut-il un déclenchement automatique ?
+
+Une macro peut se lancer avec le Planificateur de tâches de Windows, mais il faut un poste allumé, une session ouverte et une version d'Excel installée. Microsoft [déconseille l'usage d'Office sans utilisateur](https://support.microsoft.com/fr-fr/topic/considérations-relatives-à-l-automatisation-côté-serveur-d-office-48bcfe93-8a89-47f1-0bce-017433ad79e2) sur un serveur. Pour un reporting mensuel, un bouton lancé par une personne qui lit ensuite les anomalies est généralement plus sûr.
+
+## En résumé
+
+Un bon reporting automatisé fait trois choses : il calcule, il liste ce qu'il n'a pas pu traiter, et il prouve que son total est juste. Si le vôtre alimente des décisions importantes ou réunit plusieurs sources, faites-vous accompagner pour cadrer les règles et bâtir un [reporting automatisé](/services/automatisation-reporting-excel) que vos équipes pourront faire vivre.

@@ -1,85 +1,92 @@
 ---
 title: "La fonction DECALER Excel : dynamiser vos plages de données"
 date: "2026-07-20"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "la-fonction-decaler-excel-dynamiser-vos-plages-de-donnees"
-description: "Maîtrisez DECALER pour créer des plages dynamiques Excel qui s'adaptent automatiquement à vos données. Guide pratique avec exemples concrets."
+description: "Fonction DECALER dans Excel : plages dynamiques, moyenne des 12 derniers mois, graphique qui s'étend seul, et les alternatives plus rapides avec INDEX."
+service: "automatisation-reporting-excel"
 ---
 
 # La fonction DECALER Excel : dynamiser vos plages de données
 
-Vous gérez des tableaux qui s'étendent chaque mois, des rapports dont la taille varie, des graphiques qui doivent suivre automatiquement les nouvelles données ? La fonction DECALER (OFFSET en anglais) est votre meilleure alliée pour construire des plages dynamiques qui s'adaptent sans intervention manuelle.
+DECALER renvoie une plage située à une certaine distance d'une cellule de départ, avec la taille que vous voulez. Elle sert surtout à créer des plages qui s'agrandissent avec les données ou qui glissent dans le temps. Son défaut : elle se recalcule sans arrêt. Dans la plupart des cas, un tableau structuré ou INDEX font aussi bien.
 
-Contrairement aux références fixes comme A1:A10, DECALER génère des plages qui évoluent selon vos critères. C'est la clé pour automatiser vos tableaux de bord et éliminer les ajustements manuels répétitifs qui font perdre du temps à vos équipes.
-
-## Comprendre la syntaxe de DECALER
-
-La fonction prend cinq arguments, dont les deux derniers sont optionnels :
+## Quelle est la syntaxe de DECALER ?
 
 ```
 =DECALER(référence; lignes; colonnes; [hauteur]; [largeur])
 ```
 
-- **référence** : le point de départ, généralement une cellule fixe
-- **lignes** : nombre de lignes à décaler (positif vers le bas, négatif vers le haut)
-- **colonnes** : nombre de colonnes à décaler (positif vers la droite, négatif vers la gauche)
-- **hauteur** : nombre de lignes de la plage résultante
-- **largeur** : nombre de colonnes de la plage résultante
+- `référence` : la cellule de départ ;
+- `lignes` et `colonnes` : de combien on se déplace, vers le bas et vers la droite (en négatif, vers le haut et vers la gauche) ;
+- `hauteur` et `largeur` : la taille de la plage renvoyée.
 
-Le piège classique : DECALER ne renvoie pas une valeur mais une **référence de plage**. Elle doit donc être combinée avec d'autres fonctions (SOMME, MOYENNE, NBVAL) ou utilisée dans un nom défini.
-
-Exemple concret : `=SOMME(DECALER(A1;0;0;10;1))` additionne 10 cellules à partir de A1. Seule, cette formule n'a aucun intérêt. Associée à NB ou NBVAL pour calculer automatiquement la hauteur, elle devient puissante.
-
-## Créer une plage dynamique basée sur le nombre de lignes
-
-Cas d'usage typique : vous avez un tableau de données en colonne A qui commence en A2 (A1 contient l'en-tête). Chaque semaine, de nouvelles lignes s'ajoutent. Vous voulez que vos formules et graphiques s'adaptent automatiquement.
-
-Formule pour une plage dynamique :
+`=DECALER(A1;2;1)` renvoie le contenu de B3 : deux lignes plus bas, une colonne plus à droite. Dès que la hauteur dépasse 1, on obtient une plage, à placer dans une autre fonction :
 
 ```
-=DECALER(A2;0;0;NB(A:A);1)
+=SOMME(DECALER(A1;1;0;5;1))
 ```
 
-Cette formule démarre en A2, ne se décale pas (0;0), et sa hauteur correspond au nombre de valeurs numériques dans la colonne A. Si vous avez 50 lignes de données, la plage retournée sera A2:A51.
+Cette formule additionne A2:A6.
 
-Pour l'utiliser efficacement, créez un [**nom défini**](/blog/nommer-ses-plages-excel-bonnes-pratiques-et-avantages) (Formules > Gestionnaire de noms > Nouveau) :
-- Nom : PlageVentes
-- Fait référence à : `=DECALER(Feuil1!$A$2;0;0;NB(Feuil1!$A:$A);1)`
+## Calculer sur les 12 derniers mois
 
-Ensuite, dans vos formules ou graphiques, utilisez simplement `=SOMME(PlageVentes)`. Quand vous ajoutez des données, tout se met à jour automatiquement.
-
-## Construire des tableaux de bord dynamiques multi-colonnes
-
-Pour des tableaux avec plusieurs colonnes, combinez DECALER avec des fonctions de comptage adaptées. Imaginons un tableau de ventes avec 5 colonnes (Date, Produit, Quantité, Prix, Total) démarrant en A1.
-
-Plage dynamique complète :
+C'est le meilleur usage de DECALER. La colonne A contient des mois, la colonne B des montants à partir de B2, sans trou, avec une nouvelle ligne chaque mois :
 
 ```
-=DECALER(A1;0;0;NBVAL(A:A);5)
+=MOYENNE(DECALER(B1;NB(B:B)-11;0;12;1))
 ```
 
-Cette formule s'ajuste verticalement selon les données dans la colonne A, et couvre systématiquement 5 colonnes. NBVAL compte aussi la ligne d'en-tête, ce qui tombe juste puisque la plage part de A1. Parfait pour alimenter un tableau croisé dynamique ou un graphique.
+`NB(B:B)` compte les montants. S'il y en a 30, la plage commence 19 lignes sous B1, donc en B20, et fait 12 lignes : elle s'arrête en B31, la dernière.
 
-Attention au choix de la fonction de comptage : NB compte uniquement les nombres, NBVAL compte toutes les cellules non vides, et NB.SI permet des conditions spécifiques. Pour des colonnes texte, NBVAL est généralement plus approprié.
-
-## Décalage relatif pour analyses glissantes
-
-DECALER excelle pour les analyses sur périodes glissantes. Exemple : vous voulez toujours calculer la moyenne des 12 derniers mois, quelle que soit la longueur totale de votre historique.
+Avec moins de 12 montants, le départ remonte au-dessus de la feuille et la formule renvoie `#REF!`. On s'en protège ainsi :
 
 ```
-=MOYENNE(DECALER(A2;NB(A:A)-12;0;12;1))
+=SI(NB(B:B)<12;"Moins de 12 mois";MOYENNE(DECALER(B1;NB(B:B)-11;0;12;1)))
 ```
 
-Cette formule identifie le nombre total de lignes, recule de 12 lignes, puis calcule la moyenne sur exactement 12 valeurs. Votre indicateur reste pertinent même avec 5 ans de données accumulées.
+Attention, NB compte tous les nombres de la colonne, y compris un total placé sous les données. Gardez la colonne libre, et préférez NB à NBVAL, qui compterait aussi un texte oublié plus bas.
 
-## Limites et précautions
+## Comment faire un graphique qui s'étend tout seul ?
 
-DECALER est une fonction **volatile** : elle recalcule à chaque modification de la feuille, même si les cellules référencées n'ont pas changé. Sur de gros fichiers avec de nombreuses formules DECALER, les performances peuvent se dégrader.
+La solution la plus simple n'utilise pas DECALER : transformez les données en [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) (Ctrl+L), puis créez le graphique. Chaque nouvelle ligne s'y ajoute seule.
 
-Alternative moderne : les [**tableaux structurés**](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) (Insertion > Tableau) créent automatiquement des références dynamiques avec une syntaxe plus lisible et de meilleures performances. Si votre besoin est simple, privilégiez cette approche.
+DECALER devient utile si le graphique ne doit montrer qu'une partie des données, par exemple les 12 derniers mois :
 
-DECALER reste incontournable pour des logiques complexes : décalages conditionnels, plages à géométrie variable, ou [outils VBA sur mesure](/services/application-excel-sur-mesure) qui exploitent ces plages dynamiques via `Range("NomDefini")`.
+1. Dans Formules > Gestionnaire de noms, créez `MoisGraph` : `=DECALER(Donnees!$A$1;NB(Donnees!$B:$B)-11;0;12;1)`.
+2. Créez `ValeursGraph` : `=DECALER(Donnees!$B$1;NB(Donnees!$B:$B)-11;0;12;1)`.
+3. Dans le graphique, « Sélectionner des données », modifiez la série et tapez `=Donnees!ValeursGraph` dans les valeurs, `=Donnees!MoisGraph` dans les étiquettes.
 
-## Conclusion
+Le nom de la feuille ou du classeur devant le nom est obligatoire. Sans lui, Excel refuse la formule. Et DECALER ne peut pas être saisie directement dans la série : le passage par un nom est la seule voie.
 
-DECALER transforme vos fichiers statiques en outils qui s'adaptent aux données réelles. Un investissement de quelques minutes pour définir des plages dynamiques vous fait gagner des heures de maintenance. Utilisez-la judicieusement, documentez vos noms définis, et vos tableaux de bord gagneront en robustesse et en autonomie.
+## Pourquoi DECALER ralentit-elle le classeur ?
+
+DECALER est une fonction **volatile** : Excel la recalcule à chaque saisie, dans n'importe quelle cellule, ainsi que toutes les formules qui en dépendent. Une dizaine passe inaperçue. Une formule DECALER recopiée sur des milliers de lignes rend la saisie pénible.
+
+Elle est aussi difficile à contrôler : la plage lue n'apparaît nulle part. Pour la voir, tapez F5 et saisissez le nom de la plage (`ValeursGraph`) : Excel la sélectionne.
+
+[INDIRECT](/blog/la-fonction-indirect-excel-utilisation-avancee-et-pieges) a les mêmes défauts.
+
+## Par quoi remplacer DECALER ?
+
+| Besoin | Remplacement non volatile |
+|---|---|
+| Plage qui suit les données | Tableau structuré : `tblVentes[Montant]` |
+| De B2 à la dernière valeur | `=SOMME(B2:INDEX(B:B;NB(B:B)+1))` |
+| Les 12 dernières valeurs | `=MOYENNE(INDEX(B:B;NB(B:B)-10):INDEX(B:B;NB(B:B)+1))` |
+| Les 12 dernières lignes (Excel 2024, 365) | `=PRENDRE(tblVentes;-12)` |
+| Une valeur à une position donnée | `=INDEX(B2:B500;n)` |
+
+L'écriture `INDEX(…):INDEX(…)` surprend, mais elle est correcte : INDEX renvoie une vraie référence, qui peut servir de début ou de fin de plage. On la réutilise telle quelle dans un nom défini, et le graphique du paragraphe précédent fonctionne alors sans DECALER.
+
+## Trois erreurs courantes
+
+- **Une plage qui sort de la feuille** : `#REF!`. Vérifiez le nombre de lignes avec un NB à côté.
+- **Des lignes vides au milieu des données** : NB en trouve moins qu'il n'y a de lignes, et la plage s'arrête trop tôt, sans erreur.
+- **Une ligne insérée au-dessus de l'en-tête** : la cellule de départ suit, mais `NB(B:B)+1` suppose que les données commencent en ligne 2. Tout se décale.
+
+Le tableau structuré ne connaît aucun de ces trois problèmes, ce qui explique qu'il soit le premier choix.
+
+## En résumé
+
+DECALER reste utile pour une fenêtre glissante, à petite dose. Pour tout le reste, un tableau structuré ou INDEX sont plus rapides et plus faciles à relire. Si votre tableau de bord met plusieurs secondes à réagir à chaque saisie, ces formules volatiles sont la première piste à vérifier avant une refonte du [reporting](/services/automatisation-reporting-excel), idéalement avec quelqu'un qui saura mesurer d'où vient la lenteur.

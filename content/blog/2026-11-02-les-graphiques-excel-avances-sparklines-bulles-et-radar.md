@@ -1,146 +1,163 @@
 ---
 title: "Graphiques Excel avancés en VBA : sparklines, bulles, radar"
 date: "2026-11-02"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "les-graphiques-excel-avances-sparklines-bulles-et-radar"
-description: "Créez des sparklines, graphiques bulles et radar en VBA Excel avec du code robuste et performant pour vos tableaux de bord industriels."
+description: "Sparklines, bulles et radar en VBA Excel : code complet, étiquettes de bulles, échelles comparables, et dans quels cas un autre graphique vaut mieux."
+service: "automatisation-reporting-excel"
 ---
 
 # Graphiques Excel avancés en VBA : sparklines, bulles, radar
 
-Les tableaux de bord métiers exigent des visualisations pertinentes et rapides à produire. Sparklines, graphiques bulles et radar répondent à des besoins précis : tendances synthétiques, analyse tridimensionnelle et comparaisons multidimensionnelles. Maîtriser leur création et personnalisation en VBA permet d'[automatiser des reportings complexes](/services/automatisation-reporting-excel) et d'offrir une flexibilité que l'interface Excel classique ne permet pas toujours.
+Une sparkline montre une tendance dans une seule cellule. Un graphique à bulles compare trois valeurs à la fois. Un radar compare des profils. Les trois sont utiles à condition de respecter une règle chacun : une échelle commune pour les sparklines, peu de bulles, et des axes ramenés à la même échelle pour le radar. Voici le code et ces règles.
 
-Cet article détaille leur manipulation programmatique, avec du code robuste et performant pour vos projets industriels.
+## Quel graphique pour quelle question ?
 
-## Sparklines : des micro-graphiques puissants
+| Question | Graphique |
+|---|---|
+| Comment chaque ligne évolue-t-elle dans le temps ? | Sparklines |
+| Qui est le plus grand ? | Barres horizontales triées |
+| Quels projets sont chers, en retard et importants ? | Bulles |
+| Deux profils se ressemblent-ils ? | Radar, avec 5 à 8 critères |
+| Quelle est la part de chacun ? | Barres empilées |
 
-Les sparklines sont apparus dans Excel 2010. Ces mini-graphiques insérés dans une cellule unique visualisent une tendance sans occuper l'espace d'un graphique traditionnel. Trois types existent : Line, Column et Win/Loss.
+Si une barre suffit, utilisez une barre. L'œil compare très bien des longueurs, beaucoup moins bien des surfaces.
 
-En VBA, la création passe par la collection `SparklineGroups`. L'objet `Range` dispose d'une propriété `SparklineGroups` qui gère l'ensemble des sparklines d'une plage.
+## Créer des sparklines en VBA
 
-**Pourquoi automatiser les sparklines ?** Dans un reporting multi-onglets avec des dizaines de lignes produits, créer manuellement des sparklines devient chronophage. Un code VBA parcourt les données, identifie les plages sources et génère automatiquement les sparklines avec un formatage cohérent. Le même principe vaut pour les [tableaux croisés dynamiques en VBA](/blog/tableaux-croises-dynamiques-guide-complet-et-bonnes-pratiques).
+La feuille « Suivi » contient un nom en colonne A, douze mois de B à M, et on veut la tendance en colonne N :
 
 ```vba
 Option Explicit
 
-Sub CreerSparklinesOptimise()
-    Dim ws As Worksheet
-    Dim rngSource As Range
-    Dim rngDestination As Range
-    Dim sg As SparklineGroup
-    Dim i As Long
-    Dim derniereLigne As Long
-    
-    On Error GoTo Erreur
-    
-    Set ws = ThisWorkbook.Worksheets("Ventes")
-    derniereLigne = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row
-    
-    ' Suppression des sparklines existantes
-    ws.Range("G2:G" & derniereLigne).SparklineGroups.Clear
-    
-    ' Création du groupe de sparklines
-    Set rngSource = ws.Range("B2:F" & derniereLigne)
-    Set rngDestination = ws.Range("G2:G" & derniereLigne)
-    
-    Set sg = ws.Range("G2:G" & derniereLigne).SparklineGroups.Add( _
+Public Sub CreerSparklines()
+    Dim feuille As Worksheet
+    Dim derniere As Long
+    Dim cible As Range
+    Dim groupe As SparklineGroup
+
+    Set feuille = ThisWorkbook.Worksheets("Suivi")
+    derniere = feuille.Cells(feuille.Rows.Count, "A").End(xlUp).Row
+    If derniere < 2 Then Exit Sub
+
+    Set cible = feuille.Range("N2:N" & derniere)
+    cible.SparklineGroups.Clear
+
+    ' SourceData est un texte, avec autant de lignes que la cible
+    Set groupe = cible.SparklineGroups.Add( _
         Type:=xlSparkLine, _
-        SourceData:=rngSource.Address(True, True, xlR1C1))
-    
-    ' Personnalisation
-    With sg
-        .Points.Highpoint.Visible = True
-        .Points.Lowpoint.Visible = True
-        .Points.Highpoint.Color.Color = RGB(0, 176, 80)
-        .Points.Lowpoint.Color.Color = RGB(255, 0, 0)
-        .LineWeight = 1.5
-    End With
-    
-Sortie:
-    Set sg = Nothing
-    Set rngDestination = Nothing
-    Set rngSource = Nothing
-    Set ws = Nothing
-    Exit Sub
-    
-Erreur:
-    MsgBox "Erreur " & Err.Number & " : " & Err.Description
-    Resume Sortie
+        SourceData:="'" & feuille.Name & "'!B2:M" & derniere)
+
+    groupe.SeriesColor.Color = RGB(31, 78, 121)
+    groupe.Points.Lastpoint.Visible = True
+    groupe.Points.Lastpoint.Color.Color = RGB(192, 0, 0)
+
+    ' Même échelle pour toutes les lignes : les hauteurs sont comparables
+    groupe.Axes.Vertical.MinScaleType = xlSparkScaleGroup
+    groupe.Axes.Vertical.MaxScaleType = xlSparkScaleGroup
 End Sub
 ```
 
-**Point technique** : l'adresse source doit être en notation R1C1 lors de la création programmatique. La méthode `Clear` supprime les sparklines existantes pour éviter les doublons. La personnalisation via `Points` permet de mettre en évidence les valeurs extrêmes.
+Les deux dernières lignes changent tout. Par défaut, chaque sparkline a sa propre échelle : une variation de 1 % remplit la cellule autant qu'une variation de 50 %. Avec une échelle commune, on compare les lignes entre elles. Gardez l'échelle propre à chaque ligne seulement si leurs ordres de grandeur n'ont rien à voir, et dites-le dans le titre de la colonne.
 
-## Graphiques bulles : trois dimensions en un coup d'œil
+Un mois vide coupe la courbe. Le menu Sparkline > Modifier les données > Cellules masquées et vides permet de relier les points.
 
-Les graphiques bulles (bubble charts) représentent trois variables : X, Y et la taille de la bulle. Ils excellent pour analyser des corrélations avec une dimension quantitative supplémentaire, comme le chiffre d'affaires par produit (X=coût, Y=marge, taille=CA).
+## Créer un graphique à bulles en VBA
 
-La création VBA utilise `Charts.Add` puis configure le type `xlBubble`. Le piège classique : Excel attend des séries structurées avec `XValues`, `Values` et `BubbleSizes` tous cohérents en taille.
-
-**Optimisation critique** : charger les données dans des tableaux mémoire avant de les affecter aux séries évite les multiples accès cellule par cellule qui pénalisent lourdement les performances.
+Une bulle a trois valeurs : la position horizontale, la position verticale et la taille. Exemple avec des projets : budget en B, avancement en C, nombre de personnes en D, nom en A.
 
 ```vba
 Option Explicit
 
-Function CreerGraphiqueBulles(ws As Worksheet, rngData As Range) As Chart
-    Dim cht As Chart
-    Dim ser As Series
-    Dim dataArr As Variant
-    Dim xVals() As Variant
-    Dim yVals() As Variant
-    Dim bubbleSizes() As Variant
-    Dim i As Long
-    Dim nbLignes As Long
-    
-    On Error GoTo Erreur
-    
-    ' Chargement mémoire
-    dataArr = rngData.Value
-    nbLignes = UBound(dataArr, 1) - 1
-    
-    ReDim xVals(1 To nbLignes)
-    ReDim yVals(1 To nbLignes)
-    ReDim bubbleSizes(1 To nbLignes)
-    
-    For i = 2 To UBound(dataArr, 1)
-        xVals(i - 1) = dataArr(i, 1)
-        yVals(i - 1) = dataArr(i, 2)
-        bubbleSizes(i - 1) = dataArr(i, 3)
-    Next i
-    
-    ' Création graphique
-    Set cht = ws.Parent.Charts.Add
-    cht.ChartType = xlBubble
-    
-    Set ser = cht.SeriesCollection.NewSeries
-    ser.XValues = xVals
-    ser.Values = yVals
-    ser.BubbleSizes = bubbleSizes
-    ser.Name = "Analyse produits"
-    
-    With cht
+Public Sub CreerBulles()
+    Dim feuille As Worksheet
+    Dim derniere As Long
+    Dim objet As ChartObject
+    Dim serie As Series
+    Dim prefixe As String
+
+    Set feuille = ThisWorkbook.Worksheets("Projets")
+    derniere = feuille.Cells(feuille.Rows.Count, "A").End(xlUp).Row
+    If derniere < 2 Then Exit Sub
+    prefixe = "='" & feuille.Name & "'!"
+
+    Set objet = feuille.ChartObjects.Add(Left:=400, Top:=20, _
+                                         Width:=520, Height:=320)
+    With objet.Chart
+        ' Excel ajoute parfois des séries à partir de la sélection
+        Do While .SeriesCollection.Count > 0
+            .SeriesCollection(1).Delete
+        Loop
+
+        Set serie = .SeriesCollection.NewSeries
+        serie.Name = "Projets"
+        serie.XValues = feuille.Range("B2:B" & derniere)
+        serie.Values = feuille.Range("C2:C" & derniere)
+        .ChartType = xlBubble
+
+        ' La taille attend un texte au format L1C1 (R1C1 en anglais)
+        serie.BubbleSizes = prefixe & _
+            feuille.Range("D2:D" & derniere).Address(ReferenceStyle:=xlR1C1)
+
+        .ChartGroups(1).BubbleScale = 60
+        .HasLegend = False
         .HasTitle = True
-        .ChartTitle.Text = "Matrice Coût-Marge-CA"
+        .ChartTitle.Text = "Avancement et budget des projets"
     End With
-    
-    Set CreerGraphiqueBulles = cht
-    Exit Function
-    
-Erreur:
-    Set CreerGraphiqueBulles = Nothing
-End Function
+
+    ' Le nom du projet à côté de chaque bulle (Excel 2013 et suivants)
+    serie.HasDataLabels = True
+    With serie.DataLabels
+        .Format.TextFrame2.TextRange.InsertChartField _
+            msoChartFieldRange, prefixe & "$A$2:$A$" & derniere
+        .ShowRange = True
+        .ShowValue = False
+        .Position = xlLabelPositionRight
+    End With
+End Sub
 ```
 
-## Graphiques radar : comparaisons multidimensionnelles
+Le point qui bloque le plus souvent est `BubbleSizes`. Contrairement à `XValues` et `Values`, cette propriété refuse une plage : elle exige un texte d'adresse, [au format R1C1](https://learn.microsoft.com/fr-fr/office/vba/api/excel.series.bubblesizes).
 
-Les graphiques radar (ou spider charts) comparent plusieurs variables pour une ou plusieurs entités. Parfaits pour les évaluations de compétences, benchmarks produits ou analyses multicritères.
+Pour rester lisible : pas plus d'une quinzaine de bulles, une étiquette par bulle, et une phrase qui explique ce que représente la taille. Une taille négative n'est pas affichée par défaut : la bulle disparaît sans message.
 
-Excel propose trois variantes : `xlRadar`, `xlRadarMarkers` et `xlRadarFilled`. La création VBA suit la logique classique des graphiques, mais la lisibilité dépend fortement du nombre d'axes (6 à 8 maximum recommandé).
+## Créer un graphique radar en VBA
 
-**Astuce métier** : les graphiques radar nécessitent une normalisation préalable des données si les échelles diffèrent fortement entre critères. Un prix en milliers d'euros et un score satisfaction sur 10 doivent être ramenés sur des échelles comparables, souvent 0-100%.
+Un radar n'a qu'une seule échelle pour tous ses axes. Mettre un délai en jours, un coût en euros et une note sur 10 sur le même radar écrase les petites valeurs. Il faut d'abord tout ramener entre 0 et 1, dans un second tableau :
 
-La manipulation programmatique permet d'automatiser cette normalisation et la création du graphique dans une chaîne de traitement complète.
+```
+=(B2-MIN($B2:$D2))/(MAX($B2:$D2)-MIN($B2:$D2))
+```
 
-## Conclusion
+Ici chaque ligne est un critère et chaque colonne un fournisseur. Pour un critère où le plus petit est le meilleur, comme un délai, inversez : `=1-(…)`. Sinon le radar donnera la plus grande surface au plus mauvais. Si toutes les valeurs d'un critère sont égales, la formule donne `#DIV/0!` : retirez ce critère, il ne différencie personne.
 
-Sparklines, bulles et radar enrichissent considérablement vos tableaux de bord. Leur automatisation VBA garantit cohérence, performance et maintenabilité sur des reportings complexes. Le code présenté ici intègre les bonnes pratiques : gestion d'erreurs, libération mémoire, et utilisation de tableaux plutôt que de boucles cellule par cellule.
+```vba
+Option Explicit
+
+' La plage contient les critères en première colonne
+' et les noms comparés en première ligne.
+Public Sub CreerRadar(ByVal plage As Range)
+    Dim objet As ChartObject
+
+    Set objet = plage.Worksheet.ChartObjects.Add(Left:=400, Top:=360, _
+                                                 Width:=420, Height:=340)
+    With objet.Chart
+        .SetSourceData Source:=plage, PlotBy:=xlColumns
+        .ChartType = xlRadarMarkers
+        .Axes(xlValue).MinimumScale = 0
+        .Axes(xlValue).MaximumScale = 1
+        .HasTitle = True
+        .ChartTitle.Text = "Comparaison, 1 = meilleur du groupe"
+    End With
+End Sub
+```
+
+L'ordre des critères modifie la forme et la surface du dessin. Un radar sert à comparer des silhouettes, pas à désigner un vainqueur. Au-delà de trois profils superposés, faites plusieurs petits radars ou un simple tableau coloré.
+
+## Mettre à jour au lieu de recréer
+
+Lancer deux fois ces macros crée deux graphiques l'un sur l'autre. Pour un classeur réutilisé chaque mois, donnez un nom au graphique (`objet.Name = "grpProjets"`), cherchez-le au début de la macro et supprimez-le s'il existe. Mieux encore : créez le graphique une fois, branchez-le sur un [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement), et laissez-le suivre les données. VBA ne sert alors plus qu'à l'export.
+
+## En résumé
+
+Le code n'est pas la partie difficile : le choix du graphique et de l'échelle décide de ce que le lecteur comprendra. Testez avec quelqu'un qui ne connaît pas les chiffres. Quand ces graphiques doivent être produits pour chaque service ou chaque client, ils trouvent leur place dans un [reporting automatisé](/services/automatisation-reporting-excel), à construire avec un développeur qui prévoira aussi les cas sans données. La préparation des chiffres est expliquée dans [automatiser un reporting mensuel](/blog/comment-automatiser-un-reporting-mensuel-excel-en-vba).

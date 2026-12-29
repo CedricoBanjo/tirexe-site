@@ -1,77 +1,91 @@
 ---
 title: "10 raccourcis Excel indispensables pour gagner du temps"
 date: "2026-09-07"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "10-raccourcis-excel-indispensables-pour-gagner-du-temps"
-description: "Les 10 raccourcis Excel essentiels pour naviguer, filtrer et mettre en forme sans la souris, et gagner du temps sur vos fichiers au quotidien."
+description: "Les 10 raccourcis clavier Excel les plus utiles, avec les touches de la version française : Ctrl+B pour recopier vers le bas, Ctrl+L, F4, Ctrl+Maj+V."
+service: "application-excel-sur-mesure"
 ---
 
 # 10 raccourcis Excel indispensables pour gagner du temps
 
-Sur des fichiers de plusieurs dizaines de milliers de lignes, chaque seconde compte. Les raccourcis clavier ne sont pas un luxe, ils deviennent une nécessité absolue pour maintenir une productivité acceptable. Voici les 10 raccourcis qui font gagner le plus de temps au quotidien.
+Voici les dix raccourcis qui évitent le plus de gestes à la souris, avec les touches d'un **Excel en français sous Windows**. C'est important : beaucoup de listes trouvées en ligne reprennent les touches anglaises, et certaines font autre chose chez nous. Ctrl+D, par exemple, recopie vers la droite, pas vers le bas.
 
-## Ctrl+Flèche : navigation rapide dans les données
+## Le tableau récapitulatif
 
-**Pourquoi c'est crucial :** Quand vous gérez des tableaux de 50 000 lignes, descendre avec la molette ou la barre de défilement n'est pas envisageable.
+| Raccourci | Effet |
+|---|---|
+| Ctrl+Flèche | Aller au bord d'un bloc de données |
+| Ctrl+Maj+Flèche | Sélectionner jusqu'au bord |
+| Ctrl+B | Recopier vers le bas |
+| Ctrl+D | Recopier vers la droite |
+| Ctrl+L | Créer un tableau structuré |
+| Ctrl+Maj+L | Afficher ou retirer les filtres |
+| F4 | Fixer une référence avec des `$` |
+| Ctrl+Maj+V | Coller les valeurs seules |
+| Ctrl+E | Remplissage instantané |
+| Alt+= | Somme automatique |
 
-**Ctrl+Bas** vous amène instantanément à la dernière cellule remplie de la colonne. **Ctrl+Haut** fait l'inverse. **Ctrl+Droite** et **Ctrl+Gauche** fonctionnent de la même manière horizontalement. Combiné avec **Shift**, vous sélectionnez toute la plage en un mouvement : **Ctrl+Shift+Bas** sélectionne du curseur jusqu'à la dernière ligne remplie.
+## 1 et 2. Se déplacer et sélectionner : Ctrl+Flèche, Ctrl+Maj+Flèche
 
-Pour auditer des données, c'est un réflexe indispensable. Vous identifiez immédiatement où s'arrêtent vos données, vous détectez les trous dans vos plages, vous sélectionnez des zones entières sans risque d'erreur.
+Ctrl+Bas descend jusqu'à la dernière cellule remplie **avant un vide**. S'il y a un trou dans la colonne, le curseur s'y arrête. C'est une limite, mais aussi un test pratique : si le curseur ne va pas jusqu'au bout, il manque une valeur.
 
-## Ctrl+PageUp/PageDown : navigation entre onglets
+Avec Maj en plus, tout ce qui est parcouru est sélectionné. Pour revenir en haut de la feuille, Ctrl+Origine. Ctrl+Fin va à la dernière cellule utilisée : si elle est très loin de vos données, la feuille contient des mises en forme inutiles qui alourdissent le fichier.
 
-**Pourquoi c'est crucial :** Dans les modèles financiers ou les outils de suivi projet, on dépasse vite 15 ou 20 onglets. Cliquer sur chaque onglet avec la souris devient vite pénible.
+## 3 et 4. Recopier : Ctrl+B et Ctrl+D
 
-**Ctrl+PageDown** passe à l'onglet suivant, **Ctrl+PageUp** à l'onglet précédent. Simple, mais redoutablement efficace. Vous gardez les mains sur le clavier, vous maintenez votre concentration sur les données sans interruption visuelle.
+Sélectionnez la cellule qui contient la formule **et** les cellules à remplir en dessous, puis Ctrl+B, comme « bas ». Pour remplir vers la droite, Ctrl+D, comme « droite ».
 
-## Ctrl+Shift+L : activer/désactiver les filtres
+Dans un Excel en anglais, ainsi que sur Mac, ce sont Ctrl+D et Ctrl+R. Si vous changez souvent de poste, vérifiez avant de recopier sur 10 000 lignes.
 
-**Pourquoi c'est crucial :** Les filtres sont omniprésents dans l'analyse de données. Les activer via le menu Données prend 3 clics et casse votre flux de travail.
+Autre méthode : sélectionnez toutes les cellules, tapez la formule, puis validez avec Ctrl+Entrée. Elle s'écrit partout d'un coup, sans copier la mise en forme.
 
-Une seule frappe et vos filtres apparaissent sur la ligne de titres. Une seconde frappe et ils disparaissent. Sur une journée de travail où vous alternez entre plusieurs tableaux, le temps gagné devient vite sensible.
+## 5. Créer un tableau structuré : Ctrl+L
 
-## Alt+Entrée : saut de ligne dans une cellule
+Placez-vous dans vos données et tapez Ctrl+L. La plage devient un [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) : les filtres apparaissent, les formules se recopient seules sur les nouvelles lignes, et les graphiques branchés dessus suivent. C'est le raccourci de cette liste qui change le plus la qualité d'un fichier.
 
-**Pourquoi c'est crucial :** Pour documenter des calculs complexes ou créer des listes dans une cellule sans multiplier les colonnes.
+## 6. Filtrer : Ctrl+Maj+L
 
-Beaucoup ignorent ce raccourci et créent plusieurs cellules là où une seule suffirait. Dans les commentaires de formules imbriquées ou les notes de projet, **Alt+Entrée** permet de structurer l'information verticalement tout en restant dans la même cellule.
+Une première frappe ajoute les filtres sur la ligne d'en-tête, une seconde les retire. Refaire Ctrl+Maj+L deux fois de suite est aussi la façon la plus rapide d'effacer tous les filtres actifs. Sur une cellule d'en-tête, Alt+Bas ouvre la liste du filtre.
 
-## F4 : fixer les références ($)
+## 7. Fixer une référence : F4
 
-**Pourquoi c'est crucial :** C'est probablement le raccourci le plus rentable en termes de temps gagné par frappe.
+Pendant la saisie d'une formule, placez le curseur sur une référence et appuyez sur F4. Elle passe de `A1` à `$A$1`, puis `A$1`, puis `$A1`. En dehors d'une formule, F4 répète la dernière action : après avoir inséré une ligne ou colorié une cellule, sélectionnez la suivante et appuyez sur F4.
 
-Quand vous écrivez une formule et référencez une cellule, appuyez sur **F4** pour alterner entre les références relatives (A1), absolues ($A$1), mixtes ($A1 ou A$1). Fini le typage manuel des dollars. Sur les formules matricielles ou les tableaux croisés dynamiques avec références multiples, c'est un gain de productivité immédiat.
+Sur certains ordinateurs portables, il faut appuyer sur Fn+F4.
 
-## Ctrl+T : créer un tableau structuré
+## 8. Coller les valeurs : Ctrl+Maj+V
 
-**Pourquoi c'est crucial :** Les [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) (Tableaux Excel) offrent des avantages majeurs : références dynamiques, mise en forme automatique, filtres intégrés.
+Ce raccourci colle le résultat sans la formule ni la mise en forme. Il est disponible dans Microsoft 365. Dans les versions plus anciennes, Ctrl+Alt+V ouvre le collage spécial, où la touche V choisit « Valeurs ».
 
-Sélectionnez vos données, **Ctrl+T**, validez. Votre plage devient un objet intelligent qui s'adapte automatiquement quand vous ajoutez des lignes. Les formules utilisent des noms de colonnes explicites plutôt que des références cryptiques. Dans un [outil VBA sur mesure](/services/application-excel-sur-mesure), le code référence ces tableaux (ListObjects) plutôt que des plages fragiles.
+Coller en valeurs évite deux problèmes fréquents : des formules qui pointent vers un autre classeur, et la mise en forme d'un export qui envahit votre fichier.
 
-## Ctrl+Z et Ctrl+Y : annuler/rétablir
+## 9. Remplissage instantané : Ctrl+E
 
-**Pourquoi c'est évident mais négligé :** Ces raccourcis sont connus mais sous-exploités dans leur plein potentiel.
+Tapez à la main le résultat voulu pour la première ligne, par exemple le code postal extrait d'une adresse. Placez-vous dans la cellule juste en dessous et tapez Ctrl+E : Excel devine la règle et remplit la colonne. Relisez toujours le résultat, il se trompe sur les cas particuliers et ne se met pas à jour ensuite. Pour un résultat durable, utilisez les [fonctions texte](/blog/les-fonctions-texte-excel-gauche-droite-stxt-concatener).
 
-Excel mémorise jusqu'à 100 actions. Vous pouvez donc **Ctrl+Z** de manière répétée pour revenir très loin en arrière. **Ctrl+Y** rétablit les actions annulées. Dans les phases d'exploration de données où vous testez plusieurs approches, ces deux raccourcis vous permettent d'expérimenter sans crainte.
+## 10. Somme automatique : Alt+=
 
-## Ctrl+D et Ctrl+R : recopier vers le bas/droite
+Placez-vous sous une colonne de nombres et tapez Alt+=. Excel propose la formule, Entrée la valide. Vérifiez la plage proposée : elle s'arrête au premier vide. Si la colonne est filtrée, Excel écrit `SOUS.TOTAL` à la place de SOMME, ce qui ne compte que les lignes visibles.
 
-**Pourquoi c'est crucial :** Recopier une formule sur 10 000 lignes avec la poignée de recopie est lent et imprécis.
+## Cinq autres à garder sous la main
 
-Sélectionnez la cellule source et la plage cible, **Ctrl+D** remplit instantanément vers le bas. **Ctrl+R** fait de même vers la droite. Sur les gros volumes, c'est incomparablement plus rapide et fiable que la souris.
+| Raccourci | Effet |
+|---|---|
+| Ctrl+Pg suiv / Ctrl+Pg préc | Feuille suivante, feuille précédente |
+| Alt+Entrée | Retour à la ligne dans une cellule |
+| Ctrl+1 | Format de cellule |
+| Ctrl+; | Date du jour, figée |
+| F2 | Modifier la cellule et voir les références en couleur |
 
-## Ctrl+1 : format de cellule
+## Peut-on annuler une macro avec Ctrl+Z ?
 
-**Pourquoi c'est crucial :** La mise en forme revient sans cesse dans une journée sur Excel. Accéder au menu clic droit puis Format est contre-productif.
+Non. L'historique d'annulation d'Excel est vidé dès qu'une macro modifie le classeur. Ctrl+Z ne revient donc ni sur la macro, ni sur ce qui précède. Avant de lancer une macro sur un fichier important, enregistrez-le ou faites-en une copie.
 
-**Ctrl+1** ouvre directement la boîte de dialogue complète. Vous accédez à tous les onglets (Nombre, Alignement, Police, Bordure) en un seul geste. Dans les rapports où la présentation compte, ce raccourci est indispensable.
+## Et créer son propre raccourci ?
 
-## Alt+= : somme automatique
+Une macro peut recevoir une combinaison de touches : Développeur > Macros > Options. Choisissez Ctrl+Maj+lettre plutôt que Ctrl+lettre, sinon vous remplacez un raccourci existant tant que le classeur est ouvert.
 
-**Pourquoi c'est crucial :** Taper `=SOMME(` puis sélectionner la plage prend du temps.
+## En résumé
 
-**Alt+=** insère automatiquement une fonction SOMME en détectant intelligemment la plage adjacente. Excel analyse les cellules au-dessus ou à gauche et propose la plage la plus probable. Vous validez ou ajustez. Sur les tableaux de bord financiers avec des dizaines de totaux, le gain est substantiel.
-
-## Conclusion
-
-Ces 10 raccourcis ne représentent qu'une fraction des possibilités d'Excel, mais ils couvrent l'essentiel des actions répétitives quotidiennes. Leur maîtrise ne demande qu'une semaine d'utilisation consciente. Le retour sur investissement est immédiat et se mesure en heures gagnées chaque mois.
+Apprenez-en deux par semaine, en commençant par Ctrl+L, Ctrl+B et F4. Mais si vous répétez la même suite de gestes tous les jours, même avec des raccourcis, le vrai gain est ailleurs : cette suite peut souvent devenir un bouton dans un [outil Excel sur mesure](/services/application-excel-sur-mesure), et un développeur peut vous dire en quelques questions si cela en vaut la peine.

@@ -64,16 +64,23 @@ export function colorerVBA(code) {
 // Formules Excel : =SOMME.SI(A2:A10;"Nord";B2:B10)
 const JETONS_FORMULE = /("(?:[^"]|"")*")|([A-ZÀ-Ý][A-ZÀ-Ý0-9.]*)(?=\()|(\$?[A-Z]{1,3}\$?[0-9]+(?::\$?[A-Z]{1,3}\$?[0-9]+)?)|(\b[0-9]+(?:[.,][0-9]+)?\b)/g
 
+// Une longue formule peut passer à la ligne après « ; », « * » et « + », jamais au milieu d'une référence (<wbr>)
+const couper = (texte, cle) => texte.split(/(?<=[;*+])/).flatMap((bout, i) => (i ? [<wbr key={`${cle}-${i}`} />, bout] : [bout]))
+const ajouterTexte = (morceaux, texte, cle) => {
+  morceaux.push(...couper(texte, cle))
+  if (/[;*+]$/.test(texte)) morceaux.push(<wbr key={`${cle}-fin`} />)
+}
+
 export function colorerFormule(code) {
   const morceaux = []
   let fin = 0, m
   JETONS_FORMULE.lastIndex = 0
   while ((m = JETONS_FORMULE.exec(code))) {
-    if (m.index > fin) morceaux.push(code.slice(fin, m.index))
+    if (m.index > fin) ajouterTexte(morceaux, code.slice(fin, m.index), fin)
     const classe = m[1] ? 'vb-s' : m[2] ? 'vb-f' : m[3] ? 'vb-r' : 'vb-n'
     morceaux.push(<span className={classe} key={m.index}>{m[0]}</span>)
     fin = m.index + m[0].length
   }
-  if (fin < code.length) morceaux.push(code.slice(fin))
+  if (fin < code.length) ajouterTexte(morceaux, code.slice(fin), fin)
   return morceaux
 }

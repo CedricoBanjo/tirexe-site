@@ -1,139 +1,117 @@
 ---
 title: "Créer un menu déroulant dynamique dans Excel"
 date: "2026-10-26"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "creer-un-menu-deroulant-dynamique-dans-excel"
-description: "Menu déroulant dynamique Excel : guide complet VBA et formules pour automatiser vos listes de validation sans maintenance manuelle."
+description: "Menu déroulant Excel qui s'allonge tout seul, listes en cascade sans macro, liste sans doublon et triée : trois méthodes pas à pas selon votre version."
+service: "application-excel-sur-mesure"
 ---
 
 # Créer un menu déroulant dynamique dans Excel
 
-Les menus déroulants statiques, c'est bien pour les listes figées. Mais sur des projets industriels, vos données évoluent : nouveaux produits, nouvelles références, nouveaux sites. Maintenir manuellement des plages nommées devient vite ingérable et source d'erreurs.
+Pour qu'un menu déroulant s'allonge tout seul, placez les choix dans un tableau structuré, donnez un nom à la colonne, puis utilisez ce nom comme source de la liste. Trois minutes suffisent, sans macro et dans toutes les versions. Avec Excel 2021 et suivants, on peut aussi trier la liste et retirer les doublons par formule. Les listes qui dépendent l'une de l'autre sont possibles sans VBA.
 
-Un menu déroulant dynamique s'adapte automatiquement à vos données source. Ajoutez une ligne dans votre tableau, le menu se met à jour. Supprimez un élément obsolète, il disparaît des choix. Zéro maintenance manuelle.
+## Méthode 1 : la liste qui s'allonge seule (toutes versions)
 
-Je vais vous montrer deux approches : l'une sans code pour les cas simples, l'autre avec VBA pour les besoins avancés comme les listes en cascade ou les filtres conditionnels, courants dans les [outils de saisie sur mesure](/services/application-excel-sur-mesure).
+1. Dans une feuille « Listes », tapez un titre et les choix en dessous. Ctrl+L pour en faire un [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement), que vous nommez `tblSites`.
+2. Formules > Définir un nom : `Lst_Sites`, qui fait référence à `=tblSites[Site]`.
+3. Sélectionnez les cellules de saisie, puis Données > Validation des données > Autoriser : **Liste**. Source : `=Lst_Sites`.
 
-## Pourquoi dynamiser vos menus déroulants
+Ajoutez un site sous le tableau : il apparaît aussitôt dans tous les menus.
 
-Les menus statiques créent trois problèmes récurrents :
+L'étape 2 est nécessaire, car Excel refuse `=tblSites[Site]` directement dans la source. Une autre écriture évite le nom, `=INDIRECT("tblSites[Site]")`, mais elle casse en silence si le tableau est renommé.
 
-**La maintenance chronophage** : chaque modification de la liste impose de mettre à jour la validation de données sur toutes les feuilles concernées. Sur des fichiers multi-onglets avec des dizaines d'utilisateurs, c'est la garantie d'oublier une référence.
+## Méthode 2 : une liste triée et sans doublon
 
-**Les erreurs de saisie** : quand le menu n'est plus à jour, les utilisateurs saisissent en texte libre. Vous perdez la standardisation et vos tableaux croisés dynamiques deviennent inexploitables. La [validation des données](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs) sert justement à l'empêcher.
-
-**La rigidité fonctionnelle** : impossible de créer facilement des listes dépendantes (région → pays → ville) sans VBA, ce qui limite l'ergonomie de vos interfaces. INDIRECT le permet, au prix de [ses pièges](/blog/la-fonction-indirect-excel-utilisation-avancee-et-pieges).
-
-## Approche sans VBA : formules et tableaux structurés
-
-Pour une liste simple qui s'ajuste automatiquement, utilisez les tableaux structurés Excel (Insertion → Tableau).
-
-Créez votre tableau source sur une feuille dédiée, nommez-le explicitement via Création de tableau → Nom du tableau, par exemple `TBL_Produits`. La colonne contenant vos valeurs s'appelle automatiquement `TBL_Produits[Référence]` si votre en-tête est "Référence".
-
-La validation de données n'accepte pas directement une référence de tableau comme `TBL_Produits[Référence]`. Passez par un nom : Formules → Définir un nom, nom `Liste_Produits`, qui fait référence à `=TBL_Produits[Référence]`. Puis, dans la validation de données (Données → Validation des données), choisissez Liste et entrez comme source :
+À partir d'Excel 2021, on construit la liste avec une formule. Dans une cellule libre de la feuille « Listes », par exemple F2 :
 
 ```
-=Liste_Produits
+=TRIER(UNIQUE(FILTRE(tblClients[Ville];tblClients[Ville]<>"")))
 ```
 
-Avantage : toute ligne ajoutée au tableau est instantanément disponible dans le menu, sans code ni plage à redéfinir. Pour retirer les doublons sous Excel 365, placez `=UNIQUE(TBL_Produits[Référence])` dans une cellule libre hors du tableau (par exemple F2), puis utilisez `=$F$2#` comme source : le `#` désigne toute la liste déversée.
+Puis, comme source de validation :
 
-Limite : cette méthode ne gère pas les dépendances entre listes ni les filtres conditionnels complexes.
+```
+=Listes!$F$2#
+```
 
-## Approche VBA : menus en cascade et filtrage avancé
+Le `#` désigne tout le résultat, quelle que soit sa longueur. La liste se construit à partir des données réelles : une ville saisie une fois dans la table des clients est proposée ensuite. Attention à l'effet inverse, une faute de frappe y entre aussi.
 
-Pour des menus dépendants (sélectionner une catégorie, puis un produit de cette catégorie), le VBA devient incontournable.
+## Comment faire deux listes en cascade ?
 
-Principe : à chaque changement de valeur dans une cellule, on filtre dynamiquement la source du menu suivant. On utilise un Dictionary pour performance et déduplication.
+On veut choisir une catégorie, puis ne voir que les produits de cette catégorie. La table `Listes` contient les catégories en colonne A et les produits en colonne B, **triée par catégorie**.
+
+| | A | B |
+|---|---|---|
+| **1** | Catégorie | Produit |
+| **2** | Pompe | P-100 |
+| **3** | Pompe | P-200 |
+| **4** | Vanne | V-10 |
+| **5** | Vanne | V-20 |
+| **6** | Vanne | V-30 |
+
+La catégorie est choisie en A2 de la feuille de saisie. La source de la seconde liste, en B2, s'écrit :
+
+```
+=DECALER(Listes!$B$1;EQUIV(A2;Listes!$A:$A;0)-1;0;NB.SI(Listes!$A:$A;A2);1)
+```
+
+La formule trouve la première ligne de la catégorie, puis prend autant de lignes qu'elle en compte. Pour « Vanne », elle renvoie B4:B6. Elle fonctionne dans toutes les versions et se recopie sur des centaines de lignes, chacune avec sa propre catégorie. DECALER est connue pour [ralentir les classeurs](/blog/la-fonction-decaler-excel-dynamiser-vos-plages-de-donnees), mais pas ici : dans une validation, elle n'est évaluée qu'à l'ouverture du menu ou à la saisie.
+
+Deux points à surveiller :
+
+- si la table n'est pas triée, la liste affiche des produits d'une autre catégorie ;
+- si A2 est vide au moment où vous créez la règle, Excel affiche « La source est actuellement reconnue comme erronée ». Choisissez d'abord une catégorie, ou acceptez le message.
+
+Pour un seul formulaire, avec une seule ligne de choix, FILTRE est plus lisible. En G2 de « Listes » : `=FILTRE(B2:B500;A2:A500=Saisie!$A$2;"")`, et la source devient `=Listes!$G$2#`.
+
+## Vider le second choix quand le premier change
+
+C'est le défaut de toutes les listes en cascade : on choisit « Vanne », puis « V-10 », puis on revient sur « Pompe ». La cellule garde V-10, qui n'est plus valable, et Excel ne dit rien.
+
+Un petit code dans le module de la feuille de saisie règle le problème :
 
 ```vba
 Option Explicit
 
+' Efface le produit (colonne B) quand la catégorie (colonne A) change.
 Private Sub Worksheet_Change(ByVal Target As Range)
-    Dim rngCategorie As Range, rngProduit As Range
-    Dim wsData As Worksheet, lastRow As Long
-    
-    On Error GoTo ErrorHandler
-    
-    Set rngCategorie = Me.Range("B2")
-    Set rngProduit = Me.Range("C2")
-    
-    ' Détecte le changement de catégorie
-    If Not Intersect(Target, rngCategorie) Is Nothing Then
-        If rngCategorie.Value <> "" Then
-            Application.EnableEvents = False
-            rngProduit.ClearContents
-            Call AlimenterListeProduits(rngCategorie.Value, rngProduit)
-            Application.EnableEvents = True
-        End If
-    End If
-    
-ExitHandler:
-    Set rngCategorie = Nothing
-    Set rngProduit = Nothing
-    Set wsData = Nothing
-    Exit Sub
-    
-ErrorHandler:
+    Dim zone As Range
+
+    Set zone = Intersect(Target, Me.Range("A2:A500"))
+    If zone Is Nothing Then Exit Sub
+
+    On Error GoTo Fin
+    Application.EnableEvents = False      ' ne pas se relancer soi-même
+    zone.Offset(0, 1).ClearContents
+
+Fin:
     Application.EnableEvents = True
-    MsgBox "Erreur : " & Err.Description, vbCritical
-    Resume ExitHandler
 End Sub
 ```
 
-La fonction de filtrage utilise un Dictionary pour éliminer les doublons et construire la liste :
+Si vous collez un tableau complet avec les deux colonnes déjà remplies, ce code effacera la seconde. Dans ce cas, préférez une mise en forme conditionnelle qui signale les couples incohérents :
 
-```vba
-Option Explicit
-
-Private Function AlimenterListeProduits(ByVal categorie As String, _
-                                        ByVal celluleCible As Range) As Boolean
-    Dim wsData As Worksheet
-    Dim dictProduits As Object
-    Dim arrData() As Variant
-    Dim i As Long, lastRow As Long
-    Dim listeProduits As String
-    
-    On Error GoTo ErrorHandler
-    
-    Set wsData = ThisWorkbook.Worksheets("Data")
-    Set dictProduits = CreateObject("Scripting.Dictionary")
-    
-    lastRow = wsData.Cells(wsData.Rows.Count, "A").End(xlUp).Row
-    arrData = wsData.Range("A2:B" & lastRow).Value
-    
-    ' Filtrage et déduplication en mémoire
-    For i = LBound(arrData, 1) To UBound(arrData, 1)
-        If arrData(i, 1) = categorie And arrData(i, 2) <> "" Then
-            If Not dictProduits.Exists(arrData(i, 2)) Then
-                dictProduits.Add arrData(i, 2), Nothing
-            End If
-        End If
-    Next i
-    
-    ' Construction de la validation
-    If dictProduits.Count > 0 Then
-        listeProduits = Join(dictProduits.Keys, ",")
-        With celluleCible.Validation
-            .Delete
-            .Add Type:=xlValidateList, Formula1:=listeProduits
-        End With
-        AlimenterListeProduits = True
-    End If
-    
-ExitHandler:
-    Set dictProduits = Nothing
-    Set wsData = Nothing
-    Exit Function
-    
-ErrorHandler:
-    AlimenterListeProduits = False
-    Resume ExitHandler
-End Function
+```
+=ET($B2<>"";NB.SI.ENS(Listes!$A:$A;$A2;Listes!$B:$B;$B2)=0)
 ```
 
-Cette approche traite les données en mémoire via un tableau, utilise un Dictionary pour la performance, et reconstruit la validation uniquement avec les valeurs pertinentes.
+## Faut-il construire la liste en VBA ?
 
-## Conclusion
+Rarement. On voit souvent des macros qui assemblent les choix dans une chaîne, « Oui,Non,En cours », et l'écrivent dans la validation. Cette méthode a deux défauts : la chaîne est limitée à 255 caractères, et un choix qui contient une virgule est coupé en deux.
 
-Pour des listes simples, les tableaux structurés suffisent largement et évitent le code. Dès que vous avez des dépendances ou du filtrage métier, le VBA avec Dictionary devient indispensable pour maintenir les performances sur de gros volumes. L'investissement initial est rentabilisé dès la première modification de données source.
+Si une macro doit produire la liste, faites-lui écrire les valeurs **dans une plage** de la feuille « Listes », puis pointez la validation vers cette plage. VBA reste utile quand la liste vient d'une base de données ou dépend de l'utilisateur.
+
+## Retrouver un choix dans une longue liste
+
+Dans Microsoft 365, les menus proposent la saisie semi-automatique : tapez quelques lettres, la liste se réduit. Dans les versions plus anciennes, au-delà de trente ou quarante choix, le menu devient pénible. Les solutions sont de couper la liste en deux niveaux, comme plus haut, ou de passer à un [formulaire](/blog/userform-excel-vba) avec un champ de recherche.
+
+## Trois détails qui comptent
+
+- **Alt+Bas** ouvre le menu sans la souris.
+- **La flèche n'apparaît que sur la cellule active.** Coloriez les cellules à choix pour qu'on les repère.
+- **Un collage efface le menu.** C'est la même faille que pour toute [validation des données](/blog/validation-des-donnees-excel-controler-les-saisies-utilisateurs) : prévoyez un contrôle.
+
+## En résumé
+
+Tableau structuré et nom défini pour la liste simple, FILTRE et UNIQUE pour la liste calculée, DECALER pour la cascade. VBA ne sert qu'à nettoyer derrière l'utilisateur. Quand les choix se multiplient, avec des règles entre eux, un [outil Excel sur mesure](/services/application-excel-sur-mesure) doté d'un vrai formulaire est plus agréable et plus sûr. Un développeur peut vous dire à quel moment ce passage devient intéressant.

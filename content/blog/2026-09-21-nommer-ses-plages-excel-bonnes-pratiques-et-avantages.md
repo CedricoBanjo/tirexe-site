@@ -1,129 +1,134 @@
 ---
 title: "Nommer ses plages Excel : bonnes pratiques et avantages"
 date: "2026-09-21"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "nommer-ses-plages-excel-bonnes-pratiques-et-avantages"
-description: "Plages nommées Excel : pourquoi et comment les utiliser efficacement en VBA. Bonnes pratiques, exemples de code et pièges à éviter."
+description: "Plages nommées Excel : créer un nom, les noms interdits comme TVA20, les plages dynamiques, l'usage en VBA et le nettoyage des noms en #REF!."
+service: "application-excel-sur-mesure"
 ---
 
 # Nommer ses plages Excel : bonnes pratiques et avantages
 
-Vous avez hérité d'un fichier Excel avec des formules comme `=SOMME(C15:C247)` ou `=SI(Feuil2!$G$3="OUI";D5*0.2;0)` ? Bon courage pour comprendre ce que ça fait réellement. Maintenant imaginez `=SOMME(CA_Mensuel)` ou `=SI(Taux_TVA_Applicable;Montant_HT*Coef_Reduc;0)`. La différence est immédiate.
+Nommer une cellule, c'est remplacer `Feuil2!$G$3` par `Taux_TVA`. La formule devient lisible, le nom suit la cellule quand on la déplace, et une macro qui l'utilise ne casse pas quand on insère une ligne. Les noms conviennent surtout aux paramètres. Pour des listes de données, un tableau structuré est plus adapté.
 
-Nommer ses plages n'est pas un gadget cosmétique. C'est une pratique industrielle qui réduit les erreurs, facilite la maintenance et améliore drastiquement la lisibilité du code VBA comme des formules. Pourtant, elle reste sous-utilisée. Cet article couvre les avantages concrets et les règles à suivre pour nommer efficacement vos plages.
+## Comment nommer une plage ?
 
-## Pourquoi nommer vos plages
+Trois façons, de la plus rapide à la plus complète :
 
-**Lisibilité et maintenabilité**. Une plage nommée `Liste_Clients` est explicite. `B2:B458` ne l'est pas. Dans six mois, personne ne saura ce que contient cette référence sans ouvrir le fichier. Les noms agissent comme une documentation intégrée.
+- sélectionnez la cellule, tapez le nom dans la **zone Nom**, à gauche de la barre de formule, puis Entrée ;
+- pour une liste de paramètres avec le libellé à gauche et la valeur à droite, sélectionnez les deux colonnes puis Ctrl+Maj+F3 : tous les noms sont créés d'un coup ;
+- Formules > **Gestionnaire de noms** pour créer, corriger, supprimer et ajouter un commentaire.
 
-**Stabilité face aux modifications**. Vous insérez trois lignes en haut de votre feuille ? Excel décale les références dans les formules, mais pas celles écrites en dur dans le code VBA : `Range("D5")` pointe toujours sur D5, qui contient désormais autre chose. Un nom suit sa cellule : `Range("Prix_Unitaire")` reste juste.
+L'oubli classique avec la zone Nom : ne pas valider avec Entrée. Le nom n'est alors pas créé.
 
-**Réduction des erreurs**. Les références cellules génèrent des erreurs silencieuses : vous croyez pointer vers la bonne colonne mais vous êtes décalé d'une cellule. Un nom mal orthographié dans une formule produit `#NOM?` immédiatement, vous alertant du problème.
+## Quels noms Excel refuse-t-il ?
 
-**Performance en VBA**. Accéder à `Range("CA_Annuel")` plutôt que `Worksheets("Synthèse").Range("D15:D26")` simplifie le code et le rend indépendant de la structure exacte du classeur. Si vous déplacez la plage, le code VBA reste fonctionnel. C'est une règle de base de tout [outil VBA sur mesure](/services/application-excel-sur-mesure) qui doit durer.
+Un nom commence par une lettre ou un `_`, ne contient pas d'espace, et ne doit pas ressembler à une adresse de cellule. Cette dernière règle surprend, parce que les feuilles vont jusqu'à la colonne XFD :
 
-## Règles de nommage
+| Nom | Accepté ? | Pourquoi |
+|---|---|---|
+| `Taux_TVA` | Oui | |
+| `TVA20` | Non | C'est la cellule de la colonne TVA, ligne 20 |
+| `CA2026` | Non | C'est aussi une cellule |
+| `CA_2026` | Oui | Le `_` suffit à lever le doute |
+| `L`, `C` | Non | Réservés aux lignes et colonnes dans Excel en français |
+| `Coût unitaire` | Non | Un espace. `Coût_unitaire` convient |
 
-**Conventions syntaxiques**. Excel impose certaines contraintes : pas d'espaces (utilisez `_` ou `PascalCase`), pas de caractères spéciaux sauf le point et le tiret bas, maximum 255 caractères. Ne commencez jamais par un chiffre. Évitez les références de cellule comme `A1` ou `Z2024` qui créent des ambiguïtés.
+Dans la zone Nom, taper `CA2026` ne donne aucun message : Excel vous emmène simplement dans cette cellule.
 
-**Normalisation**. Établissez une convention dans vos projets. Je recommande `Type_Contexte_Detail` : `Plage_Clients_Actifs`, `Cellule_Taux_TVA`, `Tableau_Prod_Mensuelle`. La prévisibilité facilite la navigation dans les noms définis.
+## Une convention simple qui tient dans le temps
 
-**Portée locale vs globale**. Par défaut, un nom est global au classeur. Pour limiter un nom à une feuille spécifique, définissez une portée locale : `Feuil1!Total`. Utile quand plusieurs feuilles ont des structures similaires avec des noms identiques. En VBA, accédez-y via `Worksheets("Feuil1").Range("Total")`.
+- Des noms parlants, sans abréviation que vous seul comprenez : `Seuil_Alerte`, `Date_Arrete`, `Dossier_Export`.
+- Un préfixe par famille si la liste est longue : `Prm_` pour les paramètres, `Lst_` pour les listes. Ils se rangent alors ensemble.
+- Une seule feuille « Paramètres », avec pour chaque valeur son nom, son unité et sa date de mise à jour.
+- Pas de nom pour tout. Nommez ce qui est utilisé à plusieurs endroits ou modifié par quelqu'un.
 
-**Évitez la sur-segmentation**. Nommer chaque cellule individuellement pollue la liste. Nommez les plages réellement réutilisées : paramètres, zones de calcul, listes de validation, plages source de graphiques ou TCD.
+## Ce que les noms changent dans les formules
 
-## Créer et gérer les noms en VBA
+Comparez :
 
-La création manuelle via la zone de nom ou le Gestionnaire de noms convient pour quelques plages. En VBA, automatisez la création pour les fichiers générés dynamiquement ou les modèles complexes.
-
-```vba
-Option Explicit
-
-Sub CreerNomsPlagesParametres()
-    Dim wsConfig As Worksheet
-    Dim rngParam As Range
-    Dim nomPlage As String
-    
-    On Error GoTo Gestion_Erreur
-    
-    Set wsConfig = ThisWorkbook.Worksheets("Config")
-    
-    ' Créer un nom pour une cellule unique
-    Set rngParam = wsConfig.Range("B2")
-    nomPlage = "Taux_TVA_Standard"
-    ThisWorkbook.Names.Add Name:=nomPlage, RefersTo:=rngParam
-    
-    ' Créer un nom pour une plage dynamique
-    Set rngParam = wsConfig.Range("B5:B50")
-    nomPlage = "Liste_Departements"
-    ThisWorkbook.Names.Add Name:=nomPlage, RefersTo:=rngParam
-    
-    ' Créer un nom avec portée locale
-    nomPlage = "Total_Feuille"
-    wsConfig.Names.Add Name:=nomPlage, RefersTo:=wsConfig.Range("F10")
-    
-Sortie_Propre:
-    Set rngParam = Nothing
-    Set wsConfig = Nothing
-    Exit Sub
-    
-Gestion_Erreur:
-    MsgBox "Erreur lors de la création des noms : " & Err.Description, vbCritical
-    Resume Sortie_Propre
-End Sub
+```
+=SI(Feuil2!$G$3="OUI";D5*0,2;0)
+=SI(Tva_Applicable="OUI";[@Montant]*Taux_TVA;0)
 ```
 
-Pour manipuler les noms existants, utilisez la collection `Names`. Vérifiez l'existence avant création pour éviter les doublons.
+La seconde se vérifie en la lisant. Elle évite aussi la valeur `0,2` écrite en dur, qu'il faudrait retrouver partout le jour où le taux change. Un nom peut d'ailleurs contenir directement une valeur, sans cellule : dans le Gestionnaire de noms, `Jours_Par_An` fait référence à `=365`. Pratique pour une constante, à éviter pour un paramètre que l'utilisateur doit voir.
+
+## Comment créer une plage nommée dynamique ?
+
+Une plage comme `=Donnees!$B$5:$B$50` est fixe. La ligne 51 sera ignorée. Trois solutions, dans l'ordre de préférence :
+
+1. **Un tableau structuré.** Le nom fait référence à `=tblSites[Nom]` et suit les ajouts. C'est aussi le moyen d'utiliser un tableau dans une liste déroulante.
+2. **INDEX**, sans ralentissement : `=Donnees!$B$5:INDEX(Donnees!$B:$B;NBVAL(Donnees!$B:$B)+3)`. Le `+3` dépend du nombre de cellules remplies au-dessus de la liste : ici, un titre en B1 et rien d'autre jusqu'en B4.
+3. **DECALER**, qui se recalcule en permanence : voir [la fonction DECALER](/blog/la-fonction-decaler-excel-dynamiser-vos-plages-de-donnees).
+
+La deuxième écriture se dérègle dès que quelqu'un ajoute un titre au-dessus. Le tableau structuré reste la solution la plus sûre.
+
+## Utiliser les noms en VBA
+
+Dans une macro, une adresse écrite en dur ne suit rien : après l'insertion d'une ligne, `Range("G3")` lit une autre cellule. Un nom, lui, reste juste.
 
 ```vba
 Option Explicit
 
-Function NomExiste(ByVal nomRecherche As String) As Boolean
-    Dim nm As Name
-    
+' Lit un paramètre nommé et vérifie qu'il est utilisable.
+Public Function LireParametre(ByVal nomParametre As String) As Variant
+    Dim cellule As Range
+
     On Error Resume Next
-    Set nm = ThisWorkbook.Names(nomRecherche)
-    NomExiste = (Err.Number = 0)
+    Set cellule = ThisWorkbook.Names(nomParametre).RefersToRange
     On Error GoTo 0
-    
-    Set nm = Nothing
-End Function
 
-Sub SupprimerNomsObsoletes()
-    Dim nm As Name
-    Dim nbSupprimes As Long
-    
-    On Error GoTo Gestion_Erreur
-    
-    nbSupprimes = 0
-    For Each nm In ThisWorkbook.Names
-        ' Supprimer les noms commençant par "Temp_"
-        If Left$(nm.Name, 5) = "Temp_" Then
-            nm.Delete
-            nbSupprimes = nbSupprimes + 1
-        End If
-    Next nm
-    
-    MsgBox nbSupprimes & " nom(s) supprimé(s).", vbInformation
-    
-Sortie_Propre:
-    Set nm = Nothing
-    Exit Sub
-    
-Gestion_Erreur:
-    MsgBox "Erreur : " & Err.Description, vbCritical
-    Resume Sortie_Propre
+    If cellule Is Nothing Then
+        Err.Raise vbObjectError + 1, , "Paramètre introuvable : " & nomParametre
+    End If
+    If IsError(cellule.Value) Then
+        Err.Raise vbObjectError + 2, , "Paramètre en erreur : " & nomParametre
+    End If
+    If Len(Trim$(cellule.Value)) = 0 Then
+        Err.Raise vbObjectError + 3, , "Paramètre vide : " & nomParametre
+    End If
+
+    LireParametre = cellule.Value
+End Function
+```
+
+`ThisWorkbook.Names(...)` évite une confusion fréquente : `Range("Taux_TVA")` seul cherche le nom dans le classeur **actif**, qui n'est pas forcément celui de la macro.
+
+## Nom de classeur ou nom de feuille ?
+
+Par défaut, un nom vaut pour tout le classeur. Il peut aussi être limité à une feuille, ce qui permet d'avoir un `Total` par feuille. Le problème vient des copies : dupliquer une feuille crée des noms locaux identiques aux noms globaux. La même formule peut alors donner deux résultats différents selon la feuille où elle se trouve. La colonne « Étendue » du Gestionnaire de noms permet de les repérer.
+
+## Nettoyer les noms cassés
+
+Un classeur qui a vécu contient souvent des dizaines de noms en `#REF!`, laissés par des feuilles supprimées. Ils provoquent des messages lors des copies de feuilles et ralentissent parfois l'ouverture. Cette macro les supprime après confirmation, en laissant de côté les noms internes d'Excel :
+
+```vba
+Option Explicit
+
+Public Sub SupprimerNomsCasses()
+    Dim i As Long
+    Dim nb As Long
+
+    If MsgBox("Supprimer les noms en #REF! ? Faites une copie avant.", _
+              vbYesNo + vbQuestion) <> vbYes Then Exit Sub
+
+    ' À rebours : la numérotation change à chaque suppression
+    For i = ThisWorkbook.Names.Count To 1 Step -1
+        With ThisWorkbook.Names(i)
+            If InStr(.RefersTo, "#REF!") > 0 And Left$(.Name, 6) <> "_xlfn." Then
+                .Delete
+                nb = nb + 1
+            End If
+        End With
+    Next i
+
+    MsgBox nb & " nom(s) supprimé(s).", vbInformation
 End Sub
 ```
 
-## Pièges à éviter
+Avant de l'utiliser, cherchez `#REF!` dans les formules : un nom cassé encore utilisé est le signe d'un calcul à réparer, pas d'un simple ménage.
 
-**Noms orphelins**. Supprimez une feuille sans supprimer les noms associés ? Vous obtenez des références `#REF!` qui polluent le Gestionnaire de noms. Nettoyez régulièrement avec un audit ou un script VBA.
+## En résumé
 
-**Conflits de noms**. Si vous définissez `Total` localement sur trois feuilles différentes, utiliser `Range("Total")` en VBA sans préciser la feuille peut créer des bugs difficiles à tracer. Préférez les noms globaux uniques ou spécifiez toujours la feuille.
-
-**Plages dynamiques mal définies**. Les formules `DECALER()` ou `INDIRECT()` dans les noms peuvent devenir instables avec des modifications de structure. Documentez-les clairement ou privilégiez les [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement).
-
-## Conclusion
-
-Nommer vos plages transforme un tableur opaque en outil documenté et maintenable. C'est un investissement minimal pour un gain majeur en fiabilité et en vitesse de développement. Appliquez ces bonnes pratiques dès maintenant, votre équipe et votre futur vous remercieront.
+Des noms pour les paramètres, des [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) pour les données, et aucune valeur écrite en dur dans une formule. Un classeur construit ainsi peut être repris par quelqu'un d'autre. Si le vôtre a accumulé des centaines de noms et de paramètres cachés, un regard extérieur aide à le remettre d'aplomb avant d'en faire un véritable [outil sur mesure](/services/application-excel-sur-mesure).

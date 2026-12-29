@@ -1,117 +1,121 @@
 ---
 title: "Les fonctions texte Excel : GAUCHE, DROITE, STXT, CONCATENER"
 date: "2026-06-29"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "les-fonctions-texte-excel-gauche-droite-stxt-concatener"
-description: "Maîtrisez GAUCHE, DROITE, STXT et CONCATENER pour découper et recomposer vos données texte Excel comme un pro. Guide pratique avec exemples réels."
+description: "Extraire, nettoyer et assembler du texte dans Excel : GAUCHE, DROITE, STXT, TROUVE, SUPPRESPACE, JOINDRE.TEXTE, avec les pièges des espaces invisibles."
+service: "controle-donnees-excel-vba"
 ---
 
 # Les fonctions texte Excel : GAUCHE, DROITE, STXT, CONCATENER
 
-Quand on manipule des données issues de systèmes tiers, d'exports ERP ou de fichiers bancaires, on se retrouve systématiquement à découper, extraire et recomposer du texte. Les fonctions GAUCHE, DROITE, STXT et CONCATENER sont vos outils de base pour transformer des chaînes de caractères mal formatées en données exploitables.
+GAUCHE prend les premiers caractères d'une cellule, DROITE les derniers, STXT ceux du milieu, et `&` ou JOINDRE.TEXTE recollent le tout. Avec TROUVE pour repérer un séparateur et SUPPRESPACE pour nettoyer, elles suffisent à remettre d'aplomb la plupart des exports mal formatés.
 
-Ces fonctions natives Excel sont indispensables avant même de passer par du VBA. Elles permettent de normaliser rapidement des références produits, nettoyer des adresses, extraire des codes comptables ou reformater des identifiants clients. Maîtriser leur logique vous évitera des heures de traitement manuel et posera les bases d'automatisations plus poussées, jusqu'aux [outils VBA sur mesure](/services/application-excel-sur-mesure).
+## Extraire une partie d'un texte
 
-## Pourquoi ces fonctions restent incontournables
+Prenons la référence `PMP-450-2024-B` en A1 :
 
-Dans un contexte industriel, vous recevez rarement des données propres. Un code article contient le type, la famille et la référence dans une seule cellule. Un IBAN arrive sans espaces. Une adresse mélange numéro, rue et code postal. 
+| Formule | Résultat |
+|---|---|
+| `=GAUCHE(A1;3)` | PMP |
+| `=DROITE(A1;1)` | B |
+| `=STXT(A1;5;3)` | 450 |
+| `=NBCAR(A1)` | 14 |
 
-Les fonctions texte permettent de découper ces chaînes selon des règles fixes : extraction par position (GAUCHE, DROITE, STXT) ou recomposition (CONCATENER et ses variantes). C'est la première étape d'un traitement de données robuste, avant toute analyse ou mise en base. Pour des exports volumineux ou récurrents, [Power Query](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) fait ce nettoyage de façon reproductible.
+STXT prend trois arguments : le texte, la position de départ, le nombre de caractères. La position commence à 1, pas à 0.
 
-L'avantage : elles fonctionnent en formule native, sans macro, donc sans les contraintes de sécurité VBA. Parfait pour des fichiers partagés ou des modèles diffusés largement. Elles se combinent facilement avec TROUVE, NBCAR, SUBSTITUE pour des traitements plus élaborés.
+## Comment extraire quand la longueur varie ?
 
-## GAUCHE et DROITE : extraction par les extrémités
-
-**GAUCHE(texte; nombre_caractères)** extrait les n premiers caractères depuis la gauche.
-
-```
-=GAUCHE(A1; 3)
-```
-
-Si A1 contient "FAB-2024-001", la formule renvoie "FAB". Utile pour isoler un préfixe de référence ou un code département.
-
-**DROITE(texte; nombre_caractères)** fait l'inverse depuis la fin.
+Compter les caractères à la main ne marche que si toutes les références ont le même format. Dès que la longueur change, il faut repérer le séparateur avec TROUVE :
 
 ```
-=DROITE(A1; 3)
+=GAUCHE(A1;TROUVE("-";A1)-1)
 ```
 
-Avec le même exemple, vous obtenez "001". Pratique pour extraire des numéros de série ou des extensions de fichiers.
+Cette formule renvoie tout ce qui précède le premier tiret, que le code fasse deux ou six lettres.
 
-**Point d'attention** : ces fonctions comptent en caractères, pas en mots. Si votre structure varie en longueur, elles deviennent inadaptées. Il faut alors combiner avec TROUVE pour détecter un séparateur puis calculer la position.
-
-Exemple pour extraire le préfixe avant un tiret :
+Pour ce qui se trouve entre le premier et le deuxième tiret :
 
 ```
-=GAUCHE(A1; TROUVE("-"; A1) - 1)
+=STXT(A1;TROUVE("-";A1)+1;TROUVE("-";A1;TROUVE("-";A1)+1)-TROUVE("-";A1)-1)
 ```
 
-Cela extrait tout ce qui précède le premier tiret, quelle que soit sa position.
+Résultat : 450. TROUVE accepte un troisième argument, la position à partir de laquelle chercher, ce qui permet d'atteindre le deuxième tiret. TROUVE distingue les majuscules, CHERCHE ne les distingue pas. Si le séparateur est absent, les deux renvoient `#VALEUR!`.
 
-## STXT : extraction par position précise
-
-**STXT(texte; position_départ; nombre_caractères)** est la plus flexible. Elle extrait une portion de texte à partir d'une position donnée.
+**Avec Excel 2024 ou Microsoft 365**, c'est beaucoup plus simple :
 
 ```
-=STXT(A1; 5; 4)
+=TEXTE.AVANT(A1;"-")
+=TEXTE.APRES(A1;"-";-1)
+=FRACTIONNER.TEXTE(A1;"-")
 ```
 
-Si A1 contient "FAB-2024-001", la formule commence au 5ᵉ caractère (le "2") et extrait 4 caractères : "2024".
+La première renvoie PMP, la deuxième B (le `-1` compte à partir de la fin), la troisième répartit les quatre morceaux dans quatre cellules.
 
-C'est indispensable quand votre donnée suit une structure fixe : positions 1 à 3 pour le type, 5 à 8 pour l'année, 10 à 12 pour le numéro. Les fichiers bancaires, les exports SAP ou les identifiants normalisés suivent souvent ce principe.
+## Pourquoi mon calcul échoue-t-il après une extraction ?
 
-**Astuce** : combinez STXT avec NBCAR pour extraire depuis la fin sans connaître la longueur totale.
-
-```
-=STXT(A1; NBCAR(A1) - 6; 4)
-```
-
-Extrait 4 caractères en partant de 7 positions avant la fin. Pratique pour des formats variables avec une fin standardisée.
-
-## CONCATENER et ses alternatives modernes
-
-**CONCATENER(texte1; texte2; ...)** assemble plusieurs chaînes en une seule.
+Parce que GAUCHE, DROITE et STXT renvoient toujours du texte, même quand on voit un nombre. `=STXT(A1;5;3)` donne le texte « 450 », que SOMME ignore et que RECHERCHEV ne trouvera pas dans une colonne de nombres.
 
 ```
-=CONCATENER(A1; "-"; B1; "-"; C1)
+=CNUM(STXT(A1;5;3))
 ```
 
-Si A1="FAB", B1="2024", C1="001", vous obtenez "FAB-2024-001".
-
-Mais CONCATENER est obsolète depuis Excel 2016. Privilégiez **CONCAT** (sans "ER") qui accepte des plages, ou mieux encore **JOINDRE.TEXTE** (TEXTJOIN en anglais) qui gère les séparateurs et ignore les cellules vides.
+CNUM convertit en vrai nombre. Pour un nombre écrit avec un point décimal dans un fichier américain, CNUM échoue sur un poste français. VALEURNOMBRE permet de préciser les séparateurs :
 
 ```
-=JOINDRE.TEXTE("-"; VRAI; A1:C1)
+=VALEURNOMBRE("1,234.50";".";",")
 ```
 
-Même résultat, mais si B1 est vide, pas de double tiret. Le deuxième argument VRAI ignore les cellules vides, FAUX les conserve.
+À l'inverse, pour garder les zéros de tête d'un code, il faut du texte : `=TEXTE(B1;"00000")` transforme 123 en « 00123 ».
 
-Pour simplement coller des textes sans séparateur, l'opérateur **&** est plus lisible :
+## Nettoyer : espaces, retours à la ligne, caractères invisibles
 
-```
-=A1 & "-" & B1 & "-" & C1
-```
+C'est la première cause de recherche qui échoue alors que les deux valeurs semblent identiques.
 
-Plus court, plus clair. Utilisez JOINDRE.TEXTE quand vous traitez des plages ou devez gérer les vides proprement.
-
-## Combiner les fonctions pour des traitements réels
-
-Un cas fréquent : extraire le domaine d'une adresse email.
+- `=SUPPRESPACE(A1)` retire les espaces au début et à la fin, et réduit les doubles espaces.
+- `=EPURAGE(A1)` retire les caractères non imprimables, dont les retours à la ligne.
+- L'**espace insécable**, fréquent dans les textes copiés depuis un site web ou un logiciel, résiste aux deux. Il faut le remplacer d'abord :
 
 ```
-=DROITE(A1; NBCAR(A1) - TROUVE("@"; A1))
+=SUPPRESPACE(SUBSTITUE(A1;CAR(160);" "))
 ```
 
-Cela supprime tout avant le @. Pour la partie avant le @ : `=GAUCHE(A1; TROUVE("@"; A1) - 1)`.
+Pour savoir ce qui se cache dans une cellule, comparez `=NBCAR(A1)` avec le nombre de caractères que vous voyez. Un caractère de trop trahit un espace invisible.
 
-Autre exemple : remettre au format « 06 12 34 56 78 » un numéro à 10 chiffres saisi avec ou sans espaces (Excel 365).
+## Assembler des textes : & ou CONCATENER ?
+
+Les deux font la même chose, `&` est plus court :
 
 ```
-=JOINDRE.TEXTE(" "; VRAI; STXT(SUBSTITUE(A1; " "; ""); {1;3;5;7;9}; 2))
+=B2&" "&MAJUSCULE(C2)
 ```
 
-SUBSTITUE retire les espaces, STXT découpe les chiffres deux par deux (à partir des positions 1, 3, 5, 7 et 9), et JOINDRE.TEXTE les recolle avec un espace : nettoyage, extraction et recomposition en une seule formule.
+CONCATENER existe toujours pour les anciens fichiers, mais Microsoft recommande CONCAT depuis Excel 2019. Le vrai progrès est JOINDRE.TEXTE, disponible depuis Excel 2019, qui place un séparateur et saute les cellules vides :
 
-## Conclusion
+```
+=JOINDRE.TEXTE(", ";VRAI;A2:A20)
+```
 
-Ces quatre fonctions sont votre couteau suisse pour le traitement texte dans Excel. Elles couvrent l'essentiel des besoins de découpe et reconstruction de chaînes avant toute automatisation VBA. Maîtrisez-les, combinez-les avec TROUVE, SUBSTITUE et NBCAR, et vous gagnerez un temps considérable sur vos imports et exports de données.
+Une date assemblée à du texte devient un nombre comme 46082. Il faut lui donner un format : `="Livré le "&TEXTE(D2;"jj/mm/aaaa")`.
+
+## Exemple complet : fabriquer une clé de rapprochement
+
+Deux fichiers décrivent les mêmes pièces, l'un avec `pmp-450`, l'autre avec `PMP 450 `. Pour les rapprocher, on construit la même clé des deux côtés :
+
+```
+=MAJUSCULE(SUBSTITUE(SUBSTITUE(SUPPRESPACE(SUBSTITUE(A2;CAR(160);" "));"-";"");" ";""))
+```
+
+Les deux donnent `PMP450`. Une [recherche INDEX EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel) sur cette clé fonctionne alors.
+
+Vérifiez toujours qu'une clé simplifiée reste unique : si `A-11` et `A1-1` existent tous les deux, elles deviennent identiques. Un `NB.SI` sur la colonne des clés le montre tout de suite.
+
+## Faut-il des formules, le remplissage instantané ou Power Query ?
+
+- **Une seule fois, sur une petite liste** : le remplissage instantané (Ctrl+E). Tapez un exemple, Excel devine la suite. Relisez le résultat, il ne se met pas à jour ensuite.
+- **Un fichier vivant** : les formules, qui suivent les modifications.
+- **Le même export chaque semaine** : [Power Query](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes), qui rejoue les étapes de nettoyage.
+
+## En résumé
+
+Repérer le séparateur plutôt que compter, convertir en nombre ce qui doit l'être, nettoyer avant de comparer : ces trois réflexes règlent la plupart des problèmes de texte. Quand les mêmes corrections reviennent chaque mois sur des données importantes, un [contrôle automatique des données](/services/controle-donnees-excel-vba) évite de compter sur l'attention de chacun, et c'est le bon moment pour en parler à un spécialiste.

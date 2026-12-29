@@ -84,3 +84,29 @@ test('aucune erreur dans le navigateur, sur un exemple de chaque type de page', 
   }))
   assert.deepEqual(erreurs, [])
 })
+
+test('la page du blog et le flux RSS mènent aux articles', async () => {
+  const articles = [...pages.keys()].filter(c => c.startsWith('/blog/'))
+  assert.deepEqual(articles.filter(c => !pages.get('/blog').includes(`href="${c}"`)), [])
+  const reponse = await fetch(site.adresse + '/blog/flux.xml')
+  const flux = await reponse.text()
+  assert.match(reponse.headers.get('content-type'), /rss\+xml/)
+  const liens = [...flux.matchAll(/<link>https:\/\/tirexe\.com(\/blog\/[^<]+)<\/link>/g)].map(m => m[1])
+  assert.ok(liens.length > 0)
+  assert.deepEqual(liens.filter(c => !pages.has(c)), [])
+})
+
+test('« Copier » annonce la copie seulement si elle a eu lieu', async () => {
+  const chemin = [...pages].find(([c, html]) => c.startsWith('/blog/') && html.includes('copy-btn'))[0]
+  for (const [bloque, attendu] of [[false, '✓ Copié'], [true, 'Copie impossible']]) {
+    const page = await site.navigateur.newPage()
+    await page.addInitScript(b => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { if (b) throw new Error('bloqué') } } })
+    }, bloque)
+    await page.goto(site.adresse + chemin, { waitUntil: 'networkidle' })
+    const bouton = page.locator('.copy-btn').first()
+    await bouton.click()
+    await bouton.getByText(attendu).waitFor({ timeout: 3000 })
+    await page.close()
+  }
+})

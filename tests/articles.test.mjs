@@ -9,7 +9,7 @@ import { SERVICES } from '../lib/services.js'
 const fichiers = fs.readdirSync('content/blog').filter(f => f.endsWith('.md'))
 const articles = getAllArticles()
 const services = new Set(SERVICES.map(s => s.slug))
-const adresses = new Set(['/', '/blog', '/mentions-legales', ...SERVICES.map(s => `/services/${s.slug}`), ...articles.map(a => `/blog/${a.slug}`)])
+const adresses = new Set(['/', '/blog', '/mentions-legales', '/consultant-vba-excel-marseille', ...SERVICES.map(s => `/services/${s.slug}`), ...articles.map(a => `/blog/${a.slug}`)])
 
 // Rassemble les défauts de tous les articles, pour les voir d'un coup
 function verifier(defauts) {

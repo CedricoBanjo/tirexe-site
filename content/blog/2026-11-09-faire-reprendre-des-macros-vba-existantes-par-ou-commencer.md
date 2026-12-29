@@ -1,100 +1,132 @@
 ---
 title: "Reprise de macros VBA : par où commencer"
 date: "2026-11-09"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "faire-reprendre-des-macros-vba-existantes-par-ou-commencer"
-description: "Reprendre des macros VBA existantes : sécuriser, cartographier, stabiliser. La méthode pour éviter les erreurs et les risques avant toute évolution."
+description: "Reprise de macros VBA dont l'auteur est parti : sécuriser le fichier, inventorier le code, repérer ce qui bloquera, corriger sans changer les résultats."
+service: "reprise-macros-vba"
 ---
 
 # Reprise de macros VBA : par où commencer
 
-Une macro qui tourne depuis des années finit par devenir une dépendance critique. Son auteur a changé de poste ou quitté l'entreprise, personne n'ose la modifier, et chaque évolution du reporting ou du système d'information fait peser un risque sur des chiffres que la direction consomme sans les remettre en cause. Reprendre ce type de code ne commence pas par le code. Cela commence par comprendre ce que l'outil garantit, à qui, et ce qui se passe s'il s'arrête.
+Pour reprendre des macros écrites par quelqu'un d'autre, on ne commence pas par le code. On met d'abord de côté une copie et un résultat de référence, on dresse l'inventaire, puis on corrige par petites étapes en comparant à chaque fois. Cette méthode évite le pire scénario : une macro « nettoyée » qui donne un chiffre différent sans que personne s'en aperçoive.
 
-## Pourquoi on ne réécrit pas tout de suite
+## Faut-il réécrire ou reprendre l'existant ?
 
-La tentation est de repartir de zéro. C'est souvent une erreur : le code existant contient des règles métier jamais documentées (arrondis, exclusions, cas particuliers) qui n'existent nulle part ailleurs. Une réécriture sans inventaire fait disparaître ces règles, et les écarts n'apparaissent que des semaines plus tard, quand un chiffre ne colle plus.
+La tentation est de repartir de zéro. C'est souvent une erreur, car le code contient des règles jamais écrites ailleurs : un arrondi, une exclusion, un client traité à part. Une réécriture sans inventaire les fait disparaître, et l'écart n'apparaît que des semaines plus tard.
 
-Le bon ordre : sécuriser, comprendre, mesurer, puis seulement modifier.
+La réécriture se défend dans trois cas : le code fait moins de quelques dizaines de lignes, le besoin a complètement changé, ou plus personne ne peut dire si le résultat actuel est juste. Dans le dernier cas, le vrai travail est de redéfinir la règle, pas de programmer.
 
 ## Étape 1 : sécuriser l'existant
 
-Avant toute lecture du code, on fige l'état actuel :
+Avant toute lecture du code :
 
-- copie du classeur dans un dépôt versionné ou, a minima, un dossier archivé et daté ;
-- conservation d'un jeu de données réel avec les résultats actuellement produits, qui servira de référence ;
-- identification des utilisateurs, de la fréquence d'usage et des fichiers ou bases consultés.
+- copiez le classeur dans un dossier daté, en lecture seule ;
+- gardez **un jeu de données réel et le résultat produit** par la version actuelle. C'est la référence qui prouvera que rien n'a changé ;
+- notez qui utilise l'outil, quand, et quels fichiers il lit ou écrit ;
+- demandez ce que les utilisateurs corrigent à la main après la macro. Cette liste dit souvent où sont les vrais défauts.
 
-Ce jeu de référence est l'élément le plus utile de la reprise : il permet de prouver qu'une modification ne change pas les résultats. C'est aussi la première étape pour [fiabiliser un fichier Excel critique](/blog/fiabiliser-un-fichier-excel-critique-la-methode-pas-a-pas).
+C'est aussi le point de départ pour [fiabiliser un fichier Excel critique](/blog/fiabiliser-un-fichier-excel-critique-la-methode-pas-a-pas).
 
-## Étape 2 : cartographier le code
+## Étape 2 : dresser l'inventaire du code
 
-Il faut savoir ce que le classeur contient réellement : modules, formulaires, références externes, appels à d'autres fichiers, connexions de données, chemins réseau en dur, dépendances à un poste particulier. Les références manquantes et les liaisons tardives sont les premières causes de blocage lors d'un changement de version d'Office ou de poste.
-
-On peut automatiser un premier état des lieux. La fonction suivante liste les composants VBA d'un classeur avec leur type et leur nombre de lignes. Elle nécessite d'activer « Accès approuvé au modèle d'objet du projet VBA » dans le Centre de gestion de la confidentialité.
+Cette macro crée un classeur avec la liste des modules, leur taille, et les références du projet. Elle demande d'activer « Accès approuvé au modèle d'objet du projet VBA » dans Fichier > Options > Centre de gestion de la confidentialité > Paramètres des macros. Désactivez l'option ensuite.
 
 ```vba
 Option Explicit
 
-' Retourne un tableau 2D : nom, type, nombre de lignes
-Public Function InventaireComposants(ByVal wbCible As Workbook) As Variant
-    Dim vbComp As Object
-    Dim resultat() As Variant
-    Dim i As Long
-    Dim nbComp As Long
+' Inventaire du classeur actif, écrit dans un nouveau classeur.
+Public Sub InventorierProjet()
+    Dim cible As Workbook
+    Dim sortie As Worksheet
+    Dim element As Object
+    Dim ligne As Long
 
-    On Error GoTo Gestion
+    Set cible = ActiveWorkbook
+    If cible.VBProject.Protection = 1 Then
+        MsgBox "Le projet VBA est protégé par mot de passe.", vbExclamation
+        Exit Sub
+    End If
 
-    nbComp = wbCible.VBProject.VBComponents.Count
-    ReDim resultat(1 To nbComp, 1 To 3)
+    Set sortie = Workbooks.Add.Worksheets(1)
+    sortie.Range("A1:C1").Value = Array("Élément", "Type", "Lignes ou état")
+    ligne = 2
 
-    For Each vbComp In wbCible.VBProject.VBComponents
-        i = i + 1
-        resultat(i, 1) = vbComp.Name
-        Select Case vbComp.Type
-            Case 1: resultat(i, 2) = "Module standard"
-            Case 2: resultat(i, 2) = "Module de classe"
-            Case 3: resultat(i, 2) = "UserForm"
-            Case Else: resultat(i, 2) = "Document"
-        End Select
-        resultat(i, 3) = vbComp.CodeModule.CountOfLines
-    Next vbComp
+    For Each element In cible.VBProject.VBComponents
+        sortie.Cells(ligne, 1).Value = element.Name
+        sortie.Cells(ligne, 2).Value = TypeComposant(element.Type)
+        sortie.Cells(ligne, 3).Value = element.CodeModule.CountOfLines
+        ligne = ligne + 1
+    Next element
 
-    InventaireComposants = resultat
+    For Each element In cible.VBProject.References
+        sortie.Cells(ligne, 2).Value = "Référence"
+        If element.IsBroken Then
+            sortie.Cells(ligne, 1).Value = element.GUID
+            sortie.Cells(ligne, 3).Value = "MANQUANTE"
+        Else
+            sortie.Cells(ligne, 1).Value = element.Description
+            sortie.Cells(ligne, 3).Value = "Présente"
+        End If
+        ligne = ligne + 1
+    Next element
 
-Sortie:
-    Set vbComp = Nothing
-    Exit Function
+    sortie.Columns("A:C").AutoFit
+End Sub
 
-Gestion:
-    InventaireComposants = CVErr(xlErrValue)
-    Resume Sortie
+Private Function TypeComposant(ByVal numero As Long) As String
+    Select Case numero
+        Case 1: TypeComposant = "Module"
+        Case 2: TypeComposant = "Module de classe"
+        Case 3: TypeComposant = "Formulaire"
+        Case Else: TypeComposant = "Feuille ou classeur"
+    End Select
 End Function
 ```
 
-Le résultat s'écrit d'un bloc dans une feuille avec `Range("A2").Resize(UBound(t, 1), 3).Value = t`, sans boucle sur les cellules.
+Complétez avec une recherche dans tout le projet (Ctrl+F, « Projet en cours ») sur ces mots : `Workbooks.Open`, `\\`, `C:\`, `Password`, `On Error Resume Next`, `Declare`. Vous trouverez les fichiers appelés, les chemins fixes, les mots de passe écrits en clair et les endroits où les erreurs sont étouffées.
 
-## Étape 3 : repérer les points de fragilité
+## Étape 3 : repérer ce qui bloquera au prochain changement de poste
 
-Une fois la structure connue, on cherche les risques concrets :
+La plupart des macros anciennes ne tombent pas en panne toutes seules. Elles s'arrêtent quand l'environnement change :
 
-- absence de `Option Explicit`, donc variables non déclarées et fautes de frappe silencieuses ;
-- gestion d'erreurs absente ou réduite à `On Error Resume Next` posé sur de longues portions ;
-- boucles cellule par cellule sur de grandes plages, lentes et sensibles aux changements de mise en forme ;
-- plages codées en dur (`A1:A5000`) qui ignorent les nouvelles lignes ;
-- mots de passe, chemins et paramètres écrits dans le code plutôt que dans une feuille de configuration.
+- **Une référence manquante.** Dans l'éditeur, Outils > Références affiche « MANQUANT ». Le message d'erreur pointe alors vers une ligne sans rapport, souvent une fonction banale comme `Left` ou `Date`.
+- **Des appels Windows sans `PtrSafe`.** Un code écrit pour Office 32 bits ne se compile pas dans Office 64 bits, la version installée par défaut aujourd'hui.
+- **Du VBScript.** `CreateObject("VBScript.RegExp")` et les fichiers `.vbs` sont concernés par [son retrait progressif de Windows](https://devblogs.microsoft.com/microsoft365dev/how-to-prepare-vba-projects-for-vbscript-deprecation/). Les versions récentes de Microsoft 365 intègrent un objet RegExp directement dans VBA. `Scripting.Dictionary` n'est pas touché.
+- **Un fichier reçu par mail ou téléchargé.** Excel bloque ses macros avec un bandeau rouge. Il faut le débloquer dans ses propriétés, ou le placer dans un emplacement approuvé.
+- **Outlook.** Le nouvel Outlook ne peut pas être piloté par une macro : voir [envoyer un mail depuis Excel](/blog/envoyer-un-mail-outlook-depuis-excel-vba).
 
-Ces points se classent par impact : ce qui peut produire un résultat faux sans le signaler passe avant ce qui ralentit simplement l'exécution.
+## Étape 4 : classer les défauts par gravité
 
-## Étape 4 : stabiliser avant d'améliorer
+| Priorité | Défaut | Conséquence |
+|---|---|---|
+| 1 | `On Error Resume Next` sur un long passage | Un résultat faux, sans message |
+| 1 | Plage fixe comme `A2:A5000` | Les lignes suivantes sont oubliées |
+| 1 | `ActiveSheet` ou `Range` sans feuille précisée | La macro peut lire la mauvaise feuille |
+| 2 | Chemins et mots de passe dans le code | Panne au premier changement |
+| 2 | Pas de `Option Explicit` | Une faute de frappe crée une variable vide |
+| 3 | `Select` partout, boucles cellule par cellule | Lenteur |
 
-Les premières interventions doivent rester sans effet fonctionnel : ajout de `Option Explicit`, typage des variables, gestion d'erreurs avec sortie propre, sortie des paramètres dans une feuille dédiée, commentaires sur les règles métier découvertes. Après chaque lot, on relance le jeu de référence et on compare.
+Ce qui peut donner un chiffre faux sans prévenir passe avant ce qui est lent ou peu élégant.
 
-Vient ensuite l'optimisation : lecture des plages dans des tableaux en mémoire, recherches et dédoublonnages via [`Scripting.Dictionary`](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance), découpage des longues procédures en fonctions testables.
+## Étape 5 : corriger sans changer les résultats
 
-## Décider : reprendre, refactorer ou migrer
+On avance par petits lots, et on relance le jeu de référence après chacun :
 
-Tout n'a pas vocation à rester en VBA. Si l'outil devient central, multi-utilisateurs ou connecté à de gros volumes, la question d'une [base Access ou SQL](/services/access-sql-excel-vba) ou d'un autre outil se pose. S'il reste dans Excel, il mérite d'être traité comme une [application sur mesure](/services/application-excel-sur-mesure) à part entière : documentée, testée, maintenue. Mais cette décision se prend sur la base de l'inventaire, pas avant.
+1. Ajouter `Option Explicit` en tête de chaque module et compiler (Débogage > Compiler). Chaque arrêt révèle une variable oubliée.
+2. Remplacer les plages fixes par des [tableaux structurés](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement).
+3. Sortir chemins et seuils dans une feuille « Paramètres ».
+4. Donner un vrai traitement aux erreurs, avec un message qui dit quoi faire.
+5. Écrire en commentaire chaque règle métier découverte, et la faire valider.
+
+La vitesse vient ensuite, avec la lecture en mémoire et les [dictionnaires](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance). Les nouvelles fonctions viennent en dernier.
+
+Si un résultat change, deux possibilités : votre correction a cassé quelque chose, ou elle a révélé une erreur ancienne. Dans le second cas, prévenez les utilisateurs **avant** de livrer.
+
+## Quand faut-il quitter VBA ?
+
+Pas à cause de son âge. VBA fonctionne toujours dans Excel pour Windows et Mac, et Microsoft n'a annoncé aucune date d'arrêt. On le quitte quand plusieurs personnes doivent saisir en même temps, quand les volumes dépassent ce qu'une feuille supporte, ou quand l'outil doit fonctionner dans un navigateur. Une [base Access ou SQL](/services/access-sql-excel-vba) derrière Excel est souvent une étape suffisante.
 
 ## En résumé
 
-Une reprise réussie repose sur une référence de résultats, un inventaire du code et des corrections progressives vérifiables. Il vaut mieux se faire accompagner lorsque l'outil est critique, mal documenté et que personne en interne ne peut valider ses résultats.
+Une copie, un résultat de référence, un inventaire, puis des corrections que l'on peut vérifier une à une. Si l'outil est important, peu documenté et que personne en interne ne peut dire si ses résultats sont justes, faites-vous accompagner dès l'étape 1 : c'est la moins longue et la plus rentable. C'est l'objet d'une mission de [reprise de macros VBA](/services/reprise-macros-vba), dont le but est aussi de laisser un code que quelqu'un d'autre pourra reprendre à son tour.

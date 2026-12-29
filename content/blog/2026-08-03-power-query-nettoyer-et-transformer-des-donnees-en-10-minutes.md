@@ -1,102 +1,103 @@
 ---
 title: "Power Query : nettoyer et transformer des données en 10 min"
 date: "2026-08-03"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "power-query-nettoyer-et-transformer-des-donnees-en-10-minutes"
-description: "Power Query nettoie vos données Excel en minutes. Guide pratique pour responsables techniques : transformations essentielles et intégration VBA."
+description: "Débuter avec Power Query dans Excel : importer un export, le nettoyer en 7 étapes, dépivoter un tableau et actualiser sans refaire le travail."
+service: "automatisation-reporting-excel"
 ---
 
 # Power Query : nettoyer et transformer des données en 10 min
 
-Power Query, c'est l'outil qu'on aurait dû avoir depuis 20 ans dans Excel. Fini les macros de 300 lignes pour nettoyer des exports CSV mal fichés, fini les formules imbriquées sur 15 niveaux pour dédoublonner ou pivoter. Power Query fait ça en quelques clics, de manière reproductible, et surtout sans toucher aux données sources.
+Power Query importe un fichier dans Excel, applique une série de nettoyages que vous choisissez à la souris, puis les rejoue à chaque nouvelle version du fichier. Il est intégré à Excel depuis la version 2016, dans l'onglet Données. Les données d'origine ne sont jamais modifiées. Voici un premier nettoyage complet, puis les pièges à connaître.
 
-Pour les responsables de projets industriels qui manipulent quotidiennement des extraits ERP, des rapports de production ou des données IoT, Power Query représente un gain de temps considérable. L'idée : enregistrer une séquence de transformations qu'on rejoue à la demande sur des données actualisées.
+## Quand utiliser Power Query plutôt qu'une macro ?
 
-## Pourquoi Power Query plutôt que VBA
+Dès qu'il s'agit d'importer, nettoyer ou assembler des données, Power Query est le bon premier choix : chaque étape est visible, porte un nom et peut être supprimée ou corrigée sans programmer.
 
-J'écris du VBA depuis des années, et pourtant je vous recommande Power Query pour la plupart des traitements de nettoyage. Voici pourquoi :
+VBA garde sa place pour ce que Power Query ne sait pas faire : écrire dans un fichier existant, produire un document, envoyer un message, guider un utilisateur, enregistrer une trace. Les deux se combinent très bien. Pour l'arbitrage avec les formules, voyez [Power Query ou formules Excel](/blog/power-query-vs-formules-excel-quand-utiliser-lun-ou-lautre).
 
-**Performance** : Power Query charge les données en mémoire et applique les transformations de manière optimisée. Pas de Select, pas de boucles cellule par cellule. Sur des dizaines de milliers de lignes, l'écart avec une macro qui boucle cellule par cellule est flagrant.
+## Premier nettoyage : sept étapes sur un export
 
-**Traçabilité** : chaque étape de transformation est visible, nommée, modifiable. Un collègue reprend votre fichier six mois plus tard ? Il comprend immédiatement ce qui se passe. Avec une macro, il faut décortiquer le code.
+Prenons un export classique : trois lignes de titre inutiles, des en-têtes en ligne 4, des espaces parasites, des lignes de total au milieu.
 
-**Maintenance** : votre fournisseur ajoute une colonne dans son export ? Avec VBA, vous corrigez les indices de colonnes dans tout le code. Avec Power Query, vous rafraîchissez et ça s'adapte automatiquement si vous avez utilisé les noms de colonnes.
+1. **Importer.** Données > Obtenir des données > À partir d'un fichier, puis choisissez le type de fichier. Cliquez sur « Transformer les données », pas sur « Charger ».
+2. **Retirer les lignes du haut.** Accueil > Supprimer les lignes > Supprimer les lignes du haut, et indiquez 3.
+3. **Nommer les colonnes.** Accueil > Utiliser la première ligne pour les en-têtes.
+4. **Garder les colonnes utiles.** Sélectionnez-les avec Ctrl, puis clic droit > Supprimer les autres colonnes. Une colonne ajoutée plus tard dans l'export sera ignorée au lieu de perturber la suite.
+5. **Retirer totaux et lignes vides.** Avec la flèche de filtre de la colonne « Référence », décochez les valeurs vides et ajoutez un filtre « Ne commence pas par » Total.
+6. **Nettoyer le texte.** Transformer > Format > Supprimer les espaces, puis Nettoyer.
+7. **Fixer les types.** Cliquez sur l'icône à gauche de chaque nom de colonne : texte pour les codes, nombre décimal pour les montants, date pour les dates.
 
-Le VBA reste indispensable pour l'[automatisation complète d'un reporting](/services/automatisation-reporting-excel), les interactions utilisateur ou les traitements métier spécifiques. Mais pour nettoyer, filtrer, fusionner des données : Power Query gagne.
+Terminez par Accueil > Fermer et charger. Le résultat arrive dans un tableau structuré. La semaine suivante, remplacez le fichier par le nouveau, sous le même nom, puis cliquez sur Données > Actualiser tout.
 
-## Les transformations incontournables en 10 minutes
+## Les transformations qui font gagner le plus de temps
 
-**Supprimer les lignes vides et doublons** : clic droit sur la colonne clé > Supprimer les doublons. Power Query identifie instantanément les lignes identiques sur cette colonne. Pour les lignes vides, filtrez simplement les valeurs non nulles.
+**Dépivoter.** Un tableau avec une colonne par mois se lit bien, mais se calcule mal. Sélectionnez les colonnes à conserver (référence, site), puis clic droit > Dépivoter les autres colonnes. Vous obtenez une ligne par référence et par mois, prête pour un tableau croisé.
 
-**Fractionner une colonne** : votre export contient "Nom Prénom" dans une seule cellule ? Accueil > Fractionner la colonne > Par délimiteur. Vous choisissez l'espace, la virgule ou même une expression régulière.
+**Remplir vers le bas.** Quand un nom de client n'apparaît que sur la première ligne de son groupe, Transformer > Remplissage > Bas le recopie sur les suivantes.
 
-**Pivoter/dépivoter** : les tableaux croisés Excel sont pratiques pour l'analyse mais inutilisables pour les calculs. Power Query dépivote un tableau en trois clics (Transformer > Dépivoter les colonnes). L'inverse fonctionne aussi.
+**Fractionner une colonne.** « LYON-A3-012 » devient trois colonnes avec Transformer > Fractionner la colonne > Par délimiteur.
 
-**Fusionner plusieurs fichiers** : vous recevez 12 fichiers mensuels avec la même structure ? Dans Power Query, créez une requête sur le dossier entier. Tous les fichiers sont combinés automatiquement, et chaque mois vous ajoutez juste le nouveau fichier dans le dossier.
+**Combiner un dossier.** Douze fichiers mensuels de même structure s'assemblent en une seule requête : la méthode est dans [automatiser l'import de fichiers CSV](/blog/automatiser-limport-de-fichiers-csv-avec-power-query).
 
-**Nettoyer les formats** : les exports CSV contiennent souvent des espaces parasites, des retours ligne, des zéros devant les codes. Power Query propose Transformer > Format pour uniformiser en un clic : supprimer les espaces, passer en majuscules, nettoyer les caractères non imprimables.
+**Fusionner deux tables.** C'est l'équivalent d'une RECHERCHEV sur toute une table, expliqué dans [fusionner des tables avec Power Query](/blog/fusionner-des-tables-avec-power-query-guide-pas-a-pas).
 
-**Remplacer par référence** : vous avez une table de correspondance code/libellé ? [Fusionnez les requêtes](/blog/fusionner-des-tables-avec-power-query-guide-pas-a-pas) (Accueil > Combiner > Fusionner les requêtes). C'est l'équivalent d'un RECHERCHEV, mais en beaucoup plus robuste et rapide.
+## Pourquoi ma requête échoue-t-elle le mois suivant ?
 
-## Intégrer Power Query dans un workflow VBA
+Une requête suit les noms de colonnes à la lettre. Elle casse donc dans des cas prévisibles :
 
-Parfois, vous avez besoin d'enchaîner automatiquement : récupération de données, transformation Power Query, puis traitement VBA spécifique. C'est possible.
+- **Une colonne renommée dans l'export.** « Réf. » au lieu de « Référence », et la requête s'arrête avec « La colonne … de la table est introuvable ». Rien ne s'adapte tout seul.
+- **Le chemin du fichier.** Power Query enregistre un chemin complet, comme `C:\Users\…`. Sur un autre poste, le fichier est introuvable. Il n'existe pas de chemin relatif : on lit le chemin dans une cellule du classeur (voir plus bas).
+- **Un nombre lu avec le mauvais format.** « 1,234.50 » ou « 04/03/2026 » venus d'un logiciel anglais. Dans la liste des types, la dernière option permet d'indiquer les paramètres régionaux d'origine.
+- **Des codes transformés en nombres.** « 00123 » devient 123. Power Query ajoute souvent une étape « Type modifié » automatique juste après l'import. Supprimez-la et fixez vous-même les types.
+
+## Lire le chemin du fichier dans une cellule
+
+Nommez une cellule du classeur `CheminSource`, saisissez-y le chemin complet, puis dans Accueil > Éditeur avancé, remplacez le début de la requête :
+
+```
+let
+    Chemin = Excel.CurrentWorkbook(){[Name="CheminSource"]}[Content]{0}[Column1],
+    Source = Csv.Document(File.Contents(Chemin), [Delimiter=";", Encoding=65001]),
+    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+in
+    Entetes
+```
+
+Chacun peut alors indiquer son chemin sans ouvrir Power Query. `65001` correspond à l'encodage UTF-8. Si les accents s'affichent mal, essayez `1252`.
+
+## Actualiser depuis une macro, et attendre la fin
+
+Le bouton Actualiser tout rend la main avant la fin du chargement. Une macro qui lit le résultat juste après risque de lire les données de la veille. Il faut actualiser le tableau lui-même, sans arrière-plan :
 
 ```vba
 Option Explicit
 
-Function ActualiserRequetePowerQuery(ByVal sNomRequete As String) As Boolean
-    ' Actualise une requête Power Query par son nom
-    ' Renvoie True si succès, False sinon
-    On Error GoTo GestionErreur
-    
-    Dim wb As Workbook
-    Dim qry As Object ' WorkbookQuery
-    Dim cnx As WorkbookConnection
-    Dim bTrouve As Boolean
-    
-    Set wb = ThisWorkbook
-    bTrouve = False
-    
-    ' Parcourir les connexions pour trouver la requête
-    For Each cnx In wb.Connections
-        If cnx.Name = sNomRequete Then
-            cnx.Refresh
-            bTrouve = True
-            Exit For
-        End If
-    Next cnx
-    
-    If Not bTrouve Then
-        MsgBox "Requête '" & sNomRequete & "' introuvable.", vbExclamation
-        ActualiserRequetePowerQuery = False
-        GoTo Sortie
-    End If
-    
-    ActualiserRequetePowerQuery = True
-    
-Sortie:
-    Set cnx = Nothing
-    Set wb = Nothing
+' Actualise la requête chargée dans un tableau et attend la fin du chargement.
+Public Function ActualiserTableau(ByVal feuille As Worksheet, _
+                                  ByVal nomTableau As String) As Boolean
+    On Error GoTo Echec
+
+    feuille.ListObjects(nomTableau).QueryTable.Refresh BackgroundQuery:=False
+    ActualiserTableau = True
     Exit Function
-    
-GestionErreur:
-    MsgBox "Erreur " & Err.Number & " : " & Err.Description, vbCritical
-    ActualiserRequetePowerQuery = False
-    Resume Sortie
+
+Echec:
+    MsgBox "Actualisation impossible pour " & nomTableau & " : " & _
+           Err.Description, vbExclamation
 End Function
 ```
 
-Cette fonction actualise une requête Power Query depuis VBA. Utile pour enchaîner plusieurs traitements dans une macro d'automatisation globale, par exemple une extraction nocturne suivie de calculs spécifiques.
+La fonction renvoie `False` si le fichier est absent ou si une colonne manque : la macro qui l'appelle peut alors s'arrêter au lieu de continuer avec d'anciens chiffres.
 
-## Les pièges à éviter
+## Vérifier le résultat avant de s'en servir
 
-**Chemin absolu** : Power Query enregistre souvent le chemin complet du fichier source. Si vous partagez le fichier, ça plante chez vos collègues. Pensez à paramétrer les chemins ou à utiliser des chemins relatifs.
+Power Query remplace les valeurs qu'il ne peut pas convertir par des erreurs, qui arrivent dans la feuille sous forme de **cellules vides**. Un montant manquant ne se voit donc pas. Deux contrôles rapides :
 
-**Type de données** : Power Query détecte automatiquement les types (texte, nombre, date). Vérifiez-les systématiquement, surtout pour les codes qui ressemblent à des nombres mais doivent rester en texte (codes postaux avec zéro initial).
+- dans le volet « Requêtes et connexions », le nombre de lignes chargées et le nombre d'erreurs sont affichés sous le nom de la requête ;
+- comparez le total d'une colonne avec celui du fichier d'origine.
 
-**Actualisation** : les transformations Power Query ne se lancent pas automatiquement à l'ouverture du fichier par défaut. Paramétrez l'actualisation automatique dans les propriétés de la connexion si nécessaire.
+## En résumé
 
-## Conclusion
-
-Power Query n'est pas un gadget, c'est un changement de méthode. Pour les projets industriels où la donnée est volumineuse, sale et changeante, c'est devenu incontournable. Investissez 10 minutes pour tester sur votre prochain export problématique, vous gagnerez des heures chaque mois.
+Importer, garder les colonnes utiles, fixer les types, contrôler le total : avec ces gestes, un nettoyage hebdomadaire se réduit à un clic. Quand plusieurs requêtes s'enchaînent et que le résultat part à la direction ou à un client, il devient utile de faire construire un [reporting automatisé](/services/automatisation-reporting-excel) avec ses contrôles, plutôt que d'empiler les étapes.

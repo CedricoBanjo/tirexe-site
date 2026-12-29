@@ -1,151 +1,125 @@
 ---
 title: "Power Query : supprimer les doublons et nettoyer les données"
 date: "2026-08-17"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "power-query-supprimer-les-doublons-et-nettoyer-les-donnees"
-description: "Power Query : dédoublonnage automatique et nettoyage de données pour projets Excel industriels. Guide technique avec exemples VBA."
+description: "Supprimer les doublons avec Power Query sans perdre la bonne ligne : casse, espaces, garder la plus récente, lister les doublons avant de les effacer."
+service: "controle-donnees-excel-vba"
 ---
 
 # Power Query : supprimer les doublons et nettoyer les données
 
-Power Query s'est imposé comme l'outil de référence pour la [préparation de données](/blog/power-query-nettoyer-et-transformer-des-donnees-en-10-minutes) dans Excel. Si vous gérez des flux de données récurrents avec des milliers de lignes issues de sources hétérogènes, vous avez besoin d'un processus reproductible et performant. Le nettoyage manuel est une perte de temps. Power Query automatise le dédoublonnage et la standardisation, avec une logique visuelle que vos équipes pourront maintenir.
+Dans Power Query, sélectionnez la ou les colonnes qui identifient une ligne, puis clic droit > Supprimer les doublons. C'est rapide, mais deux détails faussent souvent le résultat : `Dupont` et `DUPONT` ne sont pas vus comme des doublons, et la ligne conservée n'est pas forcément celle que vous croyez. Voici comment maîtriser les deux.
 
-Contrairement au VBA qui nécessite du code pour chaque cas, Power Query enregistre les transformations dans un langage M qui se rejoue à chaque actualisation. Pour les responsables techniques, c'est un gain de maintenance : une fois le flux paramétré, il fonctionne de manière autonome.
+## Qu'est-ce qu'un doublon dans votre fichier ?
 
-## Pourquoi Power Query plutôt que VBA pour le nettoyage
+La réponse dépend du métier, pas de l'outil :
 
-Power Query charge les données en mémoire et applique les transformations de manière optimisée. Même sur des dizaines de milliers de lignes, le traitement reste rapide. En VBA, même avec des tableaux en mémoire, vous devrez écrire et maintenir du code pour chaque colonne à nettoyer.
+- deux lignes **identiques sur toutes les colonnes** sont une répétition, qu'on peut supprimer ;
+- deux lignes avec **le même identifiant mais des valeurs différentes** sont un conflit, qu'il faut arbitrer ;
+- deux lignes avec **le même client et le même montant** peuvent être deux vraies opérations.
 
-L'autre avantage : la traçabilité. Chaque étape de transformation apparaît dans le volet "Étapes appliquées". Un nouveau collaborateur comprend immédiatement ce qui a été fait. En VBA, il faut lire et interpréter le code.
+Écrivez la règle avant de cliquer : « une seule ligne par numéro de commande, la plus récente ».
 
-Enfin, Power Query gère nativement les types de données et détecte automatiquement les formats. Vous évitez les erreurs de conversion entre texte et nombre qui polluent les macros VBA mal conçues.
+## Voir les doublons avant de les supprimer
 
-## Supprimer les doublons : les trois méthodes
+Commencez toujours par regarder. Sélectionnez la colonne clé, puis Accueil > Conserver les lignes > Conserver les doublons. La requête ne montre plus que les lignes concernées. Si les différences entre elles ont un sens, supprimez cette étape et réglez d'abord le problème.
 
-**Suppression simple sur toutes les colonnes** : sélectionnez votre table dans Power Query, puis Accueil > Supprimer les lignes > Supprimer les doublons. Power Query garde la première occurrence et élimine les suivantes. Cette méthode convient quand toutes vos colonnes définissent l'unicité.
+Pour garder cette liste comme contrôle permanent, faites un clic droit sur la requête > Référence. Vous obtenez une seconde requête, branchée sur la première, que vous chargez dans une feuille « Doublons à vérifier ».
 
-**Suppression sur colonnes spécifiques** : souvent, seules certaines colonnes déterminent l'unicité (par exemple, un numéro de commande ou un email). Sélectionnez ces colonnes avec Ctrl+clic, clic droit > Supprimer les doublons. Power Query conserve la première ligne rencontrée et supprime les autres, même si d'autres colonnes diffèrent.
+## Pourquoi Power Query laisse-t-il des doublons ?
 
-**Marquage des doublons pour analyse** : avant de supprimer, vous voulez parfois identifier les doublons. Utilisez Ajouter une colonne > Colonne d'index, puis Grouper par vos colonnes clés avec l'opération "Nombre de lignes". Les lignes avec un compte supérieur à 1 sont des doublons. Vous pouvez ensuite filtrer ou exporter ces lignes pour validation métier, ou les intégrer à un [contrôle automatique des données](/services/controle-donnees-excel-vba).
+Parce qu'il compare les textes au caractère près. La commande « Supprimer les doublons » d'Excel ignore les majuscules, Power Query non. Il faut donc normaliser la clé juste avant :
 
-## Nettoyer les données textuelles
+1. Transformer > Format > **Supprimer les espaces** (début et fin) ;
+2. Transformer > Format > **Nettoyer** (retours à la ligne et caractères de contrôle) ;
+3. Transformer > Format > **MAJUSCULES**.
 
-Les données importées contiennent souvent des espaces parasites, des casses incohérentes, ou des caractères invisibles. Power Query propose des transformations standard efficaces.
+« Supprimer les espaces » ne touche pas aux doubles espaces placés **au milieu** d'un texte, à la différence de la fonction SUPPRESPACE d'Excel. Une étape Remplacer les valeurs, de deux espaces vers un seul, règle le cas courant.
 
-**Espaces et casse** : Transformer > Format > Supprimer les espaces de début/fin élimine les espaces inutiles. Suivez avec Mettre en majuscules/minuscules selon vos besoins. Pour les noms propres, utilisez Mettre en forme > Première lettre en majuscule.
+Si vous voulez conserver l'écriture d'origine, faites ces étapes sur une copie de la colonne : Ajouter une colonne > Dupliquer la colonne.
 
-**Remplacements multiples** : pour standardiser des valeurs (par exemple "Oui", "O", "Yes" → "OUI"), utilisez Transformer > Remplacer les valeurs. Enchaînez plusieurs étapes de remplacement. Power Query les enregistre toutes et les rejouera automatiquement.
+## Comment garder la ligne la plus récente ?
 
-**Nettoyage avancé avec des colonnes conditionnelles** : pour une logique plus complexe, ajoutez une colonne conditionnelle (Ajouter une colonne > Colonne conditionnelle). Vous définissez des règles "Si... Alors... Sinon" directement dans l'interface. C'est plus maintenable que des formules SI imbriquées.
+Le réflexe est de trier par date décroissante, puis de supprimer les doublons. Cela marche souvent, mais [Microsoft précise](https://learn.microsoft.com/fr-fr/powerquery-m/table-distinct) que rien ne garantit quelle ligne est conservée : Power Query peut réorganiser les étapes et ignorer le tri. Il faut le figer en mémoire :
 
-## Combiner Power Query et VBA pour l'industrialisation
-
-Power Query excelle dans la transformation, mais certains projets nécessitent du VBA pour orchestrer plusieurs requêtes ou automatiser l'actualisation avec des paramètres dynamiques.
-
-```vba
-Option Explicit
-
-Function ActualiserRequetesEtNettoyerErreurs() As Boolean
-    On Error GoTo ErrorHandler
-    
-    Dim wb As Workbook
-    Dim qry As WorkbookQuery
-    Dim cn As WorkbookConnection
-    Dim lErreurCount As Long
-    
-    Set wb = ThisWorkbook
-    lErreurCount = 0
-    
-    ' Actualiser toutes les requêtes Power Query
-    For Each cn In wb.Connections
-        If cn.Type = xlConnectionTypeOLEDB Then
-            cn.Refresh
-        End If
-    Next cn
-    
-    ' Vérifier les erreurs dans les tables de résultat
-    Dim ws As Worksheet
-    Dim lo As ListObject
-    
-    For Each ws In wb.Worksheets
-        For Each lo In ws.ListObjects
-            If WorksheetFunction.CountIf(lo.DataBodyRange, "Error") > 0 Then
-                lErreurCount = lErreurCount + 1
-            End If
-        Next lo
-    Next ws
-    
-    If lErreurCount = 0 Then
-        ActualiserRequetesEtNettoyerErreurs = True
-    Else
-        MsgBox "Attention : " & lErreurCount & " table(s) contiennent des erreurs.", vbExclamation
-        ActualiserRequetesEtNettoyerErreurs = False
-    End If
-    
-ExitHandler:
-    Set wb = Nothing
-    Set qry = Nothing
-    Set cn = Nothing
-    Set ws = Nothing
-    Set lo = Nothing
-    Exit Function
-    
-ErrorHandler:
-    MsgBox "Erreur lors de l'actualisation : " & Err.Description, vbCritical
-    ActualiserRequetesEtNettoyerErreurs = False
-    Resume ExitHandler
-End Function
+```
+let
+    Source = Excel.CurrentWorkbook(){[Name="tblCommandes"]}[Content],
+    Types = Table.TransformColumnTypes(Source, {{"Date", type date}}),
+    Tri = Table.Buffer(Table.Sort(Types, {{"Date", Order.Descending}})),
+    SansDoublon = Table.Distinct(Tri, {"Commande"})
+in
+    SansDoublon
 ```
 
-Cette fonction actualise toutes les connexions Power Query et vérifie qu'aucune erreur n'est remontée dans les tables de résultat. Utilisez-la dans vos workflows automatisés pour garantir la qualité des données avant traitement.
+`Table.Buffer` est la partie importante. Elle s'ajoute dans Accueil > Éditeur avancé, autour de l'étape de tri créée à la souris. Vérifiez le résultat sur deux ou trois commandes dont vous connaissez l'historique.
 
-## Paramétrer les sources de données dynamiquement
+## Regrouper au lieu de supprimer
 
-Pour des projets industriels, vos sources changent régulièrement (nouveau fichier mensuel, changement de chemin réseau). Power Query permet de paramétrer ces sources.
+Quand les doublons portent une information, on la perd en les supprimant. Transformer > Regrouper par permet de garder une ligne par clé, avec la somme des quantités, la date la plus récente ou le nombre de lignes. Pour des livraisons partielles d'une même commande, c'est la bonne solution.
 
-Créez un paramètre (Gérer les paramètres > Nouveau paramètre) contenant le chemin du fichier source. Modifiez ensuite la source de votre requête pour référencer ce paramètre. En VBA, mettez à jour ce paramètre avant actualisation :
+## Nettoyer le reste de la table
+
+**Harmoniser les libellés.** « Oui », « O » et « yes » doivent devenir une seule valeur. Deux ou trois remplacements suffisent pour une petite liste. Au-delà, créez une table à deux colonnes (valeur trouvée, valeur voulue) et [fusionnez-la](/blog/fusionner-des-tables-avec-power-query-guide-pas-a-pas). Les corrections se font alors dans une feuille, sans toucher à la requête.
+
+**Mettre les noms propres en forme.** Transformer > Format > Mettre en majuscules chaque mot. Attention aux sigles : « SNCF » devient « Sncf ».
+
+**Isoler les erreurs.** Accueil > Conserver les lignes > Conserver les erreurs liste les lignes dont une valeur n'a pas pu être convertie. C'est essentiel, car dans la feuille Excel ces erreurs arrivent sous forme de cellules vides, donc invisibles. Évitez « Remplacer les erreurs par 0 » : vous transformeriez un problème visible en chiffre faux.
+
+## Contrôler le résultat avec une macro
+
+Power Query ne prévient pas si le nombre de doublons explose d'une semaine à l'autre. Une courte macro peut le faire. Elle suppose deux tableaux : `tblPropre`, le résultat, et `tblDoublons`, la liste de contrôle créée plus haut.
 
 ```vba
 Option Explicit
 
-Sub MettreAJourSourcePowerQuery(ByVal sNouveauChemin As String)
-    On Error GoTo ErrorHandler
-    
-    Dim wb As Workbook
-    Dim qry As WorkbookQuery
-    Dim sNomParametre As String
-    
-    Set wb = ThisWorkbook
-    sNomParametre = "CheminSource"
-    
-    ' Chercher et mettre à jour le paramètre
-    On Error Resume Next
-    Set qry = wb.Queries(sNomParametre)
-    On Error GoTo ErrorHandler
-    
-    If Not qry Is Nothing Then
-        wb.Queries(sNomParametre).Formula = "= """ & sNouveauChemin & """"
+' Actualise les deux requêtes, puis signale les doublons trouvés.
+Public Sub ActualiserEtControler()
+    Dim feuille As Worksheet
+    Dim nbDoublons As Long
+
+    On Error GoTo Echec
+    Set feuille = ThisWorkbook.Worksheets("Controle")
+
+    ' BackgroundQuery:=False : attendre la fin avant de lire le résultat
+    feuille.ListObjects("tblDoublons").QueryTable.Refresh BackgroundQuery:=False
+    ThisWorkbook.Worksheets("Donnees").ListObjects("tblPropre") _
+        .QueryTable.Refresh BackgroundQuery:=False
+
+    ' La première colonne contient la clé : on compte les cellules remplies
+    With feuille.ListObjects("tblDoublons")
+        If Not .DataBodyRange Is Nothing Then
+            nbDoublons = Application.WorksheetFunction.CountA( _
+                         .ListColumns(1).DataBodyRange)
+        End If
+    End With
+
+    If nbDoublons > 0 Then
+        MsgBox nbDoublons & " ligne(s) en double à vérifier.", vbExclamation
     Else
-        MsgBox "Paramètre " & sNomParametre & " introuvable.", vbExclamation
-        Exit Sub
+        MsgBox "Actualisation terminée, aucun doublon.", vbInformation
     End If
-    
-    ' Actualiser les données
-    wb.RefreshAll
-    
-ExitHandler:
-    Set wb = Nothing
-    Set qry = Nothing
     Exit Sub
-    
-ErrorHandler:
-    MsgBox "Erreur lors de la mise à jour : " & Err.Description, vbCritical
-    Resume ExitHandler
+
+Echec:
+    MsgBox "Actualisation interrompue : " & Err.Description, vbCritical
 End Sub
 ```
 
-Cette approche hybride conserve la puissance de transformation de Power Query tout en donnant au VBA le contrôle sur l'orchestration globale.
+Évitez `ThisWorkbook.RefreshAll` dans ce type de macro : la commande peut rendre la main avant la fin du chargement, et le contrôle porterait sur les anciennes données.
 
-## Conclusion
+## Power Query, bouton Excel ou formule UNIQUE ?
 
-Power Query transforme le nettoyage de données en processus reproductible et maintenable. Pour vos flux récurrents, construisez vos requêtes une fois, documentez les étapes, et laissez l'outil travailler. Réservez le VBA pour l'orchestration et les contrôles qualité post-traitement. Cette combinaison offre robustesse et performance sur les projets industriels à long terme.
+| Besoin | Outil |
+|---|---|
+| Nettoyer une liste une seule fois | Données > Supprimer les doublons |
+| Une liste sans doublon toujours à jour | `=UNIQUE(A2:A500)` (Excel 2021 et suivants) |
+| Le même fichier à nettoyer chaque semaine | Power Query |
+| Appliquer des règles métier et tracer chaque correction | VBA |
+
+Le bouton d'Excel efface les lignes pour de bon. Travaillez sur une copie.
+
+## En résumé
+
+Définir la clé, la normaliser, regarder les doublons avant de les supprimer, et figer le tri si une ligne précise doit rester. Avec ces quatre étapes, le résultat est défendable. Quand les doublons viennent de plusieurs logiciels et que les règles d'arbitrage s'accumulent, un [contrôle automatique des données](/services/controle-donnees-excel-vba) construit avec un développeur garde la trace de chaque décision.

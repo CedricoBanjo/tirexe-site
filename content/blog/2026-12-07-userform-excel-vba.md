@@ -1,8 +1,9 @@
 ---
 title: "UserForm Excel VBA : créer un formulaire professionnel"
 date: "2026-12-07"
+updated: "2026-12-26"
 slug: "userform-excel-vba"
-description: "UserForm Excel VBA : structure, contrôle des saisies, code fiable et pièges à éviter pour créer un formulaire professionnel et maintenable."
+description: "Créer un UserForm Excel VBA fiable : listes, contrôle des saisies, virgule et dates, écriture dans un tableau. Code complet à adapter et pièges."
 service: "application-excel-sur-mesure"
 ---
 
@@ -54,8 +55,11 @@ Private Function ListeUnique(ByVal plage As Range) As Variant
         donnees = plage.Value
     End If
     For i = LBound(donnees, 1) To UBound(donnees, 1)
-        If Len(Trim$(CStr(donnees(i, 1)))) > 0 Then
-            If Not dicoValeurs.Exists(CStr(donnees(i, 1))) Then dicoValeurs.Add CStr(donnees(i, 1)), Empty
+        If Not IsError(donnees(i, 1)) Then
+            If Len(Trim$(CStr(donnees(i, 1)))) > 0 Then
+                If Not dicoValeurs.Exists(CStr(donnees(i, 1))) Then _
+                    dicoValeurs.Add CStr(donnees(i, 1)), Empty
+            End If
         End If
     Next i
     ListeUnique = dicoValeurs.Keys
@@ -89,7 +93,7 @@ Le principe est simple : rien n'est écrit dans le classeur tant que l'ensemble 
 Deux règles d'ergonomie comptent autant que les contrôles eux-mêmes :
 
 - **Afficher toutes les anomalies en une fois**, pas une par une. L'utilisateur corrige tout, puis revalide.
-- **Convertir explicitement les types** avant écriture. Une `TextBox` renvoie toujours du texte : sans `CDbl` ou `CDate`, Excel stocke « 12 » comme texte et vos sommes l'ignorent.
+- **Convertir explicitement les types** avant écriture. Une `TextBox` renvoie toujours du texte. Si vous écrivez ce texte tel quel, Excel l'interprète à l'américaine : « 12,5 » peut devenir 125 ou rester du texte que vos sommes ignorent, et « 03/04/2026 » peut devenir le 4 mars. `CDbl` et `CDate` appliquent les réglages du poste et règlent le problème.
 
 ```vba
 ' Retourne Vrai si la saisie est complète, sinon liste les anomalies
@@ -132,7 +136,7 @@ GestionErreur:
 End Sub
 ```
 
-Ce code suppose que les trois premières colonnes de `tblCommandes` sont, dans l'ordre, fournisseur, quantité et date. Si la feuille est protégée, l'ajout de ligne échoue : l'erreur est interceptée proprement, mais il faudra déprotéger puis reprotéger par code.
+Ce code suppose que les trois premières colonnes de `tblCommandes` sont, dans l'ordre, fournisseur, quantité et date. Si la feuille est protégée, l'ajout de ligne échoue : il faut la déprotéger, ajouter la ligne, puis la reprotéger. Le code se trouve dans [protéger un classeur Excel](/blog/proteger-et-securiser-un-classeur-excel-toutes-les-options).
 
 ## Quels pièges éviter avec un UserForm Excel ?
 
@@ -140,6 +144,8 @@ Ce sont rarement les fonctionnalités qui posent problème, mais les détails qu
 
 - **Les dates et le format régional.** `IsDate` et `CDate` s'appuient sur les paramètres régionaux du poste. Un « 03/04 » n'a pas le même sens partout. Pour un outil diffusé à l'international, préférez un contrôle calendrier ou trois listes jour, mois, année.
 - **`Hide` au lieu de `Unload`.** Un formulaire masqué garde ses valeurs en mémoire ; à la réouverture, `Initialize` ne se relance pas et l'utilisateur retrouve l'ancienne saisie.
+- **La saisie de plusieurs lignes à la suite.** `Unload Me` ferme le formulaire après chaque ligne. Pour une saisie en série, videz plutôt les champs et replacez le curseur sur le premier avec `Me.cboFournisseur.SetFocus`.
+- **Le Mac.** Les formulaires s'affichent dans Excel pour Mac, mais on ne peut pas y créer ni modifier leur dessin. Testez si une partie des utilisateurs est sur Mac.
 - **La croix de fermeture.** Sans gestion de l'événement `UserForm_QueryClose`, l'utilisateur peut fermer en plein traitement. Interceptez-la si une opération est en cours.
 - **Le nom des contrôles.** `TextBox1`, `TextBox2`… rendent le code illisible pour celui qui le reprendra. Un préfixe par type (`txt`, `cbo`, `btn`) suffit.
 - **Les références figées.** Noms de feuilles et de tables en dur dans dix procédures différentes : regroupez-les en constantes en tête de module.
@@ -149,6 +155,6 @@ Avant de vous lancer, vérifiez aussi que le classeur sera bien enregistré en `
 
 ## Ce qu'il faut retenir
 
-Un UserForm professionnel ne se juge pas à son apparence mais à sa robustesse : liste alimentée par un référentiel, contrôles centralisés, écriture unique, erreurs interceptées. Ces bonnes pratiques sont au cœur de toute [application Excel sur mesure](/services/application-excel-sur-mesure) destinée à durer, notamment quand des règles métier complexes ou une tarification fournisseurs transitent par la saisie.
+Un UserForm professionnel ne se juge pas à son apparence mais à sa robustesse : liste alimentée par un référentiel, contrôles centralisés, écriture unique, erreurs interceptées. C'est la base de toute [application Excel sur mesure](/services/application-excel-sur-mesure) destinée à durer.
 
 Pour un formulaire simple, ces principes suffisent à produire un outil fiable. Quand le formulaire devient le point d'entrée d'un processus critique, partagé entre plusieurs équipes et soumis à des règles métier évolutives, mieux vaut se faire accompagner par un développeur VBA expérimenté.

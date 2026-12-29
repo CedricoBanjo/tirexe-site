@@ -1,101 +1,117 @@
 ---
 title: "Comment utiliser RECHERCHEX, la nouvelle formule Excel"
 date: "2026-06-01"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "comment-utiliser-recherchex-la-nouvelle-formule-de-recherche-excel"
-description: "RECHERCHEX remplace RECHERCHEV : syntaxe, avantages et exemples concrets pour des fichiers Excel robustes et performants. Guide technique complet."
+description: "RECHERCHEX expliquée par l'exemple : recherche à gauche, plusieurs colonnes, deux critères, dernière occurrence, et ce qui se passe sous Excel 2019."
+service: "application-excel-sur-mesure"
 ---
 
 # Comment utiliser RECHERCHEX, la nouvelle formule Excel
 
-RECHERCHEV, c'est fini. Depuis Excel 365 et Excel 2021, Microsoft a déployé RECHERCHEX (XLOOKUP en anglais), une fonction qui corrige enfin les limitations historiques de sa devancière. Pour les responsables techniques qui gèrent des fichiers de gestion complexes, cette évolution change la donne : terminées les colonnes auxiliaires, les INDEX/EQUIV imbriqués et les performances dégradées sur de gros volumes.
+RECHERCHEX cherche une valeur dans une colonne et renvoie ce qui se trouve en face dans une autre, à gauche ou à droite. Elle s'écrit `=RECHERCHEX(valeur; où chercher; quoi renvoyer)`. Elle existe dans Microsoft 365, Excel 2021 et Excel 2024, pas dans Excel 2019 ni avant.
 
-RECHERCHEX unifie ce qui nécessitait auparavant plusieurs fonctions, avec une syntaxe claire et des options natives pour gérer les cas limites. Si vos équipes utilisent encore RECHERCHEV sur des fichiers stratégiques, cette migration mérite votre attention.
-
-## Pourquoi RECHERCHEX remplace définitivement RECHERCHEV
-
-RECHERCHEV souffre de trois défauts rédhibitoires sur des projets industriels :
-
-**Limitation directionnelle** : la colonne de retour doit impérativement se situer à droite de la colonne de recherche. Cela force à réorganiser les données ou créer des colonnes supplémentaires, avec les risques d'erreur et de maintenance que cela implique.
-
-**Fragilité structurelle** : l'argument numéro de colonne (le fameux "3" dans RECHERCHEV) casse dès qu'on insère ou supprime une colonne dans la plage. Sur un fichier partagé entre plusieurs services, c'est la garantie d'erreurs en production.
-
-**Performance médiocre** : sans l'option FAUX en dernier argument, RECHERCHEV effectue une recherche approximative qui nécessite un tri préalable. Avec FAUX, la recherche exacte parcourt séquentiellement toute la plage, ce qui devient problématique au-delà de quelques milliers de lignes.
-
-RECHERCHEX élimine ces trois points d'un coup, tout en ajoutant des fonctionnalités que les utilisateurs avancés assemblaient péniblement avec [INDEX/EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel) ou des combinaisons de SIERREUR.
-
-## Syntaxe et arguments de RECHERCHEX
-
-La structure de base :
+## La syntaxe de RECHERCHEX
 
 ```
-=RECHERCHEX(valeur_cherchée; plage_recherche; plage_retour; [si_non_trouvé]; [mode_correspondance]; [mode_recherche])
+=RECHERCHEX(valeur_cherchée; tableau_recherche; tableau_renvoyé; [si_non_trouvé]; [mode_correspondance]; [mode_recherche])
 ```
 
-**valeur_cherchée** : l'élément à trouver, identique à RECHERCHEV.
+Les trois premiers arguments suffisent dans la plupart des cas. Exemple avec ce tableau de commandes :
 
-**plage_recherche** : la colonne ou ligne où chercher. Pas besoin que ce soit la première colonne d'une plage.
-
-**plage_retour** : la colonne ou ligne d'où extraire le résultat. Peut être à gauche, à droite, n'importe où.
-
-**si_non_trouvé** (optionnel) : texte à afficher si aucune correspondance. Fini les SIERREUR() imbriqués.
-
-**mode_correspondance** (optionnel) :
-- 0 = correspondance exacte (défaut)
-- -1 = correspondance exacte ou valeur immédiatement inférieure
-- 1 = correspondance exacte ou valeur immédiatement supérieure
-- 2 = correspondance générique avec * et ?
-
-**mode_recherche** (optionnel) :
-- 1 = recherche du premier au dernier (défaut)
-- -1 = recherche du dernier au premier
-- 2 = recherche binaire croissante (données triées)
-- -2 = recherche binaire décroissante (données triées)
-
-## Cas d'usage concrets pour la production
-
-**Recherche dans n'importe quelle colonne** :
+| | A | B | C | D |
+|---|---|---|---|---|
+| **1** | Commande | Date | Client | Montant |
+| **2** | C-101 | 05/01/2026 | Alpha | 1 200 |
+| **3** | C-102 | 12/01/2026 | Bêta | 850 |
+| **4** | C-103 | 20/01/2026 | Alpha | 430 |
+| **5** | C-104 | 02/02/2026 | Gamma | 2 100 |
 
 ```
-=RECHERCHEX(A2; Produits[Code]; Produits[Libellé])
+=RECHERCHEX("C-103";A2:A5;D2:D5)
 ```
 
-Ici, la colonne Code peut être n'importe où dans le [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement) Produits. Le résultat vient de la colonne Libellé, peu importe sa position.
+Résultat : 430. Contrairement à RECHERCHEV, la recherche est exacte par défaut : pas de `FAUX` à ajouter, donc plus de résultat faux quand on l'oublie.
 
-**Gestion native des valeurs absentes** :
+## Pourquoi remplacer RECHERCHEV par RECHERCHEX ?
 
-```
-=RECHERCHEX(B2; Clients[ID]; Clients[Nom]; "Client inconnu")
-```
+- **La colonne à renvoyer est montrée, pas comptée.** Insérer une colonne ne casse plus la formule.
+- **La recherche fonctionne vers la gauche.** `=RECHERCHEX(2100;D2:D5;A2:A5)` renvoie C-104.
+- **Le cas « introuvable » est prévu.** Le quatrième argument remplace `SI.NON.DISP`.
+- **La recherche peut partir de la fin**, pour trouver la dernière occurrence.
 
-Sans SIERREUR, sans #N/A qui polluent vos tableaux de bord. L'information est claire pour l'utilisateur final.
+En revanche, RECHERCHEX n'est pas une solution à la lenteur. Par défaut, elle parcourt la liste comme les autres. Si votre fichier rame, lisez plutôt la [comparaison entre RECHERCHEV et INDEX EQUIV](/blog/recherchev-vs-index-equiv-lequel-choisir-et-pourquoi).
 
-**Recherche inversée pour audits** :
+## Cinq usages qui font gagner du temps
 
-```
-=RECHERCHEX(C2; Historique[Transaction]; Historique[Date]; "Non trouvé"; 0; -1)
-```
-
-Le mode_recherche à -1 retourne la *dernière* occurrence, indispensable pour retrouver la transaction la plus récente dans un historique.
-
-**Recherche avec jokers pour rapprochements approximatifs** :
+**Afficher un message si rien n'est trouvé**
 
 ```
-=RECHERCHEX("*SARL*"; Entreprises[Raison_Sociale]; Entreprises[SIRET]; ; 2)
+=RECHERCHEX(F2;A2:A5;C2:C5;"Commande inconnue")
 ```
 
-Le mode_correspondance 2 active les caractères génériques, utile pour les rapprochements de fichiers tiers où les dénominations varient.
+**Renvoyer plusieurs colonnes d'un coup.** La formule remplit trois cellules à partir d'une seule recherche :
 
-## Migration depuis RECHERCHEV : points d'attention
+```
+=RECHERCHEX("C-102";A2:A5;B2:D5)
+```
 
-La conversion n'est pas toujours automatique. RECHERCHEV avec recherche approximative (sans FAUX) est par défaut croissante, tandis que RECHERCHEX en mode 0 est strictement exacte. Vérifiez le comportement attendu avant de remplacer massivement.
+**Trouver la dernière commande d'un client.** Le sixième argument à `-1` cherche en partant du bas :
 
-Les fichiers partagés avec des utilisateurs sous Excel 2019 ou antérieur afficheront #NOM? car RECHERCHEX n'existe pas dans ces versions. Prévoyez une période de transition ou maintenez deux versions si votre parc n'est pas unifié sur Office 365. C'est un point à trancher dès la conception d'une [application Excel sur mesure](/services/application-excel-sur-mesure).
+```
+=RECHERCHEX("Alpha";C2:C5;A2:A5;"Aucune";0;-1)
+```
 
-Pour les fichiers critiques, testez d'abord sur un échantillon représentatif. Bien que RECHERCHEX soit plus performante, une formule mal paramétrée (notamment le mode_recherche binaire sur des données non triées) produira des résultats erronés sans message d'erreur.
+Résultat : C-103. C'est la dernière de la liste, donc la plus récente seulement si le tableau est trié par date.
 
-## Conclusion
+**Chercher avec deux critères.** On multiplie les conditions et on cherche la valeur 1 :
 
-RECHERCHEX n'est pas un simple ajout cosmétique : c'est une refonte structurelle qui élimine des pratiques de contournement devenues standard avec RECHERCHEV. Pour des équipes qui manipulent quotidiennement des référentiels clients, produits ou transactions, le gain en clarté, robustesse et maintenabilité est immédiat.
+```
+=RECHERCHEX(1;(C2:C5="Alpha")*(D2:D5<1000);A2:A5;"Aucune")
+```
 
-Si votre parc est compatible Office 365, intégrez RECHERCHEX dans vos standards de développement Excel dès maintenant.
+Résultat : C-103, la première commande d'Alpha inférieure à 1 000.
+
+**Trouver une tranche dans un barème.** Le cinquième argument à `-1` renvoie la valeur égale ou immédiatement inférieure. Avec des seuils 0, 1 000 et 5 000 en H2:H4 et des taux de remise de 0 %, 3 % et 5 % en I2:I4 :
+
+```
+=RECHERCHEX(D2;H2:H4;I2:I4;;-1)
+```
+
+Pour 1 200, la formule renvoie 3 %. Contrairement à RECHERCHEV, le barème n'a pas besoin d'être trié. Pour un barème à nombreuses règles, voyez aussi [SI.CONDITIONS et SI.MULTIPLE](/blog/formules-conditionnelles-excel-if-ifs-switch-et-cas-pratiques).
+
+## Les modes de correspondance et de recherche
+
+| Argument | Valeur | Effet |
+|---|---|---|
+| Correspondance | `0` (par défaut) | Exacte |
+| | `-1` | Exacte, sinon la valeur inférieure |
+| | `1` | Exacte, sinon la valeur supérieure |
+| | `2` | Avec les jokers `*` et `?` |
+| | `3` | Expression régulière (Microsoft 365 seulement) |
+| Recherche | `1` (par défaut) | Du premier au dernier |
+| | `-1` | Du dernier au premier |
+| | `2` ou `-2` | Dichotomie, sur des données triées |
+
+Les modes `2` et `-2` sont rapides mais dangereux : sur une liste non triée, ils renvoient un résultat faux sans message d'erreur. Ne les utilisez que si le tri est garanti.
+
+Le mode `2` avec jokers rend service pour rapprocher des libellés : `=RECHERCHEX("*"&F2&"*";A2:A5;C2:C5;"Aucun";2)` trouve la première ligne qui contient le texte de F2.
+
+## Que se passe-t-il sous Excel 2019 ou plus ancien ?
+
+La fonction n'existe pas. Le fichier s'ouvre et affiche le dernier résultat calculé, mais la formule passe en `#NOM?` dès qu'elle est recalculée. Un tableau de bord peut donc sembler correct à l'ouverture et devenir inutilisable à la première saisie.
+
+Avant de convertir un fichier partagé, vérifiez les versions en service : Fichier > Compte indique celle du poste. Si un seul destinataire a une version ancienne, gardez [INDEX EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel), qui rend presque les mêmes services partout.
+
+## Comment convertir des RECHERCHEV existantes ?
+
+1. Repérez les formules sans `FAUX` ni `0` à la fin. Ce sont des recherches approchées : certaines sont voulues (barèmes), d'autres sont des oublis qui donnent des résultats faux.
+2. Écrivez RECHERCHEX dans une colonne à côté, sans supprimer l'ancienne.
+3. Comptez les écarts entre les deux colonnes, et expliquez chacun d'eux.
+4. Supprimez l'ancienne colonne une fois les écarts compris.
+
+L'étape 3 révèle parfois des erreurs présentes depuis longtemps dans le fichier d'origine.
+
+## En résumé
+
+RECHERCHEX règle les deux défauts historiques de RECHERCHEV, le numéro de colonne et la recherche approchée par défaut. Le choix dépend surtout des versions d'Excel en service. Dans un outil partagé par toute une équipe, ce point se décide dès la conception d'une [application Excel sur mesure](/services/application-excel-sur-mesure) : si votre parc est mélangé, faites-vous conseiller avant de généraliser.

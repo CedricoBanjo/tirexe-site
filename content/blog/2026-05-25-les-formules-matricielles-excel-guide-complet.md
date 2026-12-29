@@ -1,95 +1,111 @@
 ---
 title: "Les formules matricielles Excel : guide complet"
 date: "2026-05-25"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "les-formules-matricielles-excel-guide-complet"
-description: "Maîtrisez les formules matricielles Excel pour traiter efficacement vos données. Guide complet avec exemples pratiques et pièges à éviter."
+description: "Formules matricielles Excel : FILTRE, UNIQUE, TRIER, l'opérateur #, l'erreur #PROPAGATION! et la compatibilité avec les anciennes versions, par l'exemple."
+service: "application-excel-sur-mesure"
 ---
 
 # Les formules matricielles Excel : guide complet
 
-Les formules matricielles restent mal comprises alors qu'elles constituent l'un des leviers les plus puissants d'Excel pour traiter des volumes de données importants. Contrairement aux formules classiques qui opèrent cellule par cellule, elles manipulent des plages entières en une seule opération, éliminant les boucles et améliorant drastiquement les performances.
+Une formule matricielle traite plusieurs valeurs à la fois et peut renvoyer plusieurs résultats. Avec Excel 2021, Excel 2024 et Microsoft 365, il suffit de l'écrire dans une cellule : les résultats se répartissent tout seuls dans les cellules voisines. Dans les versions plus anciennes, il fallait sélectionner la zone et valider avec Ctrl+Maj+Entrée.
 
-Ce guide s'adresse aux responsables techniques qui veulent maîtriser cette fonctionnalité pour optimiser leurs tableaux de bord et outils de reporting.
+## Que change le calcul matriciel dynamique ?
 
-## Comprendre le fonctionnement des formules matricielles
+Prenons un suivi d'actions :
 
-Une formule matricielle traite un tableau de valeurs plutôt qu'une valeur unique. Au lieu d'écrire une formule puis de la copier sur 10 000 lignes, vous écrivez une seule formule qui opère sur l'ensemble de la plage.
+| | A | B | C |
+|---|---|---|---|
+| **1** | Action | Responsable | Statut |
+| **2** | Révision pompe P1 | Karim | En cours |
+| **3** | Audit zone 3 | Julie | Terminé |
+| **4** | Mise à jour plan | Karim | En retard |
+| **5** | Commande joints | Paul | En cours |
 
-Dans Excel classique, elles se validaient avec **Ctrl+Maj+Entrée**, ce qui ajoutait automatiquement des accolades `{=FORMULE()}`. Depuis Excel 365, le moteur de calcul a été refondé : les formules dynamiques se déversent automatiquement sans nécessiter cette manipulation.
+Une seule formule, en E2, liste les actions non terminées :
 
-La différence fondamentale : les matrices ne retournent plus un résultat unique mais un tableau de résultats. Excel 365 gère nativement ce déversement avec les formules comme `FILTRE()`, `UNIQUE()` ou `TRIER()`.
+```
+=FILTRE(A2:C5;C2:C5<>"Terminé";"Aucune action")
+```
 
-## Les cas d'usage critiques en contexte industriel
+Elle renvoie trois lignes et trois colonnes. Rien à recopier, rien à étendre : si une action change de statut, la liste se met à jour. Avant, il fallait un filtre manuel, une macro, ou une formule longue recopiée sur des lignes vides « au cas où ».
 
-**Calculs conditionnels complexes sans colonnes auxiliaires**
+## Les cinq fonctions à connaître
 
-La formule classique `SOMME.SI.ENS()` atteint vite ses limites quand vous devez combiner plusieurs critères avec des opérateurs logiques complexes. Une formule matricielle permet de gérer des conditions imbriquées :
+| Fonction | Ce qu'elle fait | Exemple |
+|---|---|---|
+| `FILTRE` | Garde les lignes qui remplissent une condition | `=FILTRE(A2:C5;B2:B5="Karim")` |
+| `UNIQUE` | Retire les doublons | `=UNIQUE(B2:B5)` |
+| `TRIER` | Trie une plage selon une de ses colonnes | `=TRIER(A2:C5;2;1)` |
+| `TRIERPAR` | Trie selon une autre plage | `=TRIERPAR(A2:A5;C2:C5)` |
+| `SEQUENCE` | Génère une suite de nombres | `=SEQUENCE(12)` |
 
-`=SOMME((A2:A1000="Produit A")*(B2:B1000>100)*(C2:C1000<200)*D2:D1000)`
+Elles se combinent. Pour la liste triée des responsables qui ont une action ouverte :
 
-Cette formule somme la colonne D uniquement là où les trois conditions sont vraies simultanément. Le symbole `*` joue le rôle d'un ET logique, retournant 0 ou 1 pour chaque ligne, puis multiplie par la valeur à sommer. [SOMMEPROD](/blog/sommeprod-la-formule-la-plus-puissante-dexcel-expliquee) fait la même chose sans validation matricielle.
+```
+=TRIER(UNIQUE(FILTRE(B2:B5;C2:C5<>"Terminé")))
+```
 
-**Extraction de données sans RECHERCHEV**
+Résultat : Karim, Paul. On lit la formule de l'intérieur vers l'extérieur : filtrer, dédoublonner, trier.
 
-Pour récupérer la dernière valeur d'une colonne selon un critère :
+**Plusieurs conditions** se combinent comme dans [SOMMEPROD](/blog/sommeprod-la-formule-la-plus-puissante-dexcel-expliquee) : `*` pour ET, `+` pour OU.
 
-`=INDEX(B2:B1000;MAX(SI(A2:A1000="Critère";LIGNE(A2:A1000)-LIGNE(A2)+1)))`
+```
+=FILTRE(A2:C5;(B2:B5="Karim")*(C2:C5="En retard");"Rien en retard")
+```
 
-Cette construction évite les colonnes auxiliaires et reste robuste face aux insertions de lignes.
+## À quoi sert le signe # après une cellule ?
 
-**Détection de doublons et valeurs uniques**
+`E2#` désigne tout le résultat de la formule placée en E2, quelle que soit sa taille. C'est ce qui rend ces formules utiles dans un vrai outil :
 
-Avant Excel 365, identifier les doublons passait par une colonne de contrôle :
+- compter les lignes trouvées : `=LIGNES(E2#)` ;
+- alimenter une liste déroulante qui s'allonge seule : la source est `=$E$2#`, comme dans le [menu déroulant dynamique](/blog/creer-un-menu-deroulant-dynamique-dans-excel).
 
-`=SI(NB.SI($A$2:A2;A2)>1;"Doublon";"")`
+## Que signifie l'erreur #PROPAGATION! ?
 
-Avec Excel 365, `UNIQUE()` simplifie radicalement cette tâche :
+Excel n'a pas la place d'afficher le résultat. Selon la version, l'erreur s'affiche `#PROPAGATION!` ou `#EPARS!` (`#SPILL!` en anglais). Les causes, de la plus fréquente à la plus rare :
 
-`=UNIQUE(A2:A1000)`
+- une cellule non vide se trouve dans la zone d'affichage ;
+- la formule est dans un tableau structuré, qui n'accepte pas ces formules : placez-la à côté ;
+- la zone contient des cellules fusionnées ;
+- le résultat dépasse le bas de la feuille, souvent à cause d'une référence à une colonne entière.
 
-## Formules dynamiques Excel 365 : le changement de paradigme
+Cliquez sur la cellule en erreur : Excel entoure en pointillés la zone dont il a besoin.
 
-Les nouvelles fonctions d'Excel 365 sont nativement matricielles et transforment radicalement l'usage d'Excel en contexte professionnel.
+## Faut-il encore utiliser Ctrl+Maj+Entrée ?
 
-**FILTRE() : extraction conditionnelle instantanée**
+Seulement si le fichier doit s'ouvrir dans Excel 2019 ou une version antérieure. La formule apparaît alors entre accolades :
 
-`=FILTRE(A2:D1000;(C2:C1000="Active")*(D2:D1000>5000);"Aucun résultat")`
+```
+{=MAX(SI(B2:B5="Karim";D2:D5))}
+```
 
-Cette formule retourne toutes les colonnes A à D où la colonne C contient "Active" ET la colonne D dépasse 5000. Le troisième argument gère l'affichage quand aucune ligne ne correspond.
+Les accolades ne se tapent pas : Excel les ajoute à la validation. Le piège classique est de modifier la formule puis de valider avec Entrée seule. Elle perd son caractère matriciel et peut renvoyer un résultat faux sans prévenir.
 
-**TRIER() et TRIERPAR() : ordonnancement dynamique**
+Dans l'autre sens, un collègue sous Excel 2019 voit le dernier résultat calculé par une formule `FILTRE`, précédée de `_xlfn.`. Dès qu'il modifie la cellule, il obtient `#NOM?`. Vérifiez donc les versions en service avant de bâtir un outil partagé sur ces fonctions. À noter : Microsoft ne corrige plus [Excel 2016 et 2019 depuis octobre 2025](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-office-2019), ni Office LTSC 2021 depuis octobre 2026.
 
-`=TRIER(A2:C1000;3;-1)`
+## Les formules matricielles ralentissent-elles un fichier ?
 
-Trie toute la plage par la troisième colonne en ordre décroissant. Le tableau se met à jour automatiquement quand les données sources changent.
+Elles ne sont ni plus rapides ni plus lentes par nature : tout dépend du nombre de cellules lues. Une formule `FILTRE` qui remplace 5 000 formules recopiées allège le fichier. Cent formules matricielles qui parcourent chacune 50 000 lignes le bloquent.
 
-**Combinaison de fonctions pour des tableaux complexes**
+Deux habitudes aident beaucoup :
 
-`=TRIER(UNIQUE(FILTRE(A2:A1000;B2:B1000="Actif")))`
+- viser la plage utile, ou un [tableau structuré](/blog/les-tableaux-structures-excel-pourquoi-les-utiliser-systematiquement), jamais une colonne entière ;
+- calculer une étape une seule fois, puis la réutiliser avec `#`, au lieu de la répéter dans dix formules.
 
-Cette formule enchaîne trois opérations : filtrage selon un critère, extraction des valeurs uniques, puis tri alphabétique. Le résultat se déverse automatiquement sur autant de cellules que nécessaire.
+La fonction `LET` permet aussi de nommer un résultat à l'intérieur d'une formule :
 
-## Les pièges à éviter absolument
+```
+=LET(ouvertes;FILTRE(A2:C5;C2:C5<>"Terminé");LIGNES(ouvertes)&" action(s) ouverte(s)")
+```
 
-**La volatilité des calculs**
+Résultat : « 3 action(s) ouverte(s) ». Attention, `LIGNES` renvoie au minimum 1 : si aucune action n'est ouverte, `FILTRE` renvoie une erreur, à traiter avec son troisième argument.
 
-Les formules matricielles classiques (avec Ctrl+Maj+Entrée) recalculent l'intégralité de leur plage à chaque modification de la feuille. Sur des tableaux de 50 000 lignes avec 10 formules matricielles, la dégradation de performance devient critique. Privilégiez les formules dynamiques d'Excel 365 ou, pour les gros volumes, basculez sur du VBA avec tableaux en mémoire.
+## Quand préférer VBA ou Power Query ?
 
-**Les références circulaires masquées**
+Les formules matricielles conviennent aux vues qui doivent rester à jour en permanence : liste filtrée, classement, tableau de bord. Power Query est plus adapté pour assembler et nettoyer des fichiers. VBA prend le relais quand il faut agir : produire un document, envoyer un message, enregistrer une trace. Une [application Excel sur mesure](/services/application-excel-sur-mesure) combine souvent les trois, chacun à sa place.
 
-Une formule matricielle qui référence sa propre plage de sortie crée un blocage. Vérifiez systématiquement que vos plages sources et cibles sont distinctes.
+## En résumé
 
-**Le déversement bloqué**
-
-Excel 365 affiche une erreur `#DÉVERS!` quand le tableau résultant ne peut s'afficher car des cellules contiennent déjà des données. Anticipez l'espace nécessaire ou utilisez des feuilles dédiées pour les résultats dynamiques.
-
-## Quand utiliser VBA plutôt que des formules matricielles
-
-Au-delà de 100 000 lignes avec des calculs complexes, même les formules matricielles montrent leurs limites. Le VBA avec manipulation de tableaux en mémoire et l'utilisation de [`Scripting.Dictionary`](/blog/les-dictionnaires-vba-scriptingdictionary-pour-la-performance) pour les recherches deviennent plus performants.
-
-Les formules matricielles excellent pour les tableaux de bord dynamiques consultés fréquemment. Le VBA convient mieux aux traitements batch exécutés sur déclenchement manuel ou planifié. C'est souvent là que se joue le choix entre un classeur de formules et une [application Excel sur mesure](/services/application-excel-sur-mesure).
-
-## Conclusion
-
-Les formules matricielles, particulièrement avec Excel 365, éliminent les colonnes auxiliaires et simplifient radicalement les modèles complexes. Elles réduisent la maintenance et améliorent la lisibilité pour les équipes techniques. Maîtrisez `FILTRE()`, `UNIQUE()` et `TRIER()` : ces trois fonctions couvrent l'essentiel des besoins métier en reporting industriel.
+`FILTRE`, `UNIQUE` et `TRIER` remplacent une bonne partie des formules longues et des petites macros d'extraction, à condition que toutes les versions d'Excel suivent. Si votre parc est mixte, ou si l'outil doit vivre plusieurs années, faites trancher ce point avant de commencer à construire.

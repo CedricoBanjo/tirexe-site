@@ -1,101 +1,119 @@
 ---
 title: "EQUIV et GRANDE.VALEUR : classer et extraire des données"
 date: "2026-07-27"
-updated: "2026-12-01"
+updated: "2026-12-26"
 slug: "equiv-et-grandevaleur-classer-et-extraire-des-donnees-excel"
-description: "Maîtrisez GRANDE.VALEUR et EQUIV pour créer des classements Excel automatiques. Guide technique avec exemples concrets pour extraire les top N."
+description: "Faire un top 5 automatique dans Excel : GRANDE.VALEUR, EQUIV, gestion des ex aequo, classement avec critère, et la version courte avec TRIERPAR."
+service: "automatisation-reporting-excel"
 ---
 
 # EQUIV et GRANDE.VALEUR : classer et extraire des données
 
-Quand on gère des tableaux de bord industriels ou des rapports de production, on a régulièrement besoin d'extraire les N meilleures valeurs d'un ensemble de données : top 5 des ventes, 10 meilleurs scores qualité, 3 retards les plus importants. Excel propose pour cela deux fonctions puissantes mais souvent mal comprises : GRANDE.VALEUR et EQUIV. Combinées intelligemment, elles permettent d'automatiser ces extractions sans VBA, directement dans les formules.
+GRANDE.VALEUR renvoie la première, la deuxième ou la énième plus grande valeur d'une liste. EQUIV et INDEX retrouvent ensuite à qui elle appartient. On obtient un « top 5 » qui se met à jour seul. Il reste un piège, les ex aequo, que la version simple traite mal. Voici comment l'éviter, dans toutes les versions d'Excel.
 
-Le problème classique : vous avez une liste de valeurs avec leurs libellés, et vous voulez afficher non seulement les valeurs triées, mais aussi récupérer les libellés correspondants. GRANDE.VALEUR seule ne suffit pas, il faut la coupler avec EQUIV pour retrouver la position, puis INDEX pour extraire le libellé (voir [INDEX et EQUIV](/blog/index-et-equiv-la-combinaison-la-plus-flexible-dexcel)). C'est cette mécanique que nous allons décortiquer.
+## Le tableau d'exemple
 
-## Fonctionnement de GRANDE.VALEUR
+| | A | B |
+|---|---|---|
+| **1** | Machine | Heures d'arrêt |
+| **2** | Presse 1 | 12 |
+| **3** | Four 2 | 34 |
+| **4** | Tour 3 | 21 |
+| **5** | Presse 4 | 34 |
+| **6** | Robot 5 | 8 |
 
-GRANDE.VALEUR renvoie la k-ième plus grande valeur d'une plage. Sa syntaxe est simple :
-
-```
-=GRANDE.VALEUR(plage; k)
-```
-
-Le paramètre k détermine le rang : 1 pour la plus grande valeur, 2 pour la deuxième plus grande, etc. Attention au piège : contrairement à ce qu'on pourrait penser, GRANDE.VALEUR ne trie pas réellement les données, elle retourne simplement la valeur au rang demandé.
-
-Exemple concret : si vous avez des chiffres d'affaires mensuels en B2:B13, `=GRANDE.VALEUR(B2:B13;1)` vous donnera le CA le plus élevé de l'année. Pour obtenir le top 3, vous écririez trois formules avec k=1, k=2 et k=3.
-
-Le vrai défi commence quand vous voulez savoir **quel mois** correspond à ce CA maximum. C'est là qu'intervient EQUIV.
-
-## Coupler avec EQUIV pour retrouver la position
-
-EQUIV recherche une valeur dans une plage et renvoie sa position (pas la valeur elle-même). Syntaxe :
+## GRANDE.VALEUR et PETITE.VALEUR
 
 ```
-=EQUIV(valeur_cherchée; plage; type_correspondance)
+=GRANDE.VALEUR(B2:B6;1)
+=GRANDE.VALEUR(B2:B6;3)
+=PETITE.VALEUR(B2:B6;1)
 ```
 
-Le type_correspondance mérite attention : 
-- 0 = correspondance exacte (le plus fiable)
-- 1 = inférieur ou égal (nécessite données triées)
-- -1 = supérieur ou égal (nécessite données triées)
+Résultats : 34, 21 et 8. Remarquez que la **deuxième** plus grande valeur est aussi 34 : GRANDE.VALEUR ne saute pas les ex aequo.
 
-Pour retrouver le mois correspondant au CA maximum :
+Les cellules vides et les textes sont ignorés. Une seule cellule en erreur dans la plage suffit en revanche à mettre la formule en erreur. Si le rang demandé dépasse le nombre de valeurs, on obtient `#NOMBRE!`.
 
-```
-=EQUIV(GRANDE.VALEUR(B2:B13;1); B2:B13; 0)
-```
+## Un top 5 simple
 
-Cette formule retourne la position (1 à 12) du CA maximum dans la plage. Vous pouvez ensuite utiliser cette position avec INDEX pour récupérer le nom du mois stocké dans une autre colonne.
-
-## Construction d'un classement complet
-
-Voici la mécanique complète pour créer un top 5 avec libellés. Imaginons :
-- Colonne A (A2:A13) : noms des mois
-- Colonne B (B2:B13) : chiffres d'affaires
-
-Dans votre zone de rapport, créez trois colonnes :
-
-**Colonne Rang** (fixe) : 1, 2, 3, 4, 5
-
-**Colonne Valeur** en E2 par exemple :
-```
-=GRANDE.VALEUR($B$2:$B$13; D2)
-```
-Où D2 contient le rang (1, 2, 3...). Copiez vers le bas.
-
-**Colonne Libellé** en F2 :
-```
-=INDEX($A$2:$A$13; EQUIV(E2; $B$2:$B$13; 0))
-```
-
-Cette formule utilise la valeur trouvée par GRANDE.VALEUR (cellule E2), recherche sa position avec EQUIV, puis extrait le libellé correspondant avec INDEX.
-
-## Gestion des doublons et erreurs
-
-Le point faible de cette approche : les valeurs identiques. Si deux mois ont exactement le même CA, EQUIV retournera toujours la position de la première occurrence. Vous aurez donc deux fois le même mois dans votre classement.
-
-Solutions possibles :
-
-**Solution formule** : ajouter un critère secondaire de départage, ou accepter cette limite si vos données ne contiennent pas de doublons.
-
-**Solution VBA** : pour des besoins plus sophistiqués avec gestion intelligente des ex-aequo, un [développement VBA sur mesure](/services/application-excel-sur-mesure) devient pertinent. Mais pour la plupart des cas d'usage industriels, la combinaison GRANDE.VALEUR + EQUIV + INDEX suffit largement.
-
-Pensez aussi à encadrer vos formules avec SIERREUR pour gérer les cas où le rang demandé dépasse le nombre de valeurs :
+Mettez les rangs 1 à 5 en D2:D6, puis en E2 la valeur et en F2 la machine :
 
 ```
-=SIERREUR(GRANDE.VALEUR($B$2:$B$13; D2); "")
+=GRANDE.VALEUR($B$2:$B$6;D2)
+=INDEX($A$2:$A$6;EQUIV(E2;$B$2:$B$6;0))
 ```
 
-## Performance sur gros volumes
+En recopiant vers le bas, les rangs 1 et 2 affichent tous les deux « Four 2 ». EQUIV s'arrête à la première valeur trouvée : Presse 4 a disparu du classement, et rien ne le signale.
 
-Sur des plages de quelques centaines de lignes, ces formules restent réactives. Au-delà de 10 000 lignes, vous risquez des ralentissements si vous multipliez les formules imbriquées.
+## Comment gérer les ex aequo ?
 
-Dans ce cas, deux approches :
-- Utiliser un tableau croisé dynamique et son filtre Top 10 intégré
-- Passer en VBA avec traitement en mémoire via des tableaux de variants et un algorithme de tri optimisé
+Il faut chercher la première ligne qui vaut 34 pour le premier, la deuxième ligne qui vaut 34 pour le second. AGREGAT (Excel 2010 et suivants) sait le faire, sans colonne supplémentaire. Toujours en F2 :
 
-L'avantage du VBA devient déterminant quand vous devez rafraîchir des classements multiples sur plusieurs onglets avec des critères variables. Mais pour un tableau de bord statique ou semi-dynamique, les formules natives restent le meilleur compromis maintenabilité/performance.
+```
+=INDEX($A$2:$A$6;AGREGAT(15;6;(LIGNE($B$2:$B$6)-LIGNE($B$2)+1)/($B$2:$B$6=E2);NB.SI($E$2:E2;E2)))
+```
 
-## Conclusion
+Lecture de la formule :
 
-GRANDE.VALEUR et EQUIV forment un duo efficace pour extraire et classer des données sans macro. La courbe d'apprentissage est rapide, la maintenance simple, et la transparence totale pour vos utilisateurs. Réservez le VBA aux cas où vous gérez des doublons complexes ou des volumes vraiment massifs.
+- `LIGNE($B$2:$B$6)-LIGNE($B$2)+1` numérote les lignes de 1 à 5 ;
+- la division par `($B$2:$B$6=E2)` provoque une erreur sur toutes les lignes qui ne correspondent pas ;
+- `AGREGAT(15;6;…)` prend la plus petite valeur en ignorant ces erreurs ;
+- `NB.SI($E$2:E2;E2)` vaut 1 la première fois que 34 apparaît, 2 la deuxième fois.
+
+Les rangs 1 et 2 affichent maintenant « Four 2 » puis « Presse 4 ».
+
+## La version courte avec Excel 2024 et Microsoft 365
+
+```
+=PRENDRE(TRIERPAR(A2:B6;B2:B6;-1);5)
+```
+
+Une seule formule renvoie les noms et les valeurs, triés, ex aequo compris. Avec Excel 2021, qui n'a pas PRENDRE :
+
+```
+=INDEX(TRIERPAR(A2:B6;B2:B6;-1);SEQUENCE(5);{1.2})
+```
+
+`{1.2}` est l'écriture française d'une liste de deux colonnes.
+
+Dans tous les cas, un top 5 fixe coupe un ex aequo en cinquième position. Si trois machines sont à égalité au cinquième rang, une seule apparaît. Pour les garder toutes :
+
+```
+=TRIER(FILTRE(A2:B6;B2:B6>=GRANDE.VALEUR(B2:B6;5));2;-1)
+```
+
+## Classer sans extraire : RANG
+
+Pour afficher le rang de chaque machine à côté de sa ligne :
+
+```
+=EQUATION.RANG(B2;$B$2:$B$6)
+```
+
+Four 2 et Presse 4 sont tous les deux premiers, Tour 3 est troisième. Si vous préférez que Tour 3 soit deuxième (classement sans trou) :
+
+```
+=SOMMEPROD(($B$2:$B$6>B2)/NB.SI($B$2:$B$6;$B$2:$B$6))+1
+```
+
+Cette seconde formule devient lente au-delà de quelques milliers de lignes, car chaque cellule relit toute la liste.
+
+## Un classement avec un critère
+
+Pour les trois plus grandes valeurs d'un seul atelier, avec les ateliers en C2:C6 et le nom cherché en H1 :
+
+```
+=AGREGAT(14;6;$B$2:$B$6/($C$2:$C$6=$H$1);D2)
+```
+
+Le code 14 correspond à GRANDE.VALEUR. Avec Microsoft 365 et Excel 2021, `=GRANDE.VALEUR(FILTRE(B2:B6;C2:C6=H1);D2)` se lit mieux.
+
+## Quand un tableau croisé suffit
+
+Si les données ont plusieurs lignes par machine, il faut d'abord additionner. Un tableau croisé dynamique le fait, et propose un filtre « 10 premiers » réglable sur 5. Il gère les ex aequo en les affichant tous. Son défaut : il faut l'actualiser, à la main ou par macro.
+
+Le classement par formules se justifie quand le résultat doit s'insérer dans une mise en page précise, ou rester à jour en permanence.
+
+## En résumé
+
+Un top 5 fait avec EQUIV seul est faux dès qu'il y a une égalité. AGREGAT corrige ce défaut partout, TRIERPAR le fait plus simplement dans les versions récentes. Testez toujours votre classement avec deux valeurs identiques avant de le diffuser. Et si ces classements alimentent un [reporting régulier](/services/automatisation-reporting-excel) construit à partir de plusieurs fichiers, faites fiabiliser l'ensemble plutôt que la seule formule du classement.
